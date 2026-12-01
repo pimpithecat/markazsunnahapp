@@ -1,14 +1,31 @@
 package com.alfaazplus.sunnah.articles.data
 
 import android.text.Html
+import java.util.concurrent.ConcurrentHashMap
 
 object ArticleRepository {
     private const val ORDER_BY_RELEVANCE = "relevance"
+
+    /**
+     * Page-builder video posts return an empty REST `content.rendered`; below
+     * this length the article page itself is inspected for a YouTube embed.
+     */
+    private const val MIN_CONTENT_LENGTH = 40
 
     private val api get() = WordPressApiClient.api
 
     @Volatile
     private var categoriesCache: Map<Int, String>? = null
+
+    private data class VideoIdCacheEntry(val videoId: String?)
+
+    private val videoIdCache = ConcurrentHashMap<Int, VideoIdCacheEntry>()
+
+    private val YOUTUBE_URL_PATTERNS = listOf(
+        Regex("""youtube(?:-nocookie)?\.com/embed/([A-Za-z0-9_-]{11})"""),
+        Regex("""youtu\.be/([A-Za-z0-9_-]{11})"""),
+        Regex("""[?&]v=([A-Za-z0-9_-]{11})"""),
+    )
 
     suspend fun getArticles(
         page: Int,
@@ -40,7 +57,7 @@ object ArticleRepository {
 
         val articles = posts.map { post ->
             val image = media[post.featuredMedia]
-                ?: post.embedded?.featuredMedia?.firstOrNull()?.sourceUrl?.takeIf { it.isNotBlank() }
+                ?: post.embedded?.featuredMedia?.firstOrNull()?.preferredCardImageUrl()
 
             ArticleSummary(
                 id = post.id,
@@ -72,20 +89,34 @@ object ArticleRepository {
         }
 
         val post = response.body() ?: error("Artikel tidak ditemukan")
+        val html = post.content?.rendered.orEmpty()
+
+        val embeddedMedia = post.embedded?.featuredMedia?.firstOrNull()
+        val image = embeddedMedia?.preferredHeroImageUrl()
+            ?: fetchMediaById(post.featuredMedia)?.preferredHeroImageUrl()
+
+        // Video posts have no readable REST content; the YouTube iframe only
+        // exists in the rendered page. Cache the extracted id per article.
+        val videoId = if (html.trim().length < MIN_CONTENT_LENGTH && post.link.isNotBlank()) {
+            resolveVideoId(post.id, post.link)
+        } else {
+            null
+        }
 
         ArticleDetail(
             id = post.id,
             title = post.title.rendered.toPlainText(),
-            html = post.content?.rendered.orEmpty(),
+            html = html,
             date = post.date,
             link = post.link,
-            imageUrl = post.embedded?.featuredMedia?.firstOrNull()?.sourceUrl,
+            imageUrl = image,
             authorName = post.embedded?.author?.firstOrNull()?.name,
             categories = post.embedded?.terms
                 ?.firstOrNull()
                 ?.filter { it.taxonomy == "category" }
                 ?.map { it.name }
                 .orEmpty(),
+            videoId = videoId,
         )
     }
 
@@ -141,9 +172,59 @@ object ArticleRepository {
 
             response.body()
                 .orEmpty()
-                .filter { it.sourceUrl.isNotBlank() }
-                .associate { it.id to it.sourceUrl }
+                .mapNotNull { media ->
+                    media.preferredCardImageUrl()?.let { url -> media.id to url }
+                }
+                .toMap()
         }.getOrDefault(emptyMap())
+    }
+
+    private suspend fun fetchMediaById(id: Int): WpMediaDto? {
+        if (id <= 0) return null
+
+        return runCatching {
+            val response = api.getMedia(include = id.toString(), perPage = 1)
+            if (!response.isSuccessful) return@runCatching null
+
+            response.body()?.firstOrNull()
+        }.getOrNull()
+    }
+
+    private suspend fun resolveVideoId(articleId: Int, link: String): String? {
+        videoIdCache[articleId]?.let { return it.videoId }
+
+        // Keep failures uncached so a later attempt can retry the page.
+        val pageHtml = WordPressApiClient.fetchPageHtml(link) ?: return null
+        val videoId = extractYouTubeId(pageHtml)
+
+        videoIdCache[articleId] = VideoIdCacheEntry(videoId)
+        return videoId
+    }
+
+    private fun extractYouTubeId(html: String): String? =
+        YOUTUBE_URL_PATTERNS.firstNotNullOfOrNull { pattern ->
+            pattern.find(html)?.groupValues?.getOrNull(1)
+        }
+
+    /**
+     * Card images only need ~768px; the original uploads can exceed 2 MB.
+     */
+    private fun WpMediaDto.preferredCardImageUrl(): String? =
+        preferredSizeUrl("medium_large", "large", "full")
+
+    /**
+     * Detail heroes can use a larger size, but never the untouched original
+     * when WordPress generated a 1536px variant.
+     */
+    private fun WpMediaDto.preferredHeroImageUrl(): String? =
+        preferredSizeUrl("large", "1536x1536", "medium_large", "full")
+
+    private fun WpMediaDto.preferredSizeUrl(vararg sizeNames: String): String? {
+        val sizes = mediaDetails?.sizes.orEmpty()
+
+        return sizeNames.firstNotNullOfOrNull { name ->
+            sizes[name]?.sourceUrl?.takeIf { it.isNotBlank() }
+        } ?: sourceUrl.takeIf { it.isNotBlank() }
     }
 
     private suspend fun fetchCategoryMap(): Map<Int, String> {

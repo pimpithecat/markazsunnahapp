@@ -1,6 +1,8 @@
 package com.alfaazplus.sunnah.ui.utils.managers
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.work.ExistingWorkPolicy
@@ -21,21 +23,32 @@ object TranslationDownloadManager {
     private const val ITEM_TAG_PREFIX = "DownloadTranslation:"
 
     private val downloadStates = MutableLiveData<Map<String, WorkInfo>>(emptyMap())
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private fun onMain(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            block()
+        } else {
+            mainHandler.post(block)
+        }
+    }
 
     fun initialize(context: Context) {
-        WorkManager
-            .getInstance(context)
-            .getWorkInfosByTagLiveData(TAG)
-            .observeForever { workInfos ->
-                val map = mutableMapOf<String, WorkInfo>()
-                for (info in workInfos) {
-                    if (info.state.isFinished) continue
-                    val idTag = info.tags.firstOrNull { it.startsWith(ITEM_TAG_PREFIX) } ?: continue
-                    val id = idTag.substringAfter(ITEM_TAG_PREFIX)
-                    map[id] = info
+        onMain {
+            WorkManager
+                .getInstance(context)
+                .getWorkInfosByTagLiveData(TAG)
+                .observeForever { workInfos ->
+                    val map = mutableMapOf<String, WorkInfo>()
+                    for (info in workInfos) {
+                        if (info.state.isFinished) continue
+                        val idTag = info.tags.firstOrNull { it.startsWith(ITEM_TAG_PREFIX) } ?: continue
+                        val id = idTag.substringAfter(ITEM_TAG_PREFIX)
+                        map[id] = info
+                    }
+                    downloadStates.postValue(map)
                 }
-                downloadStates.postValue(map)
-            }
+        }
     }
 
     fun startDownload(context: Context, translationId: String): UUID {
@@ -106,7 +119,9 @@ object TranslationDownloadManager {
             }
         }
 
-        liveData.observeForever(observer)
+        onMain {
+            liveData.observeForever(observer)
+        }
     }
 
     private fun updateState(id: String, info: WorkInfo) {
@@ -156,8 +171,14 @@ object TranslationDownloadManager {
             }
         }
 
-        downloadStates.observeForever(observer)
-        awaitClose { downloadStates.removeObserver(observer) }
+        onMain {
+            downloadStates.observeForever(observer)
+        }
+        awaitClose {
+            onMain {
+                downloadStates.removeObserver(observer)
+            }
+        }
     }
 }
 

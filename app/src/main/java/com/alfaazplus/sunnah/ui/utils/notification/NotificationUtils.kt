@@ -30,6 +30,8 @@ object NotificationUtils {
     private const val CHANNEL_NAME_DOWNLOADS = "Downloads"
     private const val CHANNEL_DESC_DOWNLOADS = "Notifications for downloads"
 
+    const val CHANNEL_ID_NEW_ARTICLES = "new_articles"
+
 
     fun createNotificationChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -39,6 +41,7 @@ object NotificationUtils {
                     createNotificationChannel(getDefaultChannel())
                     createNotificationChannel(getHOTDChannel())
                     createNotificationChannel(createDownloadsChannel())
+                    createNotificationChannel(getNewArticlesChannel(ctx))
                 }
         }
     }
@@ -70,6 +73,15 @@ object NotificationUtils {
             enableVibration(false)
             setSound(null, null)
         }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun getNewArticlesChannel(ctx: Context): NotificationChannel {
+        return createChannel(
+            CHANNEL_ID_NEW_ARTICLES,
+            ctx.getString(R.string.new_articles_channel_name),
+            ctx.getString(R.string.new_articles_channel_desc),
+        )
     }
 
     @RequiresApi(Build.VERSION_CODES.O)

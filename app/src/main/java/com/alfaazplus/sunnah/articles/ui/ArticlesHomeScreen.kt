@@ -2,9 +2,7 @@ package com.alfaazplus.sunnah.articles.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,13 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.ui.LocalNavHostController
 import com.alfaazplus.sunnah.ui.components.IndexMenuButton
+import com.alfaazplus.sunnah.ui.components.IndexMenuItem
 import com.alfaazplus.sunnah.ui.components.common.AppBar
 import com.alfaazplus.sunnah.ui.safeNavigate
 import com.alfaazplus.sunnah.ui.utils.keys.Routes
@@ -67,34 +65,13 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
             AppBar(
                 showNavigationIcon = false,
                 titleContent = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        androidx.compose.foundation.Image(
-                            painter = painterResource(R.drawable.logo_markaz),
-                            contentDescription = stringResource(R.string.app_name),
-                            modifier = Modifier.size(32.dp),
-                        )
-
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = typography.titleLarge,
-                            color = colorScheme.onSurface,
-                            fontWeight = FontWeight.Black,
-                        )
-                    }
+                    androidx.compose.foundation.Image(
+                        painter = painterResource(R.drawable.logo_markaz),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier.size(32.dp),
+                    )
                 },
                 actions = {
-                    IconButton(
-                        onClick = { navController.safeNavigate(Routes.ARTICLES_SAVED) },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_bookmark),
-                            contentDescription = stringResource(R.string.articles_open_saved),
-                        )
-                    }
-
                     IconButton(
                         onClick = { navController.safeNavigate(Routes.ARTICLES_SEARCH) },
                     ) {
@@ -104,16 +81,24 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
                         )
                     }
 
-                    IconButton(
-                        onClick = { navController.safeNavigate(Routes.ARTICLES_CATEGORIES) },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_square_menu),
-                            contentDescription = stringResource(R.string.articles_open_categories),
-                        )
-                    }
-
-                    IndexMenuButton()
+                    IndexMenuButton(
+                        extraItems = listOf(
+                            IndexMenuItem(
+                                icon = R.drawable.ic_square_menu,
+                                title = R.string.articles_categories_title,
+                                onClick = {
+                                    navController.safeNavigate(Routes.ARTICLES_CATEGORIES)
+                                },
+                            ),
+                            IndexMenuItem(
+                                icon = R.drawable.ic_bookmark,
+                                title = R.string.articles_saved_title,
+                                onClick = {
+                                    navController.safeNavigate(Routes.ARTICLES_SAVED)
+                                },
+                            ),
+                        ),
+                    )
                 },
             )
         },
@@ -147,26 +132,14 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
                     ) {
                         LazyColumn(
                             state = listState,
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                top = 8.dp,
+                                end = 16.dp,
+                                bottom = 24.dp,
+                            ),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
-                            item {
-                                Column(modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) {
-                                    Text(
-                                        text = stringResource(R.string.latest_articles),
-                                        style = typography.headlineSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = colorScheme.onBackground,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.latest_articles_desc),
-                                        style = typography.bodyMedium,
-                                        color = colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(top = 4.dp),
-                                    )
-                                }
-                            }
-
                             items(state.articles, key = { it.id }) { article ->
                                 ArticleCard(
                                     article = article,

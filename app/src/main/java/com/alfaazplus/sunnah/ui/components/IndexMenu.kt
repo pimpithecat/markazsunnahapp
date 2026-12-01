@@ -64,7 +64,7 @@ private data class IndexMenuItemGroup(
     val items: List<IndexMenuItem>,
 )
 
-private data class IndexMenuItem(
+data class IndexMenuItem(
     @param:DrawableRes
     val icon: Int,
     @param:StringRes
@@ -76,10 +76,16 @@ private data class IndexMenuItem(
 )
 
 @Composable
-private fun getItems(): List<IndexMenuItemGroup> {
+private fun getItems(extraItems: List<IndexMenuItem> = emptyList()): List<IndexMenuItemGroup> {
     val navController = LocalNavHostController.current
 
-    return listOf(
+    val groups = mutableListOf<IndexMenuItemGroup>()
+
+    if (extraItems.isNotEmpty()) {
+        groups += IndexMenuItemGroup(extraItems)
+    }
+
+    groups += listOf(
         IndexMenuItemGroup(
             listOf(
                 IndexMenuItem(
@@ -125,12 +131,14 @@ private fun getItems(): List<IndexMenuItemGroup> {
             )
         ),
     )
+
+    return groups.toList()
 }
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IndexMenuButton() {
+fun IndexMenuButton(extraItems: List<IndexMenuItem> = emptyList()) {
     var showMenu by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(true)
 
@@ -176,7 +184,7 @@ fun IndexMenuButton() {
             WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)
         },
     ) {
-        IndexMenuContent {
+        IndexMenuContent(extraItems = extraItems) {
             showMenu = false
         }
     }
@@ -186,13 +194,14 @@ fun IndexMenuButton() {
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun IndexMenuContent(
+    extraItems: List<IndexMenuItem> = emptyList(),
     onClose: () -> Unit,
 ) {
     val config = LocalConfiguration.current
 
     val maxMenuHeight = config.screenHeightDp.dp * 0.8f
     val scrollState = rememberScrollState()
-    val items = getItems()
+    val items = getItems(extraItems)
 
     Column(
         modifier = Modifier

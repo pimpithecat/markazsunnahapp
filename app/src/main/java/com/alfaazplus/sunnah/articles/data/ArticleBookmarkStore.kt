@@ -31,6 +31,7 @@ data class ArticleBookmark(
     val authorName: String? = null,
     val categories: List<String> = emptyList(),
     val link: String = "",
+    val videoId: String? = null,
     val savedAt: Long = 0L,
 )
 
@@ -43,6 +44,7 @@ fun ArticleDetail.toBookmark(savedAt: Long): ArticleBookmark = ArticleBookmark(
     authorName = authorName,
     categories = categories,
     link = link,
+    videoId = videoId,
     savedAt = savedAt,
 )
 
@@ -55,6 +57,7 @@ fun ArticleBookmark.toArticleDetail(): ArticleDetail = ArticleDetail(
     imageUrl = imageUrl,
     authorName = authorName,
     categories = categories,
+    videoId = videoId,
 )
 
 /**

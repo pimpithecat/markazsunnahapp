@@ -95,18 +95,18 @@ fun HadithItemView(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (!hadithUi.parsedTranslationText.isNullOrEmpty()) {
-                    HadithText(
-                        text = hadithUi.parsedTranslationText,
-                        shouldTrim = isVertical,
-                    )
-                }
-
                 if (!hadithUi.parsedArabicText.isNullOrEmpty()) {
                     HadithText(
                         text = hadithUi.parsedArabicText,
                         shouldTrim = isVertical,
                         maxLines = 15,
+                    )
+                }
+
+                if (!hadithUi.parsedTranslationText.isNullOrEmpty()) {
+                    HadithText(
+                        text = hadithUi.parsedTranslationText,
+                        shouldTrim = isVertical,
                     )
                 }
             }

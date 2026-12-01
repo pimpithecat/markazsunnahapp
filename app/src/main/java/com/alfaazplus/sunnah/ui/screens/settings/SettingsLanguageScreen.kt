@@ -53,11 +53,11 @@ data class LanguageModel(
 fun availableAppLocales(): Set<Pair<String, String>> {
     return setOf(
         SPAppConfigs.LOCALE_DEFAULT to stringResource(R.string.system_default),
+        "in" to "Bahasa Indonesia",
         "en" to "English",
         "ar" to "العربية",
         "bn" to "বাংলা",
         "fr" to "Français",
-        "in" to "Bahasa Indonesia",
         "ur" to "اردو",
     )
 }

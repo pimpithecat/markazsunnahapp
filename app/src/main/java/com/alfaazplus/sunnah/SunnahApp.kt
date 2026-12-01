@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.alfaazplus.sunnah.api.DownloadSourceUtils
+import com.alfaazplus.sunnah.articles.data.WordPressApiClient
 import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import com.alfaazplus.sunnah.ui.utils.app.refreshAppLocale
 import com.alfaazplus.sunnah.ui.utils.extended.ExceptionHandler
@@ -13,6 +14,7 @@ import com.alfaazplus.sunnah.ui.utils.notification.NotificationUtils
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferencesRepairer
 import com.alfaazplus.sunnah.ui.utils.reader.LocaleTranslationDefaults
 import com.alfaazplus.sunnah.ui.utils.shared_preference.DataStoreManager
+import com.alfaazplus.sunnah.ui.utils.workers.NewArticleNotificationScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +57,8 @@ class SunnahApp : Application(), Configuration.Provider {
 
         DataStoreManager.init(this)
 
+        WordPressApiClient.init(this)
+
         refreshAppLocale(applicationContext)
 
         appScope.launch {
@@ -63,6 +67,9 @@ class SunnahApp : Application(), Configuration.Provider {
 
         DownloadSourceUtils.resetDownloadSourceBaseUrl()
         NotificationUtils.createNotificationChannels(this)
+
+        NewArticleNotificationScheduler.enqueuePeriodic(this)
+        NewArticleNotificationScheduler.enqueueImmediate(this)
 
         updateTheme()
 

@@ -192,10 +192,7 @@ class ArticleCategoriesViewModel : ViewModel() {
                 .onSuccess { categories ->
                     val roots = categories
                         .filter { it.parent == 0 }
-                        .sortedWith(
-                            compareByDescending<WpCategoryDto> { it.count }
-                                .thenBy { it.name }
-                        )
+                        .sortedBy { it.name.lowercase() }
 
                     _uiState.value = ArticleCategoriesUiState(
                         categories = roots,

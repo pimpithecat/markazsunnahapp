@@ -34,6 +34,17 @@ data class WpMediaDto(
     val id: Int = 0,
     @SerialName("source_url") val sourceUrl: String = "",
     @SerialName("alt_text") val altText: String = "",
+    @SerialName("media_details") val mediaDetails: WpMediaDetailsDto? = null,
+)
+
+@Serializable
+data class WpMediaDetailsDto(
+    val sizes: Map<String, WpMediaSizeDto> = emptyMap(),
+)
+
+@Serializable
+data class WpMediaSizeDto(
+    @SerialName("source_url") val sourceUrl: String = "",
 )
 
 @Serializable
@@ -75,6 +86,7 @@ data class ArticleDetail(
     val imageUrl: String?,
     val authorName: String?,
     val categories: List<String>,
+    val videoId: String? = null,
 )
 
 data class ArticlesPage(

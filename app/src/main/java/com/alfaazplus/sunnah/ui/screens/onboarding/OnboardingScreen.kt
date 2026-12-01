@@ -1,6 +1,8 @@
 package com.alfaazplus.sunnah.ui.screens.onboarding
 
+import android.Manifest
 import android.app.Activity
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
@@ -55,11 +57,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.ui.theme.alpha
 import com.alfaazplus.sunnah.ui.utils.app.LocalAppLocale
 import com.alfaazplus.sunnah.ui.utils.reader.HadithTranslation
 import com.alfaazplus.sunnah.ui.utils.reader.TranslationUtils
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -67,6 +73,7 @@ private val onboardingIcons = listOf(
     R.drawable.ic_language,
     R.drawable.ic_theme,
     R.drawable.ic_translations,
+    R.drawable.bell,
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -82,6 +89,7 @@ fun OnboardingScreen(
         R.string.app_langauge to R.string.onboardDescLanguage,
         R.string.app_theme to R.string.onboardDescTheme,
         R.string.selectTranslation to R.string.onboardDescTranslation,
+        R.string.notifications to R.string.onboardDescNotifications,
     )
     val pageCount = items.size
 
@@ -234,6 +242,8 @@ fun OnboardingScreen(
                                 translationTouched = true
                             },
                         )
+
+                        3 -> OnboardingNotificationsPage()
                     }
                 }
             }
@@ -334,6 +344,81 @@ fun OnboardingScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+private fun OnboardingNotificationsPage() {
+    val context = LocalContext.current
+    val permissionState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
+    } else {
+        null
+    }
+
+    val notificationsEnabled = permissionState?.status?.isGranted
+        ?: NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (notificationsEnabled) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.check),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(R.string.notificationsEnabled),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.primary,
+                )
+            }
+        } else {
+            if (permissionState != null) {
+                Button(
+                    onClick = { permissionState.launchPermissionRequest() },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorScheme.primary,
+                        contentColor = colorScheme.onPrimary,
+                    ),
+                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.allowNotifications),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            Text(
+                text = stringResource(
+                    if (permissionState == null) {
+                        R.string.notificationsDenied
+                    } else {
+                        R.string.notificationsCanEnableLater
+                    }
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

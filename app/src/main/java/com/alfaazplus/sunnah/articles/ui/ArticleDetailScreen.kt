@@ -17,15 +17,24 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -47,23 +56,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.articles.data.ArticleBookmarkStore
 import com.alfaazplus.sunnah.articles.data.ArticleDetail
 import com.alfaazplus.sunnah.articles.data.ArticleRepository
 import com.alfaazplus.sunnah.articles.data.toArticleDetail
 import com.alfaazplus.sunnah.ui.LocalNavHostController
-import androidx.compose.foundation.isSystemInDarkTheme
 
 /**
  * Some TagDiv page-builder posts (notably video posts) have an empty REST
  * `content.rendered` even though the actual page contains the video iframe.
- * Below this length the article is treated as "page only" and loaded by URL.
+ * Below this length the article is either shown as a native video or, when no
+ * YouTube id was found, loaded by URL.
  */
 private const val MIN_ARTICLE_HTML_LENGTH = 40
 
@@ -80,6 +96,7 @@ fun ArticleDetailScreen(articleId: Int) {
     var pageFinished by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
     var isOfflineCopy by remember { mutableStateOf(false) }
+    var refreshingSavedCopy by remember { mutableStateOf(false) }
     var isBookmarked by remember { mutableStateOf(false) }
     var isFullscreen by remember { mutableStateOf(false) }
 
@@ -97,20 +114,31 @@ fun ArticleDetailScreen(articleId: Int) {
         pageFinished = false
         article = null
         isOfflineCopy = false
+        refreshingSavedCopy = false
 
         isBookmarked = ArticleBookmarkStore.isBookmarked(articleId)
+        val saved = ArticleBookmarkStore.get(articleId)
+
+        // A saved article must never wait for the network: show the offline
+        // copy first, then refresh it silently in the background.
+        if (saved != null) {
+            article = saved.toArticleDetail()
+            loading = false
+            refreshingSavedCopy = true
+        }
 
         ArticleRepository.getArticle(articleId)
             .onSuccess { loaded ->
                 article = loaded
+                isOfflineCopy = false
+                refreshingSavedCopy = false
                 // Keep the offline copy in sync when the article is bookmarked.
                 if (isBookmarked) {
                     ArticleBookmarkStore.refresh(loaded)
                 }
             }
             .onFailure { throwable ->
-                val saved = ArticleBookmarkStore.get(articleId)
-
+                refreshingSavedCopy = false
                 if (saved != null) {
                     article = saved.toArticleDetail()
                     isBookmarked = true
@@ -213,48 +241,63 @@ fun ArticleDetailScreen(articleId: Int) {
 
                 article != null -> {
                     val item = article!!
-                    val hasTextContent = item.html.trim().length >= MIN_ARTICLE_HTML_LENGTH
-                    val loadPageByUrl = !hasTextContent && item.link.isNotBlank() && !isOfflineCopy
-
-                    val html = remember(item, isDark, loadPageByUrl) {
-                        if (loadPageByUrl) "" else buildArticleHtml(item, isDark)
-                    }
+                    val videoId = item.videoId
 
                     Column(modifier = Modifier.fillMaxSize()) {
                         if (isOfflineCopy) {
                             OfflineNotice()
                         }
 
-                        Box(modifier = Modifier.weight(1f)) {
-                            ArticleWebView(
-                                html = html,
-                                sourceUrl = item.link.takeIf { loadPageByUrl },
-                                isDark = isDark,
-                                chromeClient = chromeClient,
-                                onPageFinished = { pageFinished = true },
-                                modifier = Modifier.fillMaxSize(),
+                        if (!videoId.isNullOrBlank()) {
+                            ArticleVideoContent(
+                                article = item,
+                                videoId = videoId,
+                                modifier = Modifier.weight(1f),
                             )
+                        } else {
+                            val hasTextContent =
+                                item.html.trim().length >= MIN_ARTICLE_HTML_LENGTH
+                            val loadPageByUrl =
+                                !hasTextContent &&
+                                    item.link.isNotBlank() &&
+                                    !isOfflineCopy &&
+                                    !refreshingSavedCopy
 
-                            if (item.link.isBlank() && !hasTextContent) {
-                                Text(
-                                    text = stringResource(R.string.articles_content_unavailable),
-                                    style = typography.bodyMedium,
-                                    color = colorScheme.onSurfaceVariant,
-                                    modifier = Modifier
-                                        .align(Alignment.Center)
-                                        .padding(24.dp),
-                                )
+                            val html = remember(item, isDark, loadPageByUrl) {
+                                if (loadPageByUrl) "" else buildArticleHtml(item, isDark)
                             }
 
-                            if (!pageFinished && !(item.link.isBlank() && !hasTextContent)) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier
-                                        .align(Alignment.TopCenter)
-                                        .padding(top = 12.dp)
-                                        .size(22.dp),
-                                    strokeWidth = 2.dp,
-                                    color = colorScheme.primary,
+                            Box(modifier = Modifier.weight(1f)) {
+                                ArticleWebView(
+                                    html = html,
+                                    sourceUrl = item.link.takeIf { loadPageByUrl },
+                                    isDark = isDark,
+                                    chromeClient = chromeClient,
+                                    onPageFinished = { pageFinished = true },
+                                    modifier = Modifier.fillMaxSize(),
                                 )
+
+                                if (item.link.isBlank() && !hasTextContent) {
+                                    Text(
+                                        text = stringResource(R.string.articles_content_unavailable),
+                                        style = typography.bodyMedium,
+                                        color = colorScheme.onSurfaceVariant,
+                                        modifier = Modifier
+                                            .align(Alignment.Center)
+                                            .padding(24.dp),
+                                    )
+                                }
+
+                                if (!pageFinished && !(item.link.isBlank() && !hasTextContent)) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier
+                                            .align(Alignment.TopCenter)
+                                            .padding(top = 12.dp)
+                                            .size(22.dp),
+                                        strokeWidth = 2.dp,
+                                        color = colorScheme.primary,
+                                    )
+                                }
                             }
                         }
                     }
@@ -285,6 +328,111 @@ private fun OfflineNotice() {
             style = typography.bodySmall,
             color = colorScheme.onSecondaryContainer,
         )
+    }
+}
+
+/**
+ * Native presentation for page-builder video posts. Only the article metadata
+ * and a play affordance are shown; the video itself opens in the YouTube app
+ * instead of loading the whole WordPress page in a WebView.
+ */
+@Composable
+private fun ArticleVideoContent(
+    article: ArticleDetail,
+    videoId: String,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val scrollState = rememberScrollState()
+    val imageUrl = article.imageUrl?.takeIf { it.isNotBlank() }
+        ?: "https://img.youtube.com/vi/$videoId/hqdefault.jpg"
+    val watchUrl = "https://www.youtube.com/watch?v=$videoId"
+    val openVideo: () -> Unit = {
+        openExternal(context, Uri.parse(watchUrl))
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(18.dp))
+                .background(colorScheme.surfaceVariant)
+                .clickable(onClick = openVideo),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (imageUrl != null) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(imageUrl)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = article.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(68.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.55f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(modifier = Modifier.size(24.dp)) {
+                    val triangle = Path().apply {
+                        moveTo(0f, 0f)
+                        lineTo(size.width, size.height / 2f)
+                        lineTo(0f, size.height)
+                        close()
+                    }
+                    drawPath(triangle, Color.White)
+                }
+            }
+        }
+
+        if (article.categories.isNotEmpty()) {
+            Text(
+                text = article.categories.take(2).joinToString(" · ").uppercase(),
+                style = typography.labelSmall,
+                color = colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+
+        Text(
+            text = article.title,
+            style = typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = colorScheme.onSurface,
+        )
+
+        val meta = listOfNotNull(
+            article.authorName?.takeIf { it.isNotBlank() },
+            formatArticleDate(article.date).takeIf { it.isNotBlank() },
+        ).joinToString(" · ")
+
+        if (meta.isNotBlank()) {
+            Text(
+                text = meta,
+                style = typography.bodySmall,
+                color = colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Button(
+            onClick = openVideo,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.articles_watch_on_youtube))
+        }
     }
 }
 

@@ -224,6 +224,15 @@
     <string name="onboardDescLanguage">Sesuaikan aplikasi dengan bahasa Anda. Anda dapat mengubahnya nanti di Pengaturan.</string>
     <string name="onboardDescTheme">Pilih tampilan aplikasi. Anda dapat mengubahnya nanti di Pengaturan.</string>
     <string name="onboardDescTranslation">Pilih bahasa terjemahan hadis Anda. Terjemahan akan diunduh setelah penyiapan.</string>
+    <string name="notifications">Notifikasi</string>
+    <string name="onboardDescNotifications">Dapatkan pemberitahuan saat artikel baru terbit di MarkazSunnah.com.</string>
+    <string name="allowNotifications">Izinkan notifikasi</string>
+    <string name="notificationsEnabled">Notifikasi diaktifkan</string>
+    <string name="notificationsCanEnableLater">Anda dapat mengaktifkan notifikasi nanti di Pengaturan.</string>
+    <string name="notificationsDenied">Notifikasi nonaktif. Anda dapat mengaktifkannya nanti di pengaturan sistem.</string>
+    <string name="new_articles_channel_name">Artikel baru</string>
+    <string name="new_articles_channel_desc">Pemberitahuan saat artikel baru terbit di MarkazSunnah.com.</string>
+    <string name="new_article_published">Artikel baru telah terbit</string>
     <string name="onboardTranslationWillDownload">Akan diunduh setelah penyiapan</string>
     <string name="noInternetConnection">Tidak ada koneksi internet</string>
     <string name="selectABook">Pilih kitab terlebih dahulu.</string>

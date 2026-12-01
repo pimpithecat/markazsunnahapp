@@ -1,0 +1,23 @@
+<id>
+Perbaikan dan peningkatan MarkazSunnah 1.0.1.
+
+• Perbaikan crash saat memilih Bahasa Indonesia di onboarding
+• Header lebih ringkas dan kategori diurutkan abjad
+• Gambar artikel lebih ringan dan cepat dimuat
+• Artikel tersimpan langsung terbuka tanpa menunggu jaringan
+• Video ditampilkan dengan tampilan native
+• Izin notifikasi dan notifikasi artikel baru
+• Urutan hadis: teks Arab lalu terjemahan
+</id>
+
+<en>
+MarkazSunnah 1.0.1 fixes and improvements.
+
+• Fixed the crash when choosing Indonesian during onboarding
+• Cleaner header and alphabetical categories
+• Lighter, faster article images
+• Saved articles open instantly from the local copy
+• Native video presentation
+• Notification permission and new-article alerts
+• Hadith order: Arabic text first, then translation
+</en>

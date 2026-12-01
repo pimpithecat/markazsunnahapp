@@ -12,11 +12,11 @@ import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferences.observeHadit
 
 
 enum class HadithTranslation(val langCode: String, val label: String, val isComingSoon: Boolean = false) {
+    INDONESIAN("in", "Bahasa Indonesia"),
     ENGLISH("en", "English"),
     URDU("ur", "اردو"),
     BENGALI("bn", "বাংলা"),
-    FRENCH("fr", "Française"),
-    INDONESIAN("in", "Bahasa Indonesia");
+    FRENCH("fr", "Française");
 
     companion object {
         fun fromLangCode(langCode: String): HadithTranslation {
