@@ -27,6 +27,7 @@ fun ResourceDownloadSrcSheet(isOpen: Boolean, onDismiss: () -> Unit) {
     val currentDownloadSrc = AppPreferences.observeResourceDownloadProxy()
 
     val items = listOf(
+        Pair(ResourceDownloadProxy.MARKAZ, "Markaz Sunnah"),
         Pair(ResourceDownloadProxy.ALFAAZ_PLUS, "AlfaazPlus"),
         Pair(ResourceDownloadProxy.GITHUB, "GitHub Raw"),
         Pair(ResourceDownloadProxy.JSDELIVR, "JsDelivr"),

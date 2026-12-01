@@ -14,6 +14,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.alfaazplus.sunnah.Logger
 import com.alfaazplus.sunnah.R
+import com.alfaazplus.sunnah.api.DownloadSourceUtils
 import com.alfaazplus.sunnah.api.fetchInventoryStreamingResponse
 import com.alfaazplus.sunnah.db.databases.HadithDatabase
 import com.alfaazplus.sunnah.deliverable.v1.CorpusBundle
@@ -79,7 +80,7 @@ class TranslationDownloadWorker @AssistedInject constructor(
         isBundled: Boolean,
     ) = withContext(Dispatchers.IO) {
         val tmpFile = TranslationManager.getTempDownloadFile(ctx, translationId)
-        val url = "ghraw://AlfaazPlus/SunnahAppInventory/master/translations/$translationId.pb.gz"
+        val url = DownloadSourceUtils.getTranslationUrl(translationId)
 
         try {
             if (copyBundledTranslationToFile(translationId, tmpFile)) {

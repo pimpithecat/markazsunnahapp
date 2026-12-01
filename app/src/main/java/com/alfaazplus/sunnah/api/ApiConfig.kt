@@ -17,5 +17,13 @@ object ApiConfig {
     const val GITHUB_ISSUES_BUG_REPORT_URL = "mailto:info@markazsunnah.com"
     const val GITHUB_ISSUES_HADITH_REPORT_URL = "mailto:info@markazsunnah.com"
 
+    /**
+     * Static resources (translation bundles, version manifests) hosted on the
+     * `resources` branch of our own fork. Served by GitHub's raw CDN.
+     */
+    const val MARKAZ_RESOURCES_ROOT =
+        "https://raw.githubusercontent.com/pimpithecat/markazsunnahapp/resources/"
+    const val MARKAZ_TRANSLATIONS_BASE_URL = "${MARKAZ_RESOURCES_ROOT}translations/"
+
     const val ALFAAZPLUS_API_ROOT_URL = "https://api.alfaazplus.com"
 }

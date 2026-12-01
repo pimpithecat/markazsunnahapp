@@ -123,6 +123,15 @@ Hadis), worker mengimpor korpus terlebih dahulu agar foreign key valid.
 Judul kitab/bab untuk locale `in` disalin dari metadata Inggris; teks hadisnya
 sendiri sudah Indonesia.
 
+### Host resource sendiri
+
+Bundle terjemahan juga dipublikasikan ke branch `resources` repo ini dan
+disajikan lewat `raw.githubusercontent.com`. Aplikasi memakai sumber
+**“Markaz Sunnah (GitHub)”** secara default; sumber lain (AlfaazPlus, GitHub
+upstream, jsDelivr) masih bisa dipilih di Settings. Lihat
+[`docs/resource-host.md`](docs/resource-host.md) dan
+`scripts/publish-resources.sh`.
+
 ## Lisensi dan atribusi
 
 - Kode asli: SunnahApp, Copyright (c) Faisal Khan — GPL-3.0.
