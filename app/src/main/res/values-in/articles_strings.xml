@@ -10,6 +10,13 @@
     <string name="articles_retry">Coba lagi</string>
     <string name="articles_open_search">Cari artikel</string>
     <string name="articles_open_categories">Kategori artikel</string>
+    <string name="articles_saved_title">Artikel Tersimpan</string>
+    <string name="articles_open_saved">Artikel tersimpan</string>
+    <string name="articles_saved_empty">Belum ada artikel tersimpan. Buka artikel lalu ketuk ikon markah untuk menyimpannya agar bisa dibaca offline.</string>
+    <string name="articles_save">Simpan artikel</string>
+    <string name="articles_saved_remove">Hapus dari tersimpan</string>
+    <string name="articles_offline_notice">Anda sedang melihat salinan offline yang tersimpan.</string>
+    <string name="articles_content_unavailable">Artikel ini tidak memiliki konten yang bisa dibaca.</string>
 
     <plurals name="articles_category_post_count">
         <item quantity="one">%d artikel</item>

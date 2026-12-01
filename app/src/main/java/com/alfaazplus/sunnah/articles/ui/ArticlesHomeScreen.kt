@@ -87,6 +87,15 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
                 },
                 actions = {
                     IconButton(
+                        onClick = { navController.safeNavigate(Routes.ARTICLES_SAVED) },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bookmark),
+                            contentDescription = stringResource(R.string.articles_open_saved),
+                        )
+                    }
+
+                    IconButton(
                         onClick = { navController.safeNavigate(Routes.ARTICLES_SEARCH) },
                     ) {
                         Icon(

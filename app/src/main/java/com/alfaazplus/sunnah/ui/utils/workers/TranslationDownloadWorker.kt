@@ -56,11 +56,17 @@ class TranslationDownloadWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val translationId = inputData.getString("id") ?: return Result.failure()
+        val isBundled = hasBundledTranslation(translationId)
 
-        setForeground(createForegroundInfo(translationId, 0))
+        // A bundled translation is a local 8-second import. Starting a
+        // foreground service for it can throw ForegroundServiceStartNotAllowed
+        // when WorkManager runs while the app is not in the foreground.
+        if (!isBundled) {
+            setForeground(createForegroundInfo(translationId, 0))
+        }
 
         return try {
-            downloadAndStore(translationId)
+            downloadAndStore(translationId, isBundled)
             Result.success()
         } catch (e: Exception) {
             Logger.saveError(e, "TranslationDownloadWorker")
@@ -70,6 +76,7 @@ class TranslationDownloadWorker @AssistedInject constructor(
 
     private suspend fun downloadAndStore(
         translationId: String,
+        isBundled: Boolean,
     ) = withContext(Dispatchers.IO) {
         val tmpFile = TranslationManager.getTempDownloadFile(ctx, translationId)
         val url = "ghraw://AlfaazPlus/SunnahAppInventory/master/translations/$translationId.pb.gz"
@@ -78,7 +85,9 @@ class TranslationDownloadWorker @AssistedInject constructor(
             if (copyBundledTranslationToFile(translationId, tmpFile)) {
                 if (!isStopped) {
                     setProgressAsync(workDataOf("progress" to 100))
-                    setForeground(createForegroundInfo(translationId, 100))
+                    if (!isBundled) {
+                        setForeground(createForegroundInfo(translationId, 100))
+                    }
                 }
             } else {
                 downloadGithubRawContentToFile(
@@ -141,6 +150,17 @@ class TranslationDownloadWorker @AssistedInject constructor(
             }
         }
 
+        return false
+    }
+
+    private fun hasBundledTranslation(translationId: String): Boolean {
+        for (name in listOf("translations/$translationId.pb.gz", "translations/$translationId.pb")) {
+            try {
+                ctx.assets.open(name).use { return true }
+            } catch (_: IOException) {
+                // try next name
+            }
+        }
         return false
     }
 

@@ -111,9 +111,9 @@ private fun getItems(): List<IndexMenuItemGroup> {
                     },
                 ),
                 IndexMenuItem(
-                    R.drawable.logo_quranapp, R.string.install_quranapp, iconTint = colorScheme.primary,
+                    R.drawable.logo_wahdahapp, R.string.install_quranapp, iconTint = colorScheme.primary,
                     onClick = {
-                        NavigationHelper.openQuranAppPlayStoreListing(it)
+                        NavigationHelper.openWahdahAppPlayStoreListing(it)
                     },
                 ),
                 IndexMenuItem(

@@ -15,7 +15,13 @@ repositori ini juga dilisensikan dengan GPL-3.0; lihat [`LICENSE`](LICENSE).
   dukungan teks Arab RTL yang konsisten, tautan keluar, dan tombol bagikan.
 - **Kategori artikel** — daftar kategori beserta jumlah artikel; memilih kategori
   otomatis menyertakan seluruh subkategorinya.
-- **Pencarian artikel** — pencarian dengan debounce 400 ms di layar khusus.
+- **Pencarian artikel** — `orderby=relevance` plus title boost, sehingga judul
+  yang cocok tampil lebih dulu.
+- **Bookmark offline artikel** — simpan HTML artikel ke perangkat, buka kembali
+  tanpa jaringan, dan kelola dari layar “Artikel Tersimpan”.
+- **Video** — postingan video TagDiv/YouTube otomatis dimuat lewat halaman asli
+  di WebView dengan dukungan fullscreen.
+- **Navigasi** — empat tab dengan ikon saja, dapat digeser (swipe) kiri/kanan.
 - **Hadis** — seluruh fitur SunnahApp: koleksi kitab, pembaca hadis, pencarian,
   riwayat baca, penanda, dan koleksi pribadi.
 - **Terjemahan hadis Indonesia** — 30.153 hadis dalam Bahasa Indonesia dibundel
@@ -23,11 +29,13 @@ repositori ini juga dilisensikan dengan GPL-3.0; lihat [`LICENSE`](LICENSE).
   Bahasa Indonesia.
 - **Bahasa Indonesia** — lokalisasi UI lengkap (`values-in`) dan opsi bahasa di
   Settings serta onboarding.
+- **Terjemahan hadis mengikuti bahasa** — terjemahan default mengikuti bahasa
+  aplikasi/sistem sampai pengguna memilih sendiri.
 - **Tema** — mode terang/gelap, warna brand Markaz Sunnah (navy & emas).
 - **Deep link internal** — artikel dibuka di layar native, bukan browser.
 
-Fitur berikutnya: bookmark artikel, notifikasi artikel baru, dan integrasi
-tautan syarah hadis yang lebih terkurasi.
+Fitur berikutnya: notifikasi artikel baru, pencarian hadis lanjutan, dan
+integrasi tautan syarah hadis yang lebih terkurasi.
 
 ## Build
 

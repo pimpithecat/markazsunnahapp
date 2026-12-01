@@ -17,6 +17,7 @@ interface WordPressApi {
         @Query("per_page") perPage: Int,
         @Query("search") search: String? = null,
         @Query("categories") categories: String? = null,
+        @Query("orderby") orderBy: String? = null,
         @Query("_fields") fields: String = LIST_FIELDS,
     ): Response<List<WpPostDto>>
 
@@ -62,12 +63,18 @@ object WordPressApiClient {
         .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
         .callTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
         .addInterceptor { chain ->
-            chain.proceed(
-                chain.request().newBuilder()
-                    .addHeader("Accept", "application/json")
-                    .addHeader("User-Agent", "MarkazSunnah-Android")
-                    .build()
-            )
+            val request = chain.request()
+            try {
+                chain.proceed(
+                    request.newBuilder()
+                        .addHeader("Accept", "application/json")
+                        .addHeader("User-Agent", "MarkazSunnah-Android")
+                        .build()
+                )
+            } catch (e: Exception) {
+                android.util.Log.e("WpArticle", "ERR ${request.url}", e)
+                throw e
+            }
         }
         .build()
 

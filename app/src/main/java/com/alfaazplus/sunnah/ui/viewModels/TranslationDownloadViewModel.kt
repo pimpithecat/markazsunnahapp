@@ -140,6 +140,7 @@ class TranslationDownloadViewModel @Inject constructor(
         if (selectedRow.isComingSoon || !selectedRow.isDownloaded) return
 
         viewModelScope.launch {
+            ReaderPreferences.setTranslationUserSelected(true)
             ReaderPreferences.setHadithTranslation(id)
         }
     }

@@ -3,6 +3,8 @@ package com.alfaazplus.sunnah.articles.data
 import android.text.Html
 
 object ArticleRepository {
+    private const val ORDER_BY_RELEVANCE = "relevance"
+
     private val api get() = WordPressApiClient.api
 
     @Volatile
@@ -14,14 +16,18 @@ object ArticleRepository {
         search: String? = null,
         categoryIds: List<Int>? = null,
     ): Result<ArticlesPage> = runCatching {
+        val normalizedSearch = search?.trim()?.takeIf { it.isNotBlank() }
+
         val response = api.getPosts(
             page = page,
             perPage = perPage,
-            search = search?.takeIf { it.isNotBlank() },
+            search = normalizedSearch,
             categories = categoryIds
                 ?.takeIf { it.isNotEmpty() }
                 ?.distinct()
                 ?.joinToString(","),
+            // WordPress defaults to date order, which buries title matches.
+            orderBy = if (normalizedSearch != null) ORDER_BY_RELEVANCE else null,
         )
 
         if (!response.isSuccessful) {
@@ -46,8 +52,14 @@ object ArticleRepository {
             )
         }
 
+        val ordered = if (normalizedSearch != null) {
+            articles.boostTitleMatches(normalizedSearch)
+        } else {
+            articles
+        }
+
         ArticlesPage(
-            articles = articles,
+            articles = ordered,
             totalPages = response.headers()["X-WP-TotalPages"]?.toIntOrNull() ?: 1,
         )
     }
@@ -154,6 +166,35 @@ object ArticleRepository {
             .replace('\u00A0', ' ')
             .replace(Regex("\\s+"), " ")
             .trim()
+    }
+
+    /**
+     * WordPress relevance search can still rank body matches above title matches.
+     * Keep the page order from the API, but float title hits to the top of the
+     * current page (pagination is unaffected because this only reorders a page).
+     */
+    private fun List<ArticleSummary>.boostTitleMatches(query: String): List<ArticleSummary> {
+        val normalized = query.trim().lowercase()
+        if (normalized.isEmpty()) return this
+
+        val tokens = normalized
+            .split(Regex("\\s+"))
+            .filter { it.length > 1 }
+
+        fun rank(title: String): Int {
+            val lower = title.lowercase()
+            return when {
+                lower.startsWith(normalized) -> 0
+                lower.contains(normalized) -> 1
+                tokens.isNotEmpty() && tokens.all { lower.contains(it) } -> 1
+                else -> 2
+            }
+        }
+
+        // sortedBy is stable, so the API order is preserved inside each rank.
+        return map { article -> article to rank(article.title) }
+            .sortedBy { it.second }
+            .map { it.first }
     }
 
     /**

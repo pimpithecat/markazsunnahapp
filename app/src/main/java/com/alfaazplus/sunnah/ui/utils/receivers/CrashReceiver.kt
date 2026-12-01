@@ -40,9 +40,21 @@ class CrashReceiver : BroadcastReceiver() {
                     .makeText(context, R.string.paste_log_github_issue, Toast.LENGTH_LONG)
                     .show()
 
-                context.startActivity(Intent(Intent.ACTION_VIEW, ApiConfig.GITHUB_ISSUES_BUG_REPORT_URL.toUri()).apply {
+                val intent = Intent(
+                    Intent.ACTION_VIEW,
+                    ApiConfig.GITHUB_ISSUES_BUG_REPORT_URL.toUri(),
+                ).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                })
+                }
+
+                try {
+                    context.startActivity(intent)
+                } catch (_: Exception) {
+                    MessageUtils.showClipboardMessage(
+                        context,
+                        context.getString(R.string.copied_to_clipboard),
+                    )
+                }
             }
         }
     }

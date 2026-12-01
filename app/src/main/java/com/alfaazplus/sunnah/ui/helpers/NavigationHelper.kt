@@ -10,6 +10,8 @@ import com.alfaazplus.sunnah.ui.utils.browseLink
 
 object NavigationHelper {
     const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.markazsunnah.app"
+    const val WAHDAH_APP_PLAY_STORE_URL =
+        "https://play.google.com/store/apps/details?id=com.wahdahapp.id"
     const val WEBSITE_URL = "https://markazsunnah.com"
 
     /**
@@ -74,12 +76,8 @@ object NavigationHelper {
         browseLink(context, PLAY_STORE_URL)
     }
 
-    fun openQuranAppPlayStoreListing(context: Context) {
-        browseLink(context, "https://play.google.com/store/apps/details?id=com.quranapp.android")
-    }
-
-    fun openQuranAppGitHub(context: Context) {
-        browseLink(context, "https://github.com/AlfaazPlus/QuranApp")
+    fun openWahdahAppPlayStoreListing(context: Context) {
+        browseLink(context, WAHDAH_APP_PLAY_STORE_URL)
     }
 
     fun openAboutUs(context: Context) {
@@ -87,7 +85,7 @@ object NavigationHelper {
     }
 
     fun openPrivacyPolicy(context: Context) {
-        browseLink(context, "https://markazsunnah.com/tentang-markaz-sunnah/")
+        browseLink(context, "https://markazsunnah.com/privacy-policy-app/")
     }
 
     fun openDonationPage(context: Context) {

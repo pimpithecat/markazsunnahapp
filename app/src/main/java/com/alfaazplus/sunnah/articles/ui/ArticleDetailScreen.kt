@@ -1,19 +1,29 @@
 package com.alfaazplus.sunnah.articles.ui
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.text.TextUtils
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,10 +53,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.alfaazplus.sunnah.R
+import com.alfaazplus.sunnah.articles.data.ArticleBookmarkStore
 import com.alfaazplus.sunnah.articles.data.ArticleDetail
 import com.alfaazplus.sunnah.articles.data.ArticleRepository
+import com.alfaazplus.sunnah.articles.data.toArticleDetail
 import com.alfaazplus.sunnah.ui.LocalNavHostController
 import androidx.compose.foundation.isSystemInDarkTheme
+
+/**
+ * Some TagDiv page-builder posts (notably video posts) have an empty REST
+ * `content.rendered` even though the actual page contains the video iframe.
+ * Below this length the article is treated as "page only" and loaded by URL.
+ */
+private const val MIN_ARTICLE_HTML_LENGTH = 40
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,15 +79,47 @@ fun ArticleDetailScreen(articleId: Int) {
     var loading by remember { mutableStateOf(true) }
     var pageFinished by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
+    var isOfflineCopy by remember { mutableStateOf(false) }
+    var isBookmarked by remember { mutableStateOf(false) }
+    var isFullscreen by remember { mutableStateOf(false) }
+
+    val chromeClient = remember(context) {
+        ArticleChromeClient(context) { isFullscreen = it }
+    }
+
+    BackHandler(enabled = isFullscreen) {
+        chromeClient.hideFullscreen()
+    }
 
     LaunchedEffect(articleId, attempt) {
         loading = true
         error = null
         pageFinished = false
         article = null
+        isOfflineCopy = false
+
+        isBookmarked = ArticleBookmarkStore.isBookmarked(articleId)
+
         ArticleRepository.getArticle(articleId)
-            .onSuccess { article = it }
-            .onFailure { error = it.message ?: "Gagal memuat artikel" }
+            .onSuccess { loaded ->
+                article = loaded
+                // Keep the offline copy in sync when the article is bookmarked.
+                if (isBookmarked) {
+                    ArticleBookmarkStore.refresh(loaded)
+                }
+            }
+            .onFailure { throwable ->
+                val saved = ArticleBookmarkStore.get(articleId)
+
+                if (saved != null) {
+                    article = saved.toArticleDetail()
+                    isBookmarked = true
+                    isOfflineCopy = true
+                } else {
+                    error = throwable.message ?: "Gagal memuat artikel"
+                }
+            }
+
         loading = false
     }
 
@@ -87,6 +138,31 @@ fun ArticleDetailScreen(articleId: Int) {
                 },
                 actions = {
                     article?.let { item ->
+                        IconButton(
+                            onClick = {
+                                isBookmarked = !isBookmarked
+                                ArticleBookmarkStore.toggleAsync(item)
+                            },
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    if (isBookmarked) {
+                                        R.drawable.ic_bookmark_check
+                                    } else {
+                                        R.drawable.ic_bookmark_plus
+                                    }
+                                ),
+                                contentDescription = stringResource(
+                                    if (isBookmarked) {
+                                        R.string.articles_saved_remove
+                                    } else {
+                                        R.string.articles_save
+                                    }
+                                ),
+                                tint = colorScheme.onSurface,
+                            )
+                        }
+
                         IconButton(onClick = { shareArticle(context, item) }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_share),
@@ -136,26 +212,51 @@ fun ArticleDetailScreen(articleId: Int) {
                 }
 
                 article != null -> {
-                    val html = remember(article, isDark) {
-                        buildArticleHtml(article!!, isDark)
+                    val item = article!!
+                    val hasTextContent = item.html.trim().length >= MIN_ARTICLE_HTML_LENGTH
+                    val loadPageByUrl = !hasTextContent && item.link.isNotBlank() && !isOfflineCopy
+
+                    val html = remember(item, isDark, loadPageByUrl) {
+                        if (loadPageByUrl) "" else buildArticleHtml(item, isDark)
                     }
 
-                    ArticleWebView(
-                        html = html,
-                        isDark = isDark,
-                        onPageFinished = { pageFinished = true },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (isOfflineCopy) {
+                            OfflineNotice()
+                        }
 
-                    if (!pageFinished) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 12.dp)
-                                .size(22.dp),
-                            strokeWidth = 2.dp,
-                            color = colorScheme.primary,
-                        )
+                        Box(modifier = Modifier.weight(1f)) {
+                            ArticleWebView(
+                                html = html,
+                                sourceUrl = item.link.takeIf { loadPageByUrl },
+                                isDark = isDark,
+                                chromeClient = chromeClient,
+                                onPageFinished = { pageFinished = true },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+
+                            if (item.link.isBlank() && !hasTextContent) {
+                                Text(
+                                    text = stringResource(R.string.articles_content_unavailable),
+                                    style = typography.bodyMedium,
+                                    color = colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .align(Alignment.Center)
+                                        .padding(24.dp),
+                                )
+                            }
+
+                            if (!pageFinished && !(item.link.isBlank() && !hasTextContent)) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .padding(top = 12.dp)
+                                        .size(22.dp),
+                                    strokeWidth = 2.dp,
+                                    color = colorScheme.primary,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -163,11 +264,37 @@ fun ArticleDetailScreen(articleId: Int) {
     }
 }
 
+@Composable
+private fun OfflineNotice() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colorScheme.secondaryContainer)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_info),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = colorScheme.onSecondaryContainer,
+        )
+        Text(
+            text = stringResource(R.string.articles_offline_notice),
+            style = typography.bodySmall,
+            color = colorScheme.onSecondaryContainer,
+        )
+    }
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun ArticleWebView(
     html: String,
+    sourceUrl: String?,
     isDark: Boolean,
+    chromeClient: ArticleChromeClient,
     onPageFinished: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -182,14 +309,22 @@ private fun ArticleWebView(
                 setBackgroundColor(background)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.databaseEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = false
                 settings.loadsImagesAutomatically = true
                 settings.cacheMode = WebSettings.LOAD_DEFAULT
                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                settings.useWideViewPort = true
+                settings.loadWithOverviewMode = true
+                webChromeClient = chromeClient
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(
                         view: WebView,
                         request: WebResourceRequest,
                     ): Boolean {
+                        // app-initiated loadUrl() calls are not intercepted; only
+                        // user navigations (link clicks, scripted navigation) go
+                        // to the system browser.
                         return openExternal(context, request.url)
                     }
 
@@ -202,26 +337,122 @@ private fun ArticleWebView(
             }
         },
         update = { view ->
-            if (view.tag != html) {
-                view.tag = html
-                view.loadDataWithBaseURL(
-                    "https://markazsunnah.com/",
-                    html,
-                    "text/html",
-                    "UTF-8",
-                    null,
-                )
+            val contentKey: Any = sourceUrl ?: html
+
+            if (view.tag != contentKey) {
+                view.tag = contentKey
+
+                if (sourceUrl != null) {
+                    view.loadUrl(sourceUrl)
+                } else {
+                    view.loadDataWithBaseURL(
+                        "https://markazsunnah.com/",
+                        html,
+                        "text/html",
+                        "UTF-8",
+                        null,
+                    )
+                }
             }
         },
     )
 
     DisposableEffect(Unit) {
         onDispose {
+            chromeClient.dispose()
             webView?.stopLoading()
             webView?.destroy()
             webView = null
         }
     }
+}
+
+/**
+ * Minimal WebChromeClient that lets YouTube/HTML5 video play inline and
+ * expands fullscreen video into an overlay on the activity's decor view.
+ */
+private class ArticleChromeClient(
+    private val context: Context,
+    private val onFullscreenChanged: (Boolean) -> Unit,
+) : WebChromeClient() {
+    private var customView: View? = null
+    private var fullscreenContainer: FrameLayout? = null
+    private var customViewCallback: WebChromeClient.CustomViewCallback? = null
+
+    override fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
+        if (customView != null) {
+            callback.onCustomViewHidden()
+            return
+        }
+
+        val root = (context.findActivity()?.window?.decorView as? ViewGroup)
+        if (root == null) {
+            callback.onCustomViewHidden()
+            return
+        }
+
+        val container = FrameLayout(context).apply {
+            setBackgroundColor(AndroidColor.BLACK)
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+        }
+
+        container.addView(
+            view,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+
+        root.addView(container)
+
+        customView = view
+        fullscreenContainer = container
+        customViewCallback = callback
+        onFullscreenChanged(true)
+    }
+
+    override fun onHideCustomView() {
+        removeCustomView(notifyCallback = false)
+    }
+
+    fun hideFullscreen() {
+        removeCustomView(notifyCallback = true)
+    }
+
+    fun dispose() {
+        removeCustomView(notifyCallback = true)
+    }
+
+    private fun removeCustomView(notifyCallback: Boolean) {
+        fullscreenContainer?.let { container ->
+            (container.parent as? ViewGroup)?.removeView(container)
+        }
+
+        val wasFullscreen = customView != null
+        val callback = customViewCallback
+
+        fullscreenContainer = null
+        customView = null
+        customViewCallback = null
+
+        if (wasFullscreen) {
+            onFullscreenChanged(false)
+        }
+
+        if (notifyCallback) {
+            callback?.onCustomViewHidden()
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 private fun openExternal(context: Context, uri: Uri): Boolean {

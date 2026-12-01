@@ -27,6 +27,7 @@ import com.alfaazplus.sunnah.articles.ui.ArticleCategoriesScreen
 import com.alfaazplus.sunnah.articles.ui.ArticleCategoryScreen
 import com.alfaazplus.sunnah.articles.ui.ArticleDetailScreen
 import com.alfaazplus.sunnah.articles.ui.ArticleSearchScreen
+import com.alfaazplus.sunnah.articles.ui.SavedArticlesScreen
 import com.alfaazplus.sunnah.ui.screens.AboutScreen
 import com.alfaazplus.sunnah.ui.screens.BookmarksScreen
 import com.alfaazplus.sunnah.ui.screens.BooksIndexScreen
@@ -159,6 +160,7 @@ fun MainApp(intentFlow: StateFlow<Intent?>) {
                 }
                 route(Routes.ARTICLES_SEARCH) { ArticleSearchScreen() }
                 route(Routes.ARTICLES_CATEGORIES) { ArticleCategoriesScreen() }
+                route(Routes.ARTICLES_SAVED) { SavedArticlesScreen() }
                 route(
                     Routes.ARTICLE_CATEGORY(),
                     arguments = listOf(

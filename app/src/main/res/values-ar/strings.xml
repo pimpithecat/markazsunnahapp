@@ -98,10 +98,10 @@
     <string name="rate_app">تقييم التطبيق</string>
     <string name="share_app">مشاركة التطبيق</string>
 
-    <string name="share_app_msg">SunnahApp تطبيق مجاني ومفتوح المصدر لقراءة سُنّة النبي ﷺ واستكشافها. واجهة جميلة وسهلة مع ميزات الترجمة والبحث المتقدّم والتذكير وغيرها.\n\nحمّله الآن:\n%s</string>
+    <string name="share_app_msg">Markaz Sunnah تطبيق مجاني ومفتوح المصدر لقراءة سُنّة النبي ﷺ واستكشافها. واجهة جميلة وسهلة مع ميزات الترجمة والبحث المتقدّم والتذكير وغيرها.\n\nحمّله الآن:\n%s</string>
 
-    <string name="install_quranapp">تثبيت QuranApp</string>
-    <string name="install_quranapp_description">اقرأ مرجع القرآن مع الترجمة ومعاني الكلمات والتلاوة والمزيد. QuranApp مجاني وآمن ومفتوح المصدر</string>
+    <string name="install_quranapp">تثبيت WahdahApp</string>
+    <string name="install_quranapp_description">اقرأ مرجع القرآن مع الترجمة ومعاني الكلمات والتلاوة والمزيد. WahdahApp مجاني وآمن ومفتوح المصدر</string>
     <string name="install_quranapp_description_short">مجاني وآمن ومفتوح المصدر</string>
 
     <string name="install_from_google_play">التثبيت من Google Play</string>

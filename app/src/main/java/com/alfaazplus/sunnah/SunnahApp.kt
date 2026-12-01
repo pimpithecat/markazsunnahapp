@@ -11,8 +11,13 @@ import com.alfaazplus.sunnah.ui.utils.app.refreshAppLocale
 import com.alfaazplus.sunnah.ui.utils.extended.ExceptionHandler
 import com.alfaazplus.sunnah.ui.utils.notification.NotificationUtils
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferencesRepairer
+import com.alfaazplus.sunnah.ui.utils.reader.LocaleTranslationDefaults
 import com.alfaazplus.sunnah.ui.utils.shared_preference.DataStoreManager
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import javax.inject.Inject
@@ -29,6 +34,8 @@ class SunnahApp : Application(), Configuration.Provider {
 
     @Inject
     lateinit var readerPreferencesRepairer: ReaderPreferencesRepairer
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun attachBaseContext(base: Context) {
         beforeAttachBaseContext(base)
@@ -49,6 +56,10 @@ class SunnahApp : Application(), Configuration.Provider {
         DataStoreManager.init(this)
 
         refreshAppLocale(applicationContext)
+
+        appScope.launch {
+            LocaleTranslationDefaults.apply(applicationContext)
+        }
 
         DownloadSourceUtils.resetDownloadSourceBaseUrl()
         NotificationUtils.createNotificationChannels(this)

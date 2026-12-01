@@ -15,3 +15,14 @@ sealed class MainScreenBase(
     data object Library : MainScreenBase(Routes.LIBRARY, R.string.library, R.drawable.ic_library)
     data object Search : MainScreenBase(Routes.SEARCH, R.string.search, R.drawable.ic_search)
 }
+
+/**
+ * Tabs in the order they appear in the bottom bar and in the main pager.
+ * Keeping a single list keeps the pager and the bottom bar in sync.
+ */
+val mainScreens = listOf(
+    MainScreenBase.Home,
+    MainScreenBase.Hadith,
+    MainScreenBase.Search,
+    MainScreenBase.Library,
+)

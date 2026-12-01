@@ -51,8 +51,8 @@ class SearchIndexWorker @AssistedInject constructor(
     }
 
     override suspend fun doWork(): Result {
-        setForeground(createForegroundInfo())
-
+        // Indexing runs as a normal worker: requesting a foreground service from
+        // the background is disallowed on Android 12+ and the work is short.
         return withContext(Dispatchers.IO) {
             when (SearchIndexSyncMode.fromValue(inputData.getString(KEY_MODE))) {
                 SearchIndexSyncMode.MODE_REMOVE_LANG -> {

@@ -98,10 +98,10 @@
     <string name="rate_app">Noter l\'app</string>
     <string name="share_app">Partager l\'app</string>
 
-    <string name="share_app_msg">SunnahApp est une application gratuite et open source pour lire et explorer la Sunnah du Prophète ﷺ. Interface claire avec traduction, recherche avancée, rappels quotidiens et bien plus.\n\nTÉLÉCHARGER :\n%s</string>
+    <string name="share_app_msg">Markaz Sunnah est une application gratuite et open source pour lire et explorer la Sunnah du Prophète ﷺ. Interface claire avec traduction, recherche avancée, rappels quotidiens et bien plus.\n\nTÉLÉCHARGER :\n%s</string>
 
-    <string name="install_quranapp">Installer QuranApp</string>
-    <string name="install_quranapp_description">Lisez cette référence coranique avec traduction, sens mot à mot, récitation et plus. QuranApp est gratuit, sûr et open source</string>
+    <string name="install_quranapp">Installer WahdahApp</string>
+    <string name="install_quranapp_description">Lisez cette référence coranique avec traduction, sens mot à mot, récitation et plus. WahdahApp est gratuit, sûr et open source</string>
     <string name="install_quranapp_description_short">Gratuit, sûr et open source</string>
 
     <string name="install_from_google_play">Installer depuis Google Play</string>

@@ -42,6 +42,17 @@ object TranslationUtils {
         return HadithTranslation.fromLangCode(langCode)
     }
 
+    /**
+     * Translation that should be selected for an app/system language. Android
+     * canonicalises Indonesian to "id" even though the resource qualifier and
+     * translation id use "in".
+     */
+    fun defaultForLanguage(language: String): HadithTranslation {
+        val code = if (language == "id") "in" else language
+        return HadithTranslation.entries.firstOrNull { it.langCode == code && !it.isComingSoon }
+            ?: DEFAULT_TRANSLATION
+    }
+
     @Composable
     fun resolveHadithTranslationLabel(): String {
         return getHadithTranslation(observeHadithTranslation()).label

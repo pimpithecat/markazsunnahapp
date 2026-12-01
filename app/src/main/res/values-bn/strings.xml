@@ -98,10 +98,10 @@
     <string name="rate_app">অ্যাপ রেট করুন</string>
     <string name="share_app">অ্যাপ শেয়ার করুন</string>
 
-    <string name="share_app_msg">SunnahApp একটি বিনামূল্যে ওপেন সোর্স অ্যাপ—নবী ﷺ-এর সুন্নাহ পড়ুন ও অন্বেষণ করুন। সুন্দর ইন্টারফেসে অনুবাদ, উন্নত খোঁজ, দৈনিক স্মরণ ও আরও অনেক সুবিধা।\n\nএখনই ডাউনলোড করুন:\n%s</string>
+    <string name="share_app_msg">Markaz Sunnah একটি বিনামূল্যে ওপেন সোর্স অ্যাপ—নবী ﷺ-এর সুন্নাহ পড়ুন ও অন্বেষণ করুন। সুন্দর ইন্টারফেসে অনুবাদ, উন্নত খোঁজ, দৈনিক স্মরণ ও আরও অনেক সুবিধা।\n\nএখনই ডাউনলোড করুন:\n%s</string>
 
-    <string name="install_quranapp">QuranApp ইনস্টল করুন</string>
-    <string name="install_quranapp_description">অনুবাদ, শব্দার্থ, তিলাওয়াতসহ কুরআনের এই রেফারেন্স পড়ুন। QuranApp বিনামূল্যে, নিরাপদ ও ওপেন সোর্স</string>
+    <string name="install_quranapp">WahdahApp ইনস্টল করুন</string>
+    <string name="install_quranapp_description">অনুবাদ, শব্দার্থ, তিলাওয়াতসহ কুরআনের এই রেফারেন্স পড়ুন। WahdahApp বিনামূল্যে, নিরাপদ ও ওপেন সোর্স</string>
     <string name="install_quranapp_description_short">বিনামূল্যে, নিরাপদ ও ওপেন সোর্স</string>
 
     <string name="install_from_google_play">Google Play থেকে ইনস্টল</string>

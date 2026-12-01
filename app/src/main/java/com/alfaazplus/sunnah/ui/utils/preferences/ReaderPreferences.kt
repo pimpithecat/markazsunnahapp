@@ -43,6 +43,7 @@ object ReaderPreferences {
     val KEY_IS_SANAD_ENABLED = PrefKey(booleanPreferencesKey("show_sanad"), true)
     val KEY_IS_SERIF_FONT_STYLE = PrefKey(booleanPreferencesKey("serif_font_style"), false)
     val KEY_HADITH_TRANSLATION = PrefKey(stringPreferencesKey("hadith_translation"), DEFAULT_TRANSLATION.langCode)
+    val KEY_TRANSLATION_USER_SELECTED = PrefKey(booleanPreferencesKey("translation_user_selected"), false)
 
     @Composable
     fun resolveHadithTextOptionLabel(): Int {
@@ -160,6 +161,14 @@ object ReaderPreferences {
             KEY_HADITH_TRANSLATION,
             id,
         )
+    }
+
+    suspend fun isTranslationUserSelected(): Boolean {
+        return DataStoreManager.readFirst(KEY_TRANSLATION_USER_SELECTED)
+    }
+
+    suspend fun setTranslationUserSelected(selected: Boolean) {
+        DataStoreManager.write(KEY_TRANSLATION_USER_SELECTED, selected)
     }
 
     @Composable

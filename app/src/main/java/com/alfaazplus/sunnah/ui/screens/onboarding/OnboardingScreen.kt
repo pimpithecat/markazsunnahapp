@@ -72,7 +72,7 @@ private val onboardingIcons = listOf(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnboardingScreen(
-    onComplete: (pendingTranslation: String?) -> Unit,
+    onComplete: (pendingTranslation: String?, userSelected: Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -150,7 +150,7 @@ fun OnboardingScreen(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     TextButton(
-                        onClick = { onComplete(null) },
+                        onClick = { onComplete(null, false) },
                         shape = RoundedCornerShape(12.dp),
                     ) {
                         Text(
@@ -304,7 +304,7 @@ fun OnboardingScreen(
                     Button(
                         onClick = {
                             if (pagerState.currentPage == lastPage) {
-                                onComplete(selectedTranslation)
+                                onComplete(selectedTranslation, translationTouched)
                             } else {
                                 scope.launch {
                                     pagerState.animateScrollToPage(pagerState.currentPage + 1)

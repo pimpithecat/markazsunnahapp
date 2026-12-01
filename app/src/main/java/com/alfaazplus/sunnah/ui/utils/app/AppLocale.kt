@@ -7,8 +7,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.LocaleManagerCompat
 import androidx.core.os.LocaleListCompat
 import com.alfaazplus.sunnah.ui.utils.shared_preference.SPAppConfigs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import com.alfaazplus.sunnah.ui.utils.reader.LocaleTranslationDefaults
 import java.util.Locale
 
 enum class NumeralSystem(val storageKey: String) {
@@ -143,6 +147,10 @@ fun setAppLocale(context: Context, locale: AppLocale) {
     }
 
     refreshAppLocale(context)
+
+    CoroutineScope(Dispatchers.IO).launch {
+        LocaleTranslationDefaults.apply(context.applicationContext)
+    }
 }
 
 fun appLocale(): AppLocale = _appLocaleFlow.value

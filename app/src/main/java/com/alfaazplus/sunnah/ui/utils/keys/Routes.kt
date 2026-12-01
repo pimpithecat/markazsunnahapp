@@ -42,6 +42,7 @@ object Routes {
     val ARTICLE = SingleArgRoute("article", Keys.ARTICLE_ID)
     const val ARTICLES_SEARCH = "articles/search"
     const val ARTICLES_CATEGORIES = "articles/categories"
+    const val ARTICLES_SAVED = "articles/saved"
     val ARTICLE_CATEGORY = MultiArgRoute(
         "articles/category", listOf(
             Keys.ARTICLE_CATEGORY_ID,

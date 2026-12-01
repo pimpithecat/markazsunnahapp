@@ -10,6 +10,13 @@
     <string name="articles_retry">Try again</string>
     <string name="articles_open_search">Search articles</string>
     <string name="articles_open_categories">Article categories</string>
+    <string name="articles_saved_title">Saved Articles</string>
+    <string name="articles_open_saved">Saved articles</string>
+    <string name="articles_saved_empty">No saved articles yet. Open an article and tap the bookmark icon to save it for offline reading.</string>
+    <string name="articles_save">Save article</string>
+    <string name="articles_saved_remove">Remove from saved</string>
+    <string name="articles_offline_notice">You are viewing a saved offline copy.</string>
+    <string name="articles_content_unavailable">This article has no readable content.</string>
 
     <plurals name="articles_category_post_count">
         <item quantity="one">%d article</item>
