@@ -26,7 +26,7 @@ object DownloadSourceUtils {
 
     fun getDownloadSourceName(src: ResourceDownloadProxy): String {
         return when (src) {
-            ResourceDownloadProxy.MARKAZ -> "Markaz Sunnah (GitHub)"
+            ResourceDownloadProxy.MARKAZ -> "resources.markazsunnah.com"
             ResourceDownloadProxy.ALFAAZ_PLUS -> "gh-proxy.alfaazplus.com"
             ResourceDownloadProxy.GITHUB -> "raw.githubusercontent.com"
             ResourceDownloadProxy.JSDELIVR -> "cdn.jsdelivr.net"

@@ -1,0 +1,25 @@
+<id>
+Rilis pertama Markaz Sunnah.
+
+• Beranda artikel kajian, syarah, dan tulisan Markazsunnah.com
+• Kategori dan pencarian artikel
+• Pencarian hadis: 38.056 hadis dalam 9 kitab
+• Terjemahan hadis Indonesia untuk 7 kitab
+• Bookmark artikel untuk dibaca offline
+• Tampilan Bahasa Indonesia dan mode gelap
+
+Gratis, tanpa iklan, dan open source.
+</id>
+
+<en>
+First Markaz Sunnah release.
+
+• Article home for Markazsunnah.com lectures and explanations
+• Article categories and search
+• Hadith search: 38,056 hadiths across 9 collections
+• Indonesian hadith translations for 7 collections
+• Offline article bookmarks
+• Indonesian UI and dark mode
+
+Free, ad-free, and open source.
+</en>

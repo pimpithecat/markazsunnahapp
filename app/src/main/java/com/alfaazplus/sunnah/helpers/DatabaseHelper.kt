@@ -8,6 +8,7 @@ import com.alfaazplus.sunnah.db.databases.HadithDatabase
 import com.alfaazplus.sunnah.db.databases.HadithDatabaseLegacy
 import com.alfaazplus.sunnah.deliverable.v1.CorpusBundle
 import com.alfaazplus.sunnah.ui.utils.preferences.AppPreferences
+import com.alfaazplus.sunnah.ui.utils.reader.TranslationManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
@@ -86,6 +87,20 @@ object DatabaseHelper {
 
                     database.importDao.deleteCollectionData(collectionId)
                     database.insertCorpusImportPayload(payload)
+
+                    // Corpus bundles that already carry a translation language
+                    // (for example our Indonesian corpus) should count as
+                    // installed so the app does not download it again.
+                    bundle.hadithContentsList
+                        .map { it.lang }
+                        .filter { it.isNotBlank() && it != "ar" }
+                        .distinct()
+                        .forEach { lang ->
+                            TranslationManager.saveResourceVersion(
+                                context, lang, bundle.contentVersion
+                            )
+                        }
+
                     importedAny = true
                     onProgress?.invoke(((index + 1) * 100 / totalCollections).coerceIn(0, 100))
                 }

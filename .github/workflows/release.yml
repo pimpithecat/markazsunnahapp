@@ -1,0 +1,132 @@
+name: Release artefacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload the AAB to the Play internal track"
+        type: boolean
+        default: true
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tag matches the version in the build file
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          VERSION_NAME=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          if [ "$GITHUB_REF_NAME" != "v$VERSION_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match versionName $VERSION_NAME."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      - name: Upload key is configured
+        env:
+          KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::UPLOAD_KEYSTORE_BASE64 is not set."
+            exit 1
+          fi
+
+      - name: Play service account is configured
+        if: github.event_name != 'workflow_dispatch' || inputs.upload
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set."
+            exit 1
+          fi
+
+      - name: Write the upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > upload.jks
+          {
+            echo "storeFile=upload.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+          chmod 600 keystore.properties upload.jks
+
+      - name: Build the signed AAB and APK
+        run: ./gradlew --no-daemon :app:bundleRelease :app:assembleRelease
+
+      - name: Verify signing, package and version
+        run: |
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          AAB=$(ls app/build/outputs/bundle/release/*.aab | head -1)
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "^package:|^targetSdkVersion"
+          jarsigner -verify "$AAB"
+          {
+            echo "### Release artefacts"
+            echo
+            "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "^package:|^targetSdkVersion"
+            echo
+            ls -la "$AAB" "$APK" | awk '{printf "- %.1f MB  %s\n", $5/1048576, $9}'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Release notes for Play
+        run: |
+          VERSION_NAME=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          VERSION_CODE=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -1)
+          notes="docs/store/release-notes/$VERSION_NAME-$VERSION_CODE.txt"
+          if [ ! -f "$notes" ]; then
+            echo "::error::$notes is missing. Write the release notes first."
+            exit 1
+          fi
+          ./scripts/play-whatsnew.sh "$notes"
+
+      - name: Upload to Play (internal track)
+        if: github.event_name != 'workflow_dispatch' || inputs.upload
+        uses: r0adkll/upload-google-play@v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.markazsunnah.app
+          releaseFiles: app/build/outputs/bundle/release/*.aab
+          tracks: internal
+          status: completed
+          whatsNewDirectory: distribution/whatsnew
+
+      - name: Keep the AAB and APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-${{ github.ref_name }}
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14

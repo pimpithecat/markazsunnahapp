@@ -136,6 +136,17 @@ upstream, jsDelivr) masih bisa dipilih di Settings. Lihat
 
 - Kode asli: SunnahApp, Copyright (c) Faisal Khan — GPL-3.0.
 - Modifikasi dan fitur Markaz Sunnah: Markazsunnah.com — GPL-3.0.
+- Aplikasi ini **open source dan tidak diprivatisasi**; source code versi rilis
+  harus tersedia untuk publik.
 
-Karena aplikasi didistribusikan di bawah GPL-3.0, source code versi rilis harus
-tersedia untuk publik.
+Sumber data hadis:
+
+- Teks Arab: domain publik.
+- Terjemahan inti 7 kitab: [`fawazahmed0/hadith-api`](https://github.com/fawazahmed0/hadith-api)
+  (CC0/Unlicense).
+- Penambal terjemahan Indonesia: dataset Tazkia/`irsyadulibad` dan mirror
+  terkait. Hak cipta terjemahan tetap melekat pada penerjemah asal; cantumkan
+  atribusi dan jangan klaim sebagai karya sendiri.
+- Nama kitab/bab berbahasa Indonesia diterjemahkan dari metadata Inggris;
+  istilah syar'i dipertahankan.
+- Rencana lapisan syarah: HadeethEnc (dengan atribusi dan ketentuan mereka).

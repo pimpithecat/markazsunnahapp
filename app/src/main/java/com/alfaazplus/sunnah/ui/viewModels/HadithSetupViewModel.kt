@@ -119,6 +119,15 @@ class HadithSetupViewModel @Inject constructor(
             return
         }
 
+        // Our own corpus bundles already carry Indonesian content. If the
+        // language is already present in the database, just select it instead
+        // of downloading the separate translation bundle again.
+        if (database.hadithDao.getSearchIndexLangCodes().contains(pendingId)) {
+            ReaderPreferences.setHadithTranslation(pendingId)
+            SPAppActions.clearPendingHadithTranslation(context)
+            return
+        }
+
         if (TranslationUtils.isBuiltInTranslation(pendingId)) {
             ReaderPreferences.setHadithTranslation(pendingId)
             SPAppActions.clearPendingHadithTranslation(context)

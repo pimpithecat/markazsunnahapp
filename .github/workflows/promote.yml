@@ -1,0 +1,53 @@
+name: Promote a Play release
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_track:
+        description: "Track the release currently lives in"
+        type: string
+        default: internal
+      to_track:
+        description: "Track to promote to (production, beta, alpha, or a closed-test track name)"
+        type: string
+        default: production
+      user_fraction:
+        description: "Staged rollout fraction 0.0-1.0; empty or 1 = 100%"
+        type: string
+        default: "0.1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-${{ inputs.to_track }}
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Authenticate to Google Play
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+
+      - name: Mint an access token
+        id: token
+        run: |
+          gcloud auth activate-service-account --key-file="$GOOGLE_GHA_CREDS_PATH" \
+            --project="$GOOGLE_CLOUD_PROJECT" --quiet
+          echo "token=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/androidpublisher)" >> "$GITHUB_OUTPUT"
+
+      - name: Promote the release
+        env:
+          ACCESS_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          ./scripts/play-promote.sh \
+            "${{ inputs.from_track }}" \
+            "${{ inputs.to_track }}" \
+            "${{ inputs.user_fraction }}"

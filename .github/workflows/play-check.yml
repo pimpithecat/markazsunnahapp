@@ -1,0 +1,65 @@
+name: Check Play access
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Authenticate to Google Play
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+
+      - name: Mint an access token
+        id: token
+        run: |
+          gcloud auth activate-service-account --key-file="$GOOGLE_GHA_CREDS_PATH" \
+            --project="$GOOGLE_CLOUD_PROJECT" --quiet
+          echo "token=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/androidpublisher)" >> "$GITHUB_OUTPUT"
+
+      - name: Read the app's tracks
+        env:
+          ACCESS_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          set -euo pipefail
+          package=com.markazsunnah.app
+          base="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$package"
+          auth=(-H "Authorization: Bearer $ACCESS_TOKEN")
+
+          api() {
+            local method=$1 url=$2 payload=${3:-} out code
+            if [ -n "$payload" ]; then
+              out=$(curl -sS -w $'\n%{http_code}' -X "$method" "${auth[@]}" -d "$payload" "$url")
+            else
+              out=$(curl -sS -w $'\n%{http_code}' -X "$method" "${auth[@]}" "$url")
+            fi
+            code=${out##*$'\n'}
+            out=${out%$'\n'*}
+            if [ "$code" -ge 300 ]; then
+              echo "HTTP $code from $method $url" >&2
+              echo "$out" >&2
+              exit 1
+            fi
+            printf '%s' "$out"
+          }
+
+          edit=$(api POST "$base/edits" | jq -r .id)
+          trap 'curl -fsS -X DELETE "${auth[@]}" "$base/edits/$edit" >/dev/null 2>&1 || true' EXIT
+
+          echo "## $package" >> "$GITHUB_STEP_SUMMARY"
+          api GET "$base/edits/$edit/tracks" | jq -r '
+            .tracks[] |
+            "- **" + .track + "**\n" +
+            ((.releases // []) |
+             map("  - " + (.name // "untitled") + " [" + .status + "] versionCode " +
+                 ((.versionCodes // []) | join(", "))) | join("\n"))
+          ' | tee -a "$GITHUB_STEP_SUMMARY"

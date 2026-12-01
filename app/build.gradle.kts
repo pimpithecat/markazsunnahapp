@@ -1,4 +1,20 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import java.util.Properties
+
+val keystoreProperties: Properties? = rootProject.file("keystore.properties")
+    .takeIf { it.isFile }
+    ?.let { file -> Properties().also { props -> file.inputStream().use { props.load(it) } } }
+
+val asksForRelease = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true) || it.contains("Bundle", ignoreCase = true)
+}
+
+if (asksForRelease && keystoreProperties == null) {
+    throw GradleException(
+        "A release build needs keystore.properties at the repository root " +
+            "(copy keystore.properties.example). Refusing to produce an unsigned artefact.",
+    )
+}
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -14,6 +30,17 @@ plugins {
 android {
     namespace = "com.alfaazplus.sunnah"
     compileSdk = 36
+
+    signingConfigs {
+        keystoreProperties?.let { props ->
+            create("release") {
+                storeFile = rootProject.file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.markazsunnah.app"
@@ -50,6 +77,7 @@ android {
             isShrinkResources = true
 
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -76,10 +104,18 @@ android {
 
     buildToolsVersion = "36.0.0"
 
-    sourceSets.named("main") {
+    sourceSets.named("debug") {
         java.srcDir(
             layout.buildDirectory
                 .dir("generated/java/generateDebugProto/java")
+                .get().asFile
+        )
+    }
+
+    sourceSets.named("release") {
+        java.srcDir(
+            layout.buildDirectory
+                .dir("generated/java/generateReleaseProto/java")
                 .get().asFile
         )
     }
