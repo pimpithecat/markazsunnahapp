@@ -5,7 +5,7 @@
 #   scripts/play-promote.sh internal production
 set -euo pipefail
 
-package=com.markazsunnah.app
+package=id.markazsunnah.app
 from_track=${1:-internal}
 to_track=${2:-production}
 fraction=${3:-}

@@ -3,7 +3,7 @@
 ## Identitas
 
 - **App name:** MarkazSunnah
-- **Package:** `com.markazsunnah.app`
+- **Package:** `id.markazsunnah.app`
 - **Kategori:** Education
 - **Tag:** Islam, Hadis, Kajian
 - **Bahasa utama:** Indonesia

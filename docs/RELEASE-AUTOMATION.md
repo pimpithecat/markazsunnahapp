@@ -46,13 +46,13 @@ Backup `.jks` + password di password manager.
 4. Play Console → **Setup › API access** → hubungkan project Google Cloud yang sama.
 5. Play Console → **Users and permissions › Invite new users**:
    - email service account (`...@....iam.gserviceaccount.com`)
-   - app permission: **MarkazSunnah** (`com.markazsunnah.app`)
+   - app permission: **MarkazSunnah** (`id.markazsunnah.app`)
    - centang **Release to testing tracks**
    - tambahkan **Release to production** kalau promosi juga mau otomatis
 
 ### 2.4 Play Console
 
-- Buat aplikasi baru **MarkazSunnah** dengan package `com.markazsunnah.app`.
+- Buat aplikasi baru **MarkazSunnah** dengan package `id.markazsunnah.app`.
 - **Play App Signing**: aktifkan (default untuk app baru).
 - **Managed publishing: matikan** agar rilis otomatis langsung terbit di track.
 - Buat track **Internal testing** dan tambahkan tester.

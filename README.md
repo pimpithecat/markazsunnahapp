@@ -105,7 +105,7 @@ Catatan teknis:
 - Feed memakai `_fields` agar payload kecil, lalu gambar utama diambil sekaligus
   lewat endpoint `media?include=...` (menghindari `_embed` yang berat).
 - Detail artikel memakai `_embed` untuk mendapatkan nama penulis dan gambar utama.
-- `applicationId` adalah `com.markazsunnah.app`; namespace Kotlin masih
+- `applicationId` adalah `id.markazsunnah.app`; namespace Kotlin masih
   `com.alfaazplus.sunnah` agar sinkronisasi dengan upstream tetap mudah.
 
 ## Terjemahan hadis Indonesia

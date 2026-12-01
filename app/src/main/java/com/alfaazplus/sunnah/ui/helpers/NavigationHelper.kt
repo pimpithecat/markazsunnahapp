@@ -9,7 +9,7 @@ import com.alfaazplus.sunnah.ui.models.QuranReference
 import com.alfaazplus.sunnah.ui.utils.browseLink
 
 object NavigationHelper {
-    const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.markazsunnah.app"
+    const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=id.markazsunnah.app"
     const val WAHDAH_APP_PLAY_STORE_URL =
         "https://play.google.com/store/apps/details?id=com.wahdahapp.id"
     const val WEBSITE_URL = "https://markazsunnah.com"

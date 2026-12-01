@@ -14,7 +14,7 @@ cd "$(dirname "$0")/.."
 
 SDK=${ANDROID_HOME:-$HOME/Android/Sdk}
 ADB=$SDK/platform-tools/adb
-APP_ID=com.markazsunnah.app.debug
+APP_ID=id.markazsunnah.app.debug
 ACTIVITY=com.alfaazplus.sunnah.ui.activities.MainActivity
 
 clear_data=0

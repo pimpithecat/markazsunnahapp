@@ -43,7 +43,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.markazsunnah.app"
+        applicationId = "id.markazsunnah.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

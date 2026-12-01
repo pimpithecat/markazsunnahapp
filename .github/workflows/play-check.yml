@@ -31,7 +31,7 @@ jobs:
           ACCESS_TOKEN: ${{ steps.token.outputs.token }}
         run: |
           set -euo pipefail
-          package=com.markazsunnah.app
+          package=id.markazsunnah.app
           base="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$package"
           auth=(-H "Authorization: Bearer $ACCESS_TOKEN")
 
