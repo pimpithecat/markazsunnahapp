@@ -7,28 +7,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.ui.components.common.RadioItem
 import com.alfaazplus.sunnah.ui.screens.settings.LanguageModel
 import com.alfaazplus.sunnah.ui.screens.settings.availableAppLocales
 import com.alfaazplus.sunnah.ui.utils.app.LocalAppLocale
-import com.alfaazplus.sunnah.ui.utils.app.NumeralSystem
-import com.alfaazplus.sunnah.ui.utils.app.appLocaleForLanguageChange
 import com.alfaazplus.sunnah.ui.utils.app.normalizedLanguageTag
-import com.alfaazplus.sunnah.ui.utils.app.setAppLocale
 import com.alfaazplus.sunnah.ui.utils.extension.verticalFadingEdge
 import com.alfaazplus.sunnah.ui.utils.shared_preference.SPAppConfigs
 import java.util.Locale
 
 @Composable
-fun OnboardingLanguagePage() {
-    val context = LocalContext.current
+fun OnboardingLanguagePage(
+    selectedTag: String,
+    onSelect: (String) -> Unit,
+) {
     val platformLocale = LocalAppLocale.current.platformLocale
     val availableLocales = availableAppLocales()
 
@@ -51,16 +46,6 @@ fun OnboardingLanguagePage() {
                 nativeName,
             )
         }
-    }
-
-    var committed by remember {
-        mutableStateOf(SPAppConfigs.getLocale(context))
-    }
-
-    fun save(selectedTag: String) {
-        val applied = appLocaleForLanguageChange(context, selectedTag, NumeralSystem.LATN)
-        setAppLocale(context, applied)
-        committed = applied.rawLanguageTag
     }
 
     val listState = rememberLazyListState()
@@ -87,8 +72,8 @@ fun OnboardingLanguagePage() {
                     } else {
                         null
                     },
-                    selected = model.rawLanguageTag == committed,
-                    onClick = { save(model.rawLanguageTag) },
+                    selected = model.rawLanguageTag == selectedTag,
+                    onClick = { onSelect(model.rawLanguageTag) },
                 )
             }
         }

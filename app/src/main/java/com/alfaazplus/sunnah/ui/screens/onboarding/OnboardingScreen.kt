@@ -63,6 +63,7 @@ import com.alfaazplus.sunnah.ui.theme.alpha
 import com.alfaazplus.sunnah.ui.utils.app.LocalAppLocale
 import com.alfaazplus.sunnah.ui.utils.reader.HadithTranslation
 import com.alfaazplus.sunnah.ui.utils.reader.TranslationUtils
+import com.alfaazplus.sunnah.ui.utils.shared_preference.SPAppConfigs
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -79,7 +80,7 @@ private val onboardingIcons = listOf(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnboardingScreen(
-    onComplete: (pendingTranslation: String?, userSelected: Boolean) -> Unit,
+    onComplete: (pendingTranslation: String?, userSelected: Boolean, languageTag: String) -> Unit,
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -101,19 +102,27 @@ fun OnboardingScreen(
     )
 
     val appLanguage = LocalAppLocale.current.platformLocale.language
-    val isIndonesian = appLanguage == "in" || appLanguage == "id"
+    val systemIsIndonesian = appLanguage == "in" || appLanguage == "id"
+
+    var selectedLanguageTag by rememberSaveable {
+        mutableStateOf(SPAppConfigs.getLocale(context))
+    }
+    val selectedLanguageIsIndonesian =
+        selectedLanguageTag == "in" ||
+            selectedLanguageTag == "id" ||
+            (selectedLanguageTag == SPAppConfigs.LOCALE_DEFAULT && systemIsIndonesian)
 
     var selectedTranslation by rememberSaveable {
         mutableStateOf(
-            if (isIndonesian) HadithTranslation.INDONESIAN.langCode
+            if (selectedLanguageIsIndonesian) HadithTranslation.INDONESIAN.langCode
             else TranslationUtils.DEFAULT_TRANSLATION.langCode
         )
     }
     var translationTouched by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(isIndonesian) {
+    LaunchedEffect(selectedLanguageIsIndonesian) {
         if (!translationTouched) {
-            selectedTranslation = if (isIndonesian) {
+            selectedTranslation = if (selectedLanguageIsIndonesian) {
                 HadithTranslation.INDONESIAN.langCode
             } else {
                 TranslationUtils.DEFAULT_TRANSLATION.langCode
@@ -147,28 +156,10 @@ fun OnboardingScreen(
             Column(
                 modifier = Modifier
                     .background(colorScheme.surfaceContainer)
+                    .statusBarsPadding()
                     .padding(start = 20.dp, end = 20.dp, bottom = 28.dp, top = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    TextButton(
-                        onClick = { onComplete(null, false) },
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.skip),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-
                 Box(
                     modifier = Modifier
                         .size(96.dp)
@@ -233,7 +224,10 @@ fun OnboardingScreen(
                     verticalAlignment = Alignment.Top,
                 ) { pageIndex ->
                     when (pageIndex) {
-                        0 -> OnboardingLanguagePage()
+                        0 -> OnboardingLanguagePage(
+                            selectedTag = selectedLanguageTag,
+                            onSelect = { selectedLanguageTag = it },
+                        )
                         1 -> OnboardingThemePage()
                         2 -> OnboardingTranslationsPage(
                             selectedId = selectedTranslation,
@@ -314,7 +308,11 @@ fun OnboardingScreen(
                     Button(
                         onClick = {
                             if (pagerState.currentPage == lastPage) {
-                                onComplete(selectedTranslation, translationTouched)
+                                onComplete(
+                                    selectedTranslation,
+                                    translationTouched,
+                                    selectedLanguageTag,
+                                )
                             } else {
                                 scope.launch {
                                     pagerState.animateScrollToPage(pagerState.currentPage + 1)

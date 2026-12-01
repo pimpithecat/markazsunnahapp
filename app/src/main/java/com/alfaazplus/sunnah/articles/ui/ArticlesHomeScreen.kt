@@ -3,6 +3,7 @@ package com.alfaazplus.sunnah.articles.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -65,11 +67,22 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
             AppBar(
                 showNavigationIcon = false,
                 titleContent = {
-                    androidx.compose.foundation.Image(
-                        painter = painterResource(R.drawable.logo_markaz),
-                        contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier.size(32.dp),
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.foundation.Image(
+                            painter = painterResource(R.drawable.logo_markaz),
+                            contentDescription = stringResource(R.string.app_name),
+                            modifier = Modifier.size(32.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = typography.titleLarge,
+                            fontWeight = FontWeight.Black,
+                            color = colorScheme.onSurface,
+                        )
+                    }
                 },
                 actions = {
                     IconButton(

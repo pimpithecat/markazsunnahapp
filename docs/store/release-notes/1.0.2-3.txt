@@ -1,0 +1,19 @@
+<id>
+MarkazSunnah 1.0.2.
+
+• Nama MarkazSunnah tampil kembali di header
+• Perpindahan bahasa di onboarding lebih halus
+• Tombol lewati dihapus; izin notifikasi lebih ditonjolkan
+• Terjemahan hadis mengikuti bahasa yang dipilih di onboarding
+• Perbaikan stabilitas dan performa artikel
+</id>
+
+<en>
+MarkazSunnah 1.0.2.
+
+• MarkazSunnah wordmark restored in the header
+• Smoother language switching during onboarding
+• Removed the skip button; notification permission is more prominent
+• Hadith translation follows the language chosen in onboarding
+• Article stability and performance fixes
+</en>
