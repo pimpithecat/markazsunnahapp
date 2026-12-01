@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name" translatable="false">SunnahApp</string>
-    <string name="app_name_generated" translatable="false">SunnahApp</string>
-    <string name="app_description" translatable="false">SunnahApp</string>
+    <string name="app_name" translatable="false">Markaz Sunnah</string>
+    <string name="app_name_generated" translatable="false">Markaz Sunnah</string>
+    <string name="app_description" translatable="false">Markaz Sunnah — hadith study and consultation</string>
     <string name="app_version">App version</string>
     <string name="lorem_ipsum" translatable="false">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris volutpat, dolor id interdum
@@ -99,6 +99,12 @@
 
 
     <string name="home">Home</string>
+    <string name="hadith_tab">Hadith</string>
+    <string name="latest_articles">Latest Articles</string>
+    <string name="latest_articles_desc">Latest lectures, explanations, and writings from Markaz Sunnah</string>
+    <string name="all_articles_loaded">All articles have been loaded</string>
+    <string name="retry">Retry</string>
+    <string name="share">Share</string>
     <string name="history">History</string>
     <string name="library">Library</string>
     <string name="theme_default">Default</string>
@@ -125,7 +131,7 @@
     <string name="about_us">About Us</string>
     <string name="rate_app">Rate App</string>
     <string name="share_app">Share App</string>
-    <string name="share_app_msg">SunnahApp is a free and open-source app to read and explore the Sunnah of the Prophet ﷺ. This app has a nice and clean interface with features like translation, advanced search, reminder and many more. \n\nDOWNLOAD NOW:\n%s</string>
+    <string name="share_app_msg">Markaz Sunnah is a free and open-source app for reading articles, lectures, and hadiths from Markazsunnah.com. It includes translations, hadith search, reading bookmarks, and daily reminders.\n\nDOWNLOAD NOW:\n%s</string>
     <string name="install_quranapp">Install QuranApp</string>
     <string name="install_quranapp_description">Read this Quran reference with translations, word-by-word meaning, recitation, and more. QuranApp is Free, secure &amp; open source</string>
     <string name="install_quranapp_description_short">Free, secure &amp; open source</string>

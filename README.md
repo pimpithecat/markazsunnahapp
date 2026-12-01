@@ -1,49 +1,124 @@
-<div align="center">
+# Markaz Sunnah — Android
 
-<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp" alt='SunnahApp logo' height="140"/>
+Aplikasi Android resmi **Markazsunnah.com**: beranda artikel kajian, pencarian hadis,
+pembaca hadis, dan penanda bacaan.
 
-### SunnahApp
+Aplikasi ini merupakan fork dari [SunnahApp](https://github.com/AlfaazPlus/SunnahApp)
+oleh Faisal Khan, yang dirilis di bawah lisensi **GPL-3.0**. Seluruh kode pada
+repositori ini juga dilisensikan dengan GPL-3.0; lihat [`LICENSE`](LICENSE).
 
-The SunnahApp is an ad-free and privacy-focused mobile application that facilitates exploring the Sunnah of the Prophet (peace be upon him).
+## Status fitur
 
-[![Version](https://img.shields.io/github/v/release/AlfaazPlus/SunnahApp?include_prereleases&sort=semver&color=025e3e&style=flat-square)](https://github.com/AlfaazPlus/SunnahApp/releases/latest)
-[![Downloads (SunnahApp)](https://img.shields.io/github/downloads/AlfaazPlus/SunnahApp/total?logo=github&color=025e3e&style=flat-square)](https://github.com/AlfaazPlus/SunnahApp/releases/latest)
-[![License](https://img.shields.io/github/license/AlfaazPlus/SunnahApp?color=025e3e&style=flat-square)](https://github.com/AlfaazPlus/SunnahApp/blob/master/LICENSE)
+- **Beranda artikel** — feed artikel terbaru dari WordPress `markazsunnah.com`,
+  lengkap dengan gambar utama, kategori, ringkasan, dan tanggal.
+- **Detail artikel** — dirender lewat WebView dengan tipografi yang nyaman,
+  dukungan teks Arab RTL yang konsisten, tautan keluar, dan tombol bagikan.
+- **Kategori artikel** — daftar kategori beserta jumlah artikel; memilih kategori
+  otomatis menyertakan seluruh subkategorinya.
+- **Pencarian artikel** — pencarian dengan debounce 400 ms di layar khusus.
+- **Hadis** — seluruh fitur SunnahApp: koleksi kitab, pembaca hadis, pencarian,
+  riwayat baca, penanda, dan koleksi pribadi.
+- **Terjemahan hadis Indonesia** — 30.153 hadis dalam Bahasa Indonesia dibundel
+  di `assets/translations/in.pb.gz`, diimpor offline saat pengguna memilih
+  Bahasa Indonesia.
+- **Bahasa Indonesia** — lokalisasi UI lengkap (`values-in`) dan opsi bahasa di
+  Settings serta onboarding.
+- **Tema** — mode terang/gelap, warna brand Markaz Sunnah (navy & emas).
+- **Deep link internal** — artikel dibuka di layar native, bukan browser.
 
-<hr />
+Fitur berikutnya: bookmark artikel, notifikasi artikel baru, dan integrasi
+tautan syarah hadis yang lebih terkurasi.
 
-Join the community:
+## Build
 
-[![Discord](repo_assets/widgets/discord.svg)](https://discord.com/invite/vtutnwzxRb)
-[![Matrix](repo_assets/widgets/matrix.svg)](https://matrix.to/#/#AlfaazPlus-ot:matrix.org)
-[![Telegram](repo_assets/widgets/telegram.svg)](https://t.me/thequranapp)
+Prasyarat: JDK 17 dan Android SDK 36.
 
-Download:
+```bash
+./gradlew :app:assembleDebug
+```
 
-[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
-alt='Get it on Google Play'
-height="80">](https://play.google.com/store/apps/details?id=com.alfaazplus.sunnah)
-[<img src="https://user-images.githubusercontent.com/69304392/148696068-0cfea65d-b18f-4685-82b5-329a330b1c0d.png"
-alt='Get it on GitHub'
-height="80">](https://github.com/alfaazplus/sunnahapp/releases/latest)
+APK debug dihasilkan di `app/build/outputs/apk/debug/`.
 
-</div>
+Untuk build release, siapkan keystore dan konfigurasi signing terlebih dahulu.
 
-## Screenshots
+## Coba di PC (emulator)
 
-<div style="width:100%;">
-      <img src="repo_assets/screenshots/1_homepage-portrait.png" alt='Screenshot 1' width='24%' />
-      <img src="repo_assets/screenshots/2_books_index-portrait.png" alt='Screenshot 2' width='24%' />
-      <img src="repo_assets/screenshots/3_reader-portrait.png" alt='Screenshot 3' width='24%' />
-      <img src="repo_assets/screenshots/4_narrators_chain-portrait.png" alt='Screenshot 4' width='24%' />
-</div> 
-<div style="width:100%;">
-      <img src="repo_assets/screenshots/5_scholar_info-portrait.png" alt='Screenshot 5' width='24%' />
-      <img src="repo_assets/screenshots/6_search_results-portrait.png" alt='Screenshot 6' width='24%' />
-      <img src="repo_assets/screenshots/7_library-portrait.png" alt='Screenshot 7' width='24%' />
-      <img src="repo_assets/screenshots/8_collection_items-portrait.png" alt='Screenshot 8' width='24%' />
-</div> 
-<div style="width:100%;">
-      <img src="repo_assets/screenshots/9_layout_options-portrait.png" alt='Screenshot 9' width='24%' />
-      <img src="repo_assets/screenshots/10_theme_settings-portrait.png" alt='Screenshot 10' width='24%' />
-</div> 
+Skrip ini menyalakan emulator Android, meng-install APK debug, dan membuka
+aplikasi — tanpa perlu HP.
+
+```bash
+./scripts/try-on-pc.sh                 # build + boot emulator + install + buka
+./scripts/try-on-pc.sh --no-build      # pakai APK yang sudah ada
+./scripts/try-on-pc.sh --headless      # tanpa jendela
+./scripts/try-on-pc.sh --screenshot    # headless + screenshot ke /tmp
+./scripts/try-on-pc.sh --skip-onboarding  # lewati onboarding saat instalasi baru
+./scripts/try-on-pc.sh --stop          # matikan emulator
+```
+
+Skrip memakai AVD yang sudah ada (termasuk yang dibuat Android Studio di
+`~/.config/.android/avd`). Jika belum ada, skrip membuat AVD `markazsunnah`
+dari system image x86_64 yang terpasang. Override dengan `MARKAZ_AVD`,
+`MARKAZ_IMAGE`, atau `MARKAZ_GPU`.
+
+## Mode dev (build + install otomatis)
+
+`try-on-pc.sh` hanya build sekali lalu install. Untuk pengembangan, gunakan:
+
+```bash
+./scripts/dev.sh
+./scripts/dev.sh --clear            # hapus data aplikasi dulu
+./scripts/dev.sh --skip-onboarding  # lewati onboarding otomatis
+```
+
+Setiap perubahan di `app/src` (atau file Gradle) memicu build incremental,
+install ulang APK, dan membuka aplikasi kembali. Ini bukan hot reload seperti
+`npm run dev`; Android/Compose tidak menyediakannya lewat CLI. Untuk perubahan
+UI Compose yang benar-benar live, gunakan **Live Edit** di Android Studio
+(buka project, jalankan ke emulator, lalu edit composable — perubahan tampil
+tanpa install ulang). Perubahan logika Kotlin tetap butuh rebuild.
+
+## Struktur modul artikel
+
+```
+app/src/main/java/com/alfaazplus/sunnah/articles/
+├── data/
+│   ├── ArticleModels.kt      # DTO WordPress + model UI
+│   ├── WordPressApi.kt       # Retrofit client markazsunnah.com/wp-json/wp/v2
+│   └── ArticleRepository.kt  # pengambilan artikel, media, kategori
+└── ui/
+    ├── ArticlesHomeScreen.kt # feed artikel
+    ├── ArticleDetailScreen.kt# detail artikel (WebView)
+    ├── ArticlesViewModel.kt  # state feed + pagination
+    └── ArticleFormatting.kt  # format tanggal
+```
+
+Catatan teknis:
+
+- Feed memakai `_fields` agar payload kecil, lalu gambar utama diambil sekaligus
+  lewat endpoint `media?include=...` (menghindari `_embed` yang berat).
+- Detail artikel memakai `_embed` untuk mendapatkan nama penulis dan gambar utama.
+- `applicationId` adalah `com.markazsunnah.app`; namespace Kotlin masih
+  `com.alfaazplus.sunnah` agar sinkronisasi dengan upstream tetap mudah.
+
+## Terjemahan hadis Indonesia
+
+`app/src/main/assets/translations/in.pb.gz` berisi 30.153 terjemahan hadis
+Indonesia untuk 7 kitab yang dibundel (83,7% dari total hadis di app). Sumber
+teksnya adalah `hadith.db` di workspace pengembangan, yang dibangun dari
+`fawazahmed0/hadith-api` (Unlicense). Pencocokan ke id hadis app dilakukan lewat
+nomor dan teks Arab, karena penomoran Muslim/Malik berbeda dari dataset sumber.
+
+Saat pengguna memilih **Bahasa Indonesia** di Settings/onboarding, worker
+menyalin asset ini tanpa internet lalu mengimpor ke Room. Jika korpus hadis
+belum pernah diimpor (misalnya pengguna langsung membuka Settings sebelum tab
+Hadis), worker mengimpor korpus terlebih dahulu agar foreign key valid.
+Judul kitab/bab untuk locale `in` disalin dari metadata Inggris; teks hadisnya
+sendiri sudah Indonesia.
+
+## Lisensi dan atribusi
+
+- Kode asli: SunnahApp, Copyright (c) Faisal Khan — GPL-3.0.
+- Modifikasi dan fitur Markaz Sunnah: Markazsunnah.com — GPL-3.0.
+
+Karena aplikasi didistribusikan di bawah GPL-3.0, source code versi rilis harus
+tersedia untuk publik.

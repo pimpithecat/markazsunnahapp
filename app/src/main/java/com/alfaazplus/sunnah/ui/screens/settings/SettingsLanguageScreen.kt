@@ -57,6 +57,7 @@ fun availableAppLocales(): Set<Pair<String, String>> {
         "ar" to "العربية",
         "bn" to "বাংলা",
         "fr" to "Français",
+        "in" to "Bahasa Indonesia",
         "ur" to "اردو",
     )
 }

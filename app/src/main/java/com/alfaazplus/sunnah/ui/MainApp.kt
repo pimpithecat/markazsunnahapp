@@ -23,6 +23,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.alfaazplus.sunnah.articles.ui.ArticleCategoriesScreen
+import com.alfaazplus.sunnah.articles.ui.ArticleCategoryScreen
+import com.alfaazplus.sunnah.articles.ui.ArticleDetailScreen
+import com.alfaazplus.sunnah.articles.ui.ArticleSearchScreen
 import com.alfaazplus.sunnah.ui.screens.AboutScreen
 import com.alfaazplus.sunnah.ui.screens.BookmarksScreen
 import com.alfaazplus.sunnah.ui.screens.BooksIndexScreen
@@ -145,6 +149,31 @@ fun MainApp(intentFlow: StateFlow<Intent?>) {
                 }
                 route(Routes.READING_HISTORY) { ReadingHistoryScreen() }
                 route(Routes.BOOKMARKS) { BookmarksScreen() }
+                route(
+                    Routes.ARTICLE(),
+                    arguments = listOf(navArgument(Keys.ARTICLE_ID) { type = NavType.IntType }),
+                ) { entry ->
+                    ArticleDetailScreen(
+                        articleId = entry.arguments?.getInt(Keys.ARTICLE_ID) ?: 0,
+                    )
+                }
+                route(Routes.ARTICLES_SEARCH) { ArticleSearchScreen() }
+                route(Routes.ARTICLES_CATEGORIES) { ArticleCategoriesScreen() }
+                route(
+                    Routes.ARTICLE_CATEGORY(),
+                    arguments = listOf(
+                        navArgument(Keys.ARTICLE_CATEGORY_ID) { type = NavType.IntType },
+                        navArgument(Keys.ARTICLE_CATEGORY_NAME) {
+                            type = NavType.StringType
+                            defaultValue = ""
+                        },
+                    ),
+                ) { entry ->
+                    ArticleCategoryScreen(
+                        categoryId = entry.arguments?.getInt(Keys.ARTICLE_CATEGORY_ID) ?: 0,
+                        categoryName = entry.arguments?.getString(Keys.ARTICLE_CATEGORY_NAME).orEmpty(),
+                    )
+                }
                 route(
                     Routes.SINGLE_COLLECTION(),
                     arguments = listOf(

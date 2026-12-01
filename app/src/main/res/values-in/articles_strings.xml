@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="articles_categories_title">Kategori Artikel</string>
+    <string name="articles_search_title">Cari Artikel</string>
+    <string name="articles_search_hint">Cari artikel…</string>
+    <string name="articles_search_prompt">Ketik kata kunci untuk mencari artikel.</string>
+    <string name="articles_search_no_results">Tidak ada artikel ditemukan untuk “%1$s”.</string>
+    <string name="articles_categories_empty">Belum ada kategori.</string>
+    <string name="articles_category_empty">Belum ada artikel di kategori ini.</string>
+    <string name="articles_retry">Coba lagi</string>
+    <string name="articles_open_search">Cari artikel</string>
+    <string name="articles_open_categories">Kategori artikel</string>
+
+    <plurals name="articles_category_post_count">
+        <item quantity="one">%d artikel</item>
+        <item quantity="other">%d artikel</item>
+    </plurals>
+</resources>

@@ -36,6 +36,7 @@ retrofit = "3.0.0"
 kotlinxRetrofit = "1.0.0"
 kotlinxSerialization = "1.11.0"
 guava = "33.6.0-jre"
+coil = "2.7.0"
 paging = "3.5.0"
 accompanist = "0.37.3"
 protobufPlugin = "0.10.0"
@@ -94,6 +95,7 @@ retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit
 kotlinxRetrofit = { module = "com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter", version.ref = "kotlinxRetrofit" }
 kotlinxSerialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 paging = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging" }
 pagingCompose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 androidx-room3-paging = { module = "androidx.room3:room3-paging", version.ref = "room3" }

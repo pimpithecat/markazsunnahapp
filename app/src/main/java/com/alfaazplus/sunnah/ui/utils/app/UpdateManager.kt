@@ -47,7 +47,16 @@ object UpdateManager {
     @Volatile
     private var isRefreshing = false
 
+    /**
+     * The fork does not publish upstream SunnahApp update manifests yet.
+     * Keeping this off prevents the original app's update prompts from
+     * appearing in Markaz Sunnah.
+     */
+    private const val CHECK_FOR_APP_UPDATES = false
+
     fun ensureAppUpdatesRefreshed() {
+        if (!CHECK_FOR_APP_UPDATES) return
+
         scope.launch {
             refreshAppUpdatesJson()
         }

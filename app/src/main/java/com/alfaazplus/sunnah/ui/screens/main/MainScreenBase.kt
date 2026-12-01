@@ -10,7 +10,8 @@ sealed class MainScreenBase(
     @StringRes val resourceId: Int,
     @DrawableRes val icon: Int,
 ) {
-    data object Home : MainScreenBase(Routes.HOME, R.string.home, R.drawable.ic_home)
+    data object Home : MainScreenBase(Routes.ARTICLES, R.string.home, R.drawable.ic_home)
+    data object Hadith : MainScreenBase(Routes.HOME, R.string.hadith_tab, R.drawable.ic_book)
     data object Library : MainScreenBase(Routes.LIBRARY, R.string.library, R.drawable.ic_library)
     data object Search : MainScreenBase(Routes.SEARCH, R.string.search, R.drawable.ic_search)
 }

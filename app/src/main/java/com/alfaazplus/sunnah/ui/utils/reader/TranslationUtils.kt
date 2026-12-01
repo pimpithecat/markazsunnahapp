@@ -15,7 +15,8 @@ enum class HadithTranslation(val langCode: String, val label: String, val isComi
     ENGLISH("en", "English"),
     URDU("ur", "اردو"),
     BENGALI("bn", "বাংলা"),
-    FRENCH("fr", "Française");
+    FRENCH("fr", "Française"),
+    INDONESIAN("in", "Bahasa Indonesia");
 
     companion object {
         fun fromLangCode(langCode: String): HadithTranslation {

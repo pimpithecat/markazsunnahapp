@@ -57,6 +57,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.ui.theme.alpha
+import com.alfaazplus.sunnah.ui.utils.app.LocalAppLocale
+import com.alfaazplus.sunnah.ui.utils.reader.HadithTranslation
 import com.alfaazplus.sunnah.ui.utils.reader.TranslationUtils
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -90,8 +92,25 @@ fun OnboardingScreen(
         pageCount = { pageCount },
     )
 
+    val appLanguage = LocalAppLocale.current.platformLocale.language
+    val isIndonesian = appLanguage == "in" || appLanguage == "id"
+
     var selectedTranslation by rememberSaveable {
-        mutableStateOf(TranslationUtils.DEFAULT_TRANSLATION.langCode)
+        mutableStateOf(
+            if (isIndonesian) HadithTranslation.INDONESIAN.langCode
+            else TranslationUtils.DEFAULT_TRANSLATION.langCode
+        )
+    }
+    var translationTouched by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(isIndonesian) {
+        if (!translationTouched) {
+            selectedTranslation = if (isIndonesian) {
+                HadithTranslation.INDONESIAN.langCode
+            } else {
+                TranslationUtils.DEFAULT_TRANSLATION.langCode
+            }
+        }
     }
 
     LaunchedEffect(pagerState) {
@@ -210,7 +229,10 @@ fun OnboardingScreen(
                         1 -> OnboardingThemePage()
                         2 -> OnboardingTranslationsPage(
                             selectedId = selectedTranslation,
-                            onSelected = { selectedTranslation = it },
+                            onSelected = {
+                                selectedTranslation = it
+                                translationTouched = true
+                            },
                         )
                     }
                 }

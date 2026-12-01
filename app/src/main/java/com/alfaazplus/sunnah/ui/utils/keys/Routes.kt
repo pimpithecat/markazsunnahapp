@@ -28,6 +28,7 @@ data class MultiArgRoute(private val route: String, private val argNames: List<S
 
 object Routes {
     const val MAIN = "main"
+    const val ARTICLES = "articles"
     const val HOME = "home"
     const val LIBRARY = "library"
     const val SEARCH = "search"
@@ -38,6 +39,15 @@ object Routes {
 
     const val APP_LOGS = "app_logs"
     val BOOKS_INDEX = SingleArgRoute("books_index", Keys.COLLECTION_ID)
+    val ARTICLE = SingleArgRoute("article", Keys.ARTICLE_ID)
+    const val ARTICLES_SEARCH = "articles/search"
+    const val ARTICLES_CATEGORIES = "articles/categories"
+    val ARTICLE_CATEGORY = MultiArgRoute(
+        "articles/category", listOf(
+            Keys.ARTICLE_CATEGORY_ID,
+            Keys.ARTICLE_CATEGORY_NAME,
+        )
+    )
     val READER = MultiArgRoute("reader", listOf(Keys.BOOK_ID, Keys.HADITH_ID))
     val SCHOLAR_INFO = SingleArgRoute("scholar_info", Keys.SCHOLAR_ID)
     const val READING_HISTORY = "reading_history"

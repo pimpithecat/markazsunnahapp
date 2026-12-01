@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="articles_categories_title">Article Categories</string>
+    <string name="articles_search_title">Search Articles</string>
+    <string name="articles_search_hint">Search articles…</string>
+    <string name="articles_search_prompt">Type a keyword to search articles.</string>
+    <string name="articles_search_no_results">No articles found for “%1$s”.</string>
+    <string name="articles_categories_empty">No categories found.</string>
+    <string name="articles_category_empty">No articles in this category yet.</string>
+    <string name="articles_retry">Try again</string>
+    <string name="articles_open_search">Search articles</string>
+    <string name="articles_open_categories">Article categories</string>
+
+    <plurals name="articles_category_post_count">
+        <item quantity="one">%d article</item>
+        <item quantity="other">%d articles</item>
+    </plurals>
+</resources>

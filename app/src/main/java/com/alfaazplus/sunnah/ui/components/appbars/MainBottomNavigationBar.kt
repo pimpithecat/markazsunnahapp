@@ -24,8 +24,9 @@ fun MainBottomNavigationBar(navController: NavHostController) {
 
     val items = listOf(
         MainScreenBase.Home,
-        MainScreenBase.Library,
+        MainScreenBase.Hadith,
         MainScreenBase.Search,
+        MainScreenBase.Library,
     )
 
     NavigationBar(
@@ -39,8 +40,13 @@ fun MainBottomNavigationBar(navController: NavHostController) {
                     selectedIconColor = MaterialTheme.colorScheme.onPrimary,
                     selectedTextColor = MaterialTheme.colorScheme.primary,
                 ),
-                icon = { Icon(painterResource(id = screen.icon), null) },
-                label = { Text(stringResource(screen.resourceId)) },
+                icon = {
+                    Icon(
+                        painter = painterResource(id = screen.icon),
+                        contentDescription = stringResource(screen.resourceId),
+                    )
+                },
+                label = null,
                 selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true,
                 onClick = {
                     navController.navigate(screen.route) {

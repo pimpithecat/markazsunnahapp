@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <resources>
-    <style name="Theme.SunnahApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.MarkazSunnah" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="android:colorEdgeEffect">@android:color/transparent</item>
     </style>
 
-    <style name="Theme.SunnahApp.Splash">
+    <style name="Theme.MarkazSunnah.Splash">
         <item name="android:windowBackground">@drawable/splash</item>
         <item name="android:statusBarColor">@color/colorBackground</item>
         <item name="android:navigationBarColor">@color/colorBackground</item>

@@ -9,7 +9,8 @@ import com.alfaazplus.sunnah.ui.models.QuranReference
 import com.alfaazplus.sunnah.ui.utils.browseLink
 
 object NavigationHelper {
-    const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.alfaazplus.sunnah"
+    const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.markazsunnah.app"
+    const val WEBSITE_URL = "https://markazsunnah.com"
 
     /**
      * Open Quran reference in the QuranApp if installed, otherwise throw/prompt the user to install it.
@@ -82,15 +83,15 @@ object NavigationHelper {
     }
 
     fun openAboutUs(context: Context) {
-        browseLink(context, "https://sunnah.alfaazplus.com/about")
+        browseLink(context, "https://markazsunnah.com/tentang-markaz-sunnah/")
     }
 
     fun openPrivacyPolicy(context: Context) {
-        browseLink(context, "https://sunnah.alfaazplus.com/privacy")
+        browseLink(context, "https://markazsunnah.com/tentang-markaz-sunnah/")
     }
 
     fun openDonationPage(context: Context) {
-        browseLink(context, "https://donate.alfaazplus.com?ref=sunnahapp")
+        browseLink(context, "https://markazsunnah.com/donasi-situs/")
     }
 
     fun openAppSettings(context: Context) {
@@ -111,7 +112,7 @@ object NavigationHelper {
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                context.getString(R.string.share_app_msg, PLAY_STORE_URL),
+                context.getString(R.string.share_app_msg, WEBSITE_URL),
             )
         }
 

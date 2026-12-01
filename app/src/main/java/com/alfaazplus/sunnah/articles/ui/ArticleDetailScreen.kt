@@ -1,0 +1,396 @@
+package com.alfaazplus.sunnah.articles.ui
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color as AndroidColor
+import android.net.Uri
+import android.text.TextUtils
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.alfaazplus.sunnah.R
+import com.alfaazplus.sunnah.articles.data.ArticleDetail
+import com.alfaazplus.sunnah.articles.data.ArticleRepository
+import com.alfaazplus.sunnah.ui.LocalNavHostController
+import androidx.compose.foundation.isSystemInDarkTheme
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ArticleDetailScreen(articleId: Int) {
+    val context = LocalContext.current
+    val navController = LocalNavHostController.current
+    val isDark = isSystemInDarkTheme()
+
+    var article by remember { mutableStateOf<ArticleDetail?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var pageFinished by remember { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(articleId, attempt) {
+        loading = true
+        error = null
+        pageFinished = false
+        article = null
+        ArticleRepository.getArticle(articleId)
+            .onSuccess { article = it }
+            .onFailure { error = it.message ?: "Gagal memuat artikel" }
+        loading = false
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {},
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_left),
+                            contentDescription = stringResource(R.string.back),
+                            tint = colorScheme.onSurface,
+                        )
+                    }
+                },
+                actions = {
+                    article?.let { item ->
+                        IconButton(onClick = { shareArticle(context, item) }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_share),
+                                contentDescription = stringResource(R.string.share),
+                                tint = colorScheme.onSurface,
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = colorScheme.surfaceContainer,
+                    titleContentColor = colorScheme.onSurface,
+                ),
+            )
+        },
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            when {
+                loading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                        color = colorScheme.primary,
+                    )
+                }
+
+                error != null -> {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = error ?: "",
+                            style = typography.bodyMedium,
+                            color = colorScheme.error,
+                        )
+                        TextButton(onClick = { attempt++ }) {
+                            Text(stringResource(R.string.retry))
+                        }
+                    }
+                }
+
+                article != null -> {
+                    val html = remember(article, isDark) {
+                        buildArticleHtml(article!!, isDark)
+                    }
+
+                    ArticleWebView(
+                        html = html,
+                        isDark = isDark,
+                        onPageFinished = { pageFinished = true },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    if (!pageFinished) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 12.dp)
+                                .size(22.dp),
+                            strokeWidth = 2.dp,
+                            color = colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun ArticleWebView(
+    html: String,
+    isDark: Boolean,
+    onPageFinished: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    var webView by remember { mutableStateOf<WebView?>(null) }
+    val background = if (isDark) AndroidColor.parseColor("#101010") else AndroidColor.parseColor("#FAFAFA")
+
+    AndroidView(
+        modifier = modifier,
+        factory = { ctx ->
+            WebView(ctx).apply {
+                setBackgroundColor(background)
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.loadsImagesAutomatically = true
+                settings.cacheMode = WebSettings.LOAD_DEFAULT
+                settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView,
+                        request: WebResourceRequest,
+                    ): Boolean {
+                        return openExternal(context, request.url)
+                    }
+
+                    override fun onPageFinished(view: WebView, url: String?) {
+                        super.onPageFinished(view, url)
+                        onPageFinished()
+                    }
+                }
+                webView = this
+            }
+        },
+        update = { view ->
+            if (view.tag != html) {
+                view.tag = html
+                view.loadDataWithBaseURL(
+                    "https://markazsunnah.com/",
+                    html,
+                    "text/html",
+                    "UTF-8",
+                    null,
+                )
+            }
+        },
+    )
+
+    DisposableEffect(Unit) {
+        onDispose {
+            webView?.stopLoading()
+            webView?.destroy()
+            webView = null
+        }
+    }
+}
+
+private fun openExternal(context: Context, uri: Uri): Boolean {
+    return try {
+        val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+        true
+    } catch (_: Exception) {
+        false
+    }
+}
+
+private fun shareArticle(context: Context, article: ArticleDetail) {
+    val text = buildString {
+        append(article.title)
+        if (article.link.isNotBlank()) {
+            append("\n\n")
+            append(article.link)
+        }
+    }
+
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+
+    context.startActivity(Intent.createChooser(intent, null))
+}
+
+private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
+    val background = if (isDark) "#101010" else "#FAFAFA"
+    val surface = if (isDark) "#1A1A1A" else "#FFFFFF"
+    val text = if (isDark) "#E5E5E5" else "#1B1B1F"
+    val muted = if (isDark) "#A8A8AE" else "#5F6368"
+    val border = if (isDark) "#2C2C30" else "#E3E3E6"
+    val accent = "#C5A572"
+
+    val title = TextUtils.htmlEncode(article.title)
+    val author = article.authorName?.let { TextUtils.htmlEncode(it) }
+    val categories = article.categories.take(3).joinToString(" · ") { TextUtils.htmlEncode(it) }
+    val date = formatArticleDate(article.date)
+
+    val imageHtml = article.imageUrl
+        ?.takeIf { it.isNotBlank() }
+        ?.let { "<img class=\"hero\" src=\"${TextUtils.htmlEncode(it)}\" alt=\"\" />" }
+        .orEmpty()
+
+    val meta = listOfNotNull(author, date.takeIf { it.isNotBlank() })
+        .joinToString(" · ")
+
+    return """
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <style>
+                * { box-sizing: border-box; }
+                body {
+                    margin: 0;
+                    padding: 18px 18px 44px;
+                    background: $background;
+                    color: $text;
+                    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+                    font-size: 17px;
+                    line-height: 1.75;
+                    -webkit-text-size-adjust: 100%;
+                }
+                .category {
+                    font-size: 11px;
+                    letter-spacing: .08em;
+                    text-transform: uppercase;
+                    font-weight: 700;
+                    color: $muted;
+                }
+                h1.title {
+                    font-size: 26px;
+                    line-height: 1.3;
+                    margin: 8px 0 10px;
+                    font-weight: 800;
+                }
+                .meta {
+                    font-size: 13px;
+                    color: $muted;
+                    margin-bottom: 18px;
+                }
+                .hero {
+                    display: block;
+                    width: 100%;
+                    height: auto;
+                    border-radius: 14px;
+                    margin: 4px 0 20px;
+                }
+                .content h2, .content h3, .content h4 {
+                    line-height: 1.35;
+                    margin: 24px 0 10px;
+                }
+                .content h2 { font-size: 21px; }
+                .content h3 { font-size: 19px; }
+                .content p { margin: 0 0 16px; }
+                .content a { color: $accent; }
+                .content img, .content video {
+                    max-width: 100%;
+                    height: auto;
+                    border-radius: 10px;
+                }
+                .content iframe {
+                    max-width: 100%;
+                    border: 0;
+                    border-radius: 10px;
+                }
+                .content blockquote {
+                    margin: 18px 0;
+                    padding: 10px 14px;
+                    border-left: 3px solid $accent;
+                    background: $surface;
+                    color: $muted;
+                }
+                .content ul, .content ol { padding-left: 22px; }
+                .content li { margin-bottom: 6px; }
+                .content table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 14px;
+                    display: block;
+                    overflow-x: auto;
+                }
+                .content th, .content td {
+                    border: 1px solid $border;
+                    padding: 6px 8px;
+                    text-align: left;
+                }
+                .content figure { margin: 18px 0; }
+                .content figcaption {
+                    font-size: 13px;
+                    color: $muted;
+                    text-align: center;
+                    margin-top: 6px;
+                }
+                .content .lang-ar,
+                .content [lang="ar"],
+                .content [dir="rtl"],
+                .content .arabic,
+                .content [style*="direction: rtl"] {
+                    font-family: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+                    font-size: 21px !important;
+                    line-height: 1.95 !important;
+                    direction: rtl;
+                    text-align: right;
+                }
+                .content .lang-ar *,
+                .content [lang="ar"] *,
+                .content [dir="rtl"] *,
+                .content .arabic * {
+                    font-size: inherit !important;
+                    line-height: inherit !important;
+                }
+                hr { border: 0; border-top: 1px solid $border; margin: 24px 0; }
+            </style>
+        </head>
+        <body>
+            ${if (categories.isNotBlank()) "<div class=\"category\">$categories</div>" else ""}
+            <h1 class="title">$title</h1>
+            ${if (meta.isNotBlank()) "<div class=\"meta\">$meta</div>" else ""}
+            $imageHtml
+            <div class="content">${article.html}</div>
+        </body>
+        </html>
+    """.trimIndent()
+}

@@ -4,6 +4,9 @@ object Keys {
     const val LOCALE = "locale"
 
     const val COLLECTION_ID = "collection_id"
+    const val ARTICLE_ID = "article_id"
+    const val ARTICLE_CATEGORY_ID = "category_id"
+    const val ARTICLE_CATEGORY_NAME = "category_name"
     const val BOOK_ID = "book_id"
     const val HADITH_ID = "hadith_id"
     const val SCHOLAR_ID = "scholar_id"

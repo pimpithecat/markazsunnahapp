@@ -17,6 +17,7 @@ import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.api.fetchInventoryStreamingResponse
 import com.alfaazplus.sunnah.db.databases.HadithDatabase
 import com.alfaazplus.sunnah.deliverable.v1.CorpusBundle
+import com.alfaazplus.sunnah.helpers.DatabaseHelper
 import com.alfaazplus.sunnah.helpers.insertCorpusImportPayload
 import com.alfaazplus.sunnah.helpers.toImportPayloadOrNull
 import com.alfaazplus.sunnah.ui.activities.MainActivity
@@ -74,18 +75,33 @@ class TranslationDownloadWorker @AssistedInject constructor(
         val url = "ghraw://AlfaazPlus/SunnahAppInventory/master/translations/$translationId.pb.gz"
 
         try {
-            downloadGithubRawContentToFile(
-                url = url,
-                dest = tmpFile,
-            ) { progress ->
+            if (copyBundledTranslationToFile(translationId, tmpFile)) {
                 if (!isStopped) {
-                    setProgressAsync(workDataOf("progress" to (progress ?: 0)))
-                    setForeground(createForegroundInfo(translationId, progress))
+                    setProgressAsync(workDataOf("progress" to 100))
+                    setForeground(createForegroundInfo(translationId, 100))
+                }
+            } else {
+                downloadGithubRawContentToFile(
+                    url = url,
+                    dest = tmpFile,
+                ) { progress ->
+                    if (!isStopped) {
+                        setProgressAsync(workDataOf("progress" to (progress ?: 0)))
+                        setForeground(createForegroundInfo(translationId, progress))
+                    }
                 }
             }
 
             val bundle = CorpusBundle.parseFrom(decodePayload(tmpFile))
             val payload = bundle.toImportPayloadOrNull() ?: error("")
+
+            // A translation bundle references hadith ids. On a fresh install the
+            // hadith corpora may not have been imported yet (for example when the
+            // user opens Settings > Translations before the Hadith tab). Import
+            // them first so the foreign keys are valid.
+            if (database.hadithDao.getCollections().isEmpty()) {
+                DatabaseHelper.populateHadithDataFromAssets(ctx, database)
+            }
 
             database.withWriteTransaction {
                 database.importDao.deleteTranslationData(translationId)
@@ -102,6 +118,30 @@ class TranslationDownloadWorker @AssistedInject constructor(
                 tmpFile.delete()
             }
         }
+    }
+
+    /**
+     * Copies a translation shipped under `assets/translations/<id>.pb.gz` so the normal
+     * import path can consume it without a network download. Returns false when the
+     * translation is not bundled, letting the caller fall back to GitHub.
+     */
+    private fun copyBundledTranslationToFile(translationId: String, dest: File): Boolean {
+        // AAPT strips the .gz suffix while packaging, so the bundled asset may be
+        // stored as translations/<id>.pb. Try both names.
+        for (name in listOf("translations/$translationId.pb.gz", "translations/$translationId.pb")) {
+            try {
+                ctx.assets.open(name).use { input ->
+                    dest.outputStream().buffered().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                return true
+            } catch (_: IOException) {
+                // try next name
+            }
+        }
+
+        return false
     }
 
     private suspend fun decodePayload(source: File): ByteArray = withContext(Dispatchers.IO) {

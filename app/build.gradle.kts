@@ -16,13 +16,13 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.alfaazplus.sunnah"
+        applicationId = "com.markazsunnah.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 21
+        versionCode = 1
         versionName = "1.0.0"
 
-        resValue("string", "app_name_generated", "SunnahApp")
+        resValue("string", "app_name_generated", "Markaz Sunnah")
         resValue("string", "cleartextTrafficPermitted", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -40,7 +40,7 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
 
-            resValue("string", "app_name_generated", "SunnahApp Debug")
+            resValue("string", "app_name_generated", "Markaz Sunnah Debug")
             resValue("string", "cleartextTrafficPermitted", "true")
         }
 
@@ -155,6 +155,7 @@ dependencies {
     implementation(libs.kotlinxSerialization)
     implementation(libs.kotlinxRetrofit)
     implementation(libs.guava)
+    implementation(libs.coil.compose)
     implementation(libs.paging)
     implementation(libs.pagingCompose)
     implementation(libs.androidx.room3.paging)

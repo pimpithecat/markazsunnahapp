@@ -8,17 +8,17 @@ import androidx.compose.ui.graphics.Color
 class ThemeDefaultColors : BaseColors() {
     override fun lightColors(): ColorScheme {
         return lightColorScheme(
-            primary = Color(0xFF008B5B),
+            primary = Color(0xFF041E42),
             onPrimary = Color(0xFFFFFFFF),
 
-            primaryContainer = Color(0xFFB8F2D7),
-            onPrimaryContainer = Color(0xFF002116),
+            primaryContainer = Color(0xFFD7E3F7),
+            onPrimaryContainer = Color(0xFF001B3D),
 
-            secondary = Color(0xFF0094A7),
-            onSecondary = Color(0xFFFFFFFF),
+            secondary = Color(0xFFC5A572),
+            onSecondary = Color(0xFF2E2410),
 
-            secondaryContainer = Color(0xFFB8F4FC),
-            onSecondaryContainer = Color(0xFF001F24),
+            secondaryContainer = Color(0xFFF3E3C3),
+            onSecondaryContainer = Color(0xFF2A2000),
 
             tertiary = Color(0xFF9C3E00),
             onTertiary = Color(0xFFFFFFFF),
@@ -31,7 +31,7 @@ class ThemeDefaultColors : BaseColors() {
             errorContainer = Color(0xFFFFDAD6),
             onErrorContainer = Color(0xFF410002),
 
-            background = Color(0xFFF2F2F2),
+            background = Color(0xFFFAFAFA),
             onBackground = Color(0xFF111111),
 
             surface = Color(0xFFFFFFFF),
@@ -46,25 +46,25 @@ class ThemeDefaultColors : BaseColors() {
             inverseSurface = Color(0xFF303034),
             inverseOnSurface = Color(0xFFF2F0F4),
 
-            inversePrimary = Color(0xFF5FE0AA),
+            inversePrimary = Color(0xFFA9C4E8),
         )
     }
 
     override fun darkColors(): ColorScheme {
         return darkColorScheme(
 
-            primary = Color(0xFF008B5B),
+            primary = Color(0xFFA9C4E8),
 
-            onPrimary = Color(0xFFFFFFFF),
+            onPrimary = Color(0xFF0A2A50),
 
-            primaryContainer = Color(0xFF005C3D),
-            onPrimaryContainer = Color(0xFFB8F2D7),
+            primaryContainer = Color(0xFF1B3557),
+            onPrimaryContainer = Color(0xFFD7E3F7),
 
-            secondary = Color(0xFF0094A7),
-            onSecondary = Color(0xFFFFFFFF),
+            secondary = Color(0xFFE0C48F),
+            onSecondary = Color(0xFF3A2E12),
 
-            secondaryContainer = Color(0xFF004E59),
-            onSecondaryContainer = Color(0xFFB8F4FC),
+            secondaryContainer = Color(0xFF4A3B1C),
+            onSecondaryContainer = Color(0xFFF3E3C3),
 
             tertiary = Color(0xFF9C3E00),
             onTertiary = Color(0xFFFFFFFF),
@@ -93,7 +93,7 @@ class ThemeDefaultColors : BaseColors() {
             inverseSurface = Color(0xFFE5E5E5),
             inverseOnSurface = Color(0xFF1A1A1A),
 
-            inversePrimary = Color(0xFF5FE0AA),
+            inversePrimary = Color(0xFF041E42),
         )
     }
 }
