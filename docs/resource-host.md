@@ -1,15 +1,15 @@
-# Resource host Markaz Sunnah
+# Resource host MarkazSunnah
 
-Aplikasi mengambil bundle terjemahan dari **branch `resources`** pada repo
-`pimpithecat/markazsunnahapp`, disajikan lewat `raw.githubusercontent.com`.
-Tidak perlu server sendiri untuk memulai; GitHub bertindak sebagai CDN.
+Aplikasi mengambil bundle terjemahan dari **`https://resources.markazsunnah.com/`**.
+Sumber file tetap branch `resources` pada repo ini; server menariknya lewat
+`git pull`, jadi tidak perlu rebuild aplikasi saat bundle berubah.
 
 ## Layout
 
 ```
 resources/
 ├── translations/
-│   ├── in.pb.gz      # CorpusBundle terjemahan Indonesia (Markaz Sunnah)
+│   ├── in.pb.gz      # CorpusBundle terjemahan Indonesia (MarkazSunnah)
 │   ├── ur.pb.gz
 │   ├── bn.pb.gz
 │   └── fr.pb.gz
@@ -36,28 +36,29 @@ akan menganggap bundle Indonesia punya update.
 
 ## Konfigurasi aplikasi
 
-- `ApiConfig.MARKAZ_RESOURCES_ROOT` — root branch resource
+- `ApiConfig.MARKAZ_RESOURCES_ROOT` — `https://resources.markazsunnah.com/`
 - `DownloadSourceUtils.getTranslationUrl()` — URL per bahasa
-- `ResourceDownloadProxy.MARKAZ` — sumber default baru (bisa diganti ke
+- `ResourceDownloadProxy.MARKAZ` — sumber default (bisa diganti ke
   AlfaazPlus/GitHub/JsDelivr di Settings)
 - `ResourceUpdateManager` membaca `inventory/versions/resources_versions.json`
   dari root yang sama
 
-## Pindah ke domain sendiri
+## Update bundle di server
 
-Jika nanti ingin `https://resources.markazsunnah.com/`, cukup:
+Domain `https://resources.markazsunnah.com/` sudah aktif. Alur update:
 
-1. Upload isi branch `resources` ke document root subdomain tersebut
-2. Ganti `ApiConfig.MARKAZ_RESOURCES_ROOT` ke
-   `https://resources.markazsunnah.com/`
-3. Pastikan header cache: `Cache-Control: public, max-age=31536000, immutable`
-   untuk file `.pb.gz`, dan `no-cache` untuk `resources_versions.json`
+1. `./scripts/publish-resources.sh` → push branch `resources`.
+2. Di server: `cd /home/wp/resources-host && git pull`.
+3. Naikkan versi di `inventory/versions/resources_versions.json` (script sudah
+   melakukannya untuk `in`).
+4. Purge cache Cloudflare untuk file yang berubah.
 
-Tidak ada perubahan lain di aplikasi.
+Header yang dipakai: `.pb.gz` → `Cache-Control: public, max-age=86400`,
+`resources_versions.json` → `no-cache`, dan **tanpa `Content-Encoding: gzip`**.
 
 ## Lisensi
 
-- Bundle `in.pb.gz` dihasilkan dari dataset internal Markaz Sunnah.
+- Bundle `in.pb.gz` dihasilkan dari dataset internal MarkazSunnah.
 - Bundle `ur/bn/fr` dimirror dari inventory SunnahApp (proyek GPL-3.0).
 - Aplikasi ini open source/GPL-3.0 dan tidak diprivatisasi; sertakan atribusi
   sumber data terjemahan di README rilis.

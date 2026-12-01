@@ -1,4 +1,4 @@
-# Markaz Sunnah — Android
+# MarkazSunnah — Android
 
 Aplikasi Android resmi **Markazsunnah.com**: beranda artikel kajian, pencarian hadis,
 pembaca hadis, dan penanda bacaan.
@@ -31,7 +31,7 @@ repositori ini juga dilisensikan dengan GPL-3.0; lihat [`LICENSE`](LICENSE).
   Settings serta onboarding.
 - **Terjemahan hadis mengikuti bahasa** — terjemahan default mengikuti bahasa
   aplikasi/sistem sampai pengguna memilih sendiri.
-- **Tema** — mode terang/gelap, warna brand Markaz Sunnah (navy & emas).
+- **Tema** — mode terang/gelap, warna brand MarkazSunnah (navy & emas).
 - **Deep link internal** — artikel dibuka di layar native, bukan browser.
 
 Fitur berikutnya: notifikasi artikel baru, pencarian hadis lanjutan, dan
@@ -125,17 +125,17 @@ sendiri sudah Indonesia.
 
 ### Host resource sendiri
 
-Bundle terjemahan juga dipublikasikan ke branch `resources` repo ini dan
-disajikan lewat `raw.githubusercontent.com`. Aplikasi memakai sumber
-**“Markaz Sunnah (GitHub)”** secara default; sumber lain (AlfaazPlus, GitHub
-upstream, jsDelivr) masih bisa dipilih di Settings. Lihat
+Bundle terjemahan dipublikasikan ke host sendiri
+**`https://resources.markazsunnah.com/`** (source: branch `resources`). Aplikasi
+memakai sumber ini secara default; sumber lain (AlfaazPlus, GitHub upstream,
+jsDelivr) masih bisa dipilih di Settings. Lihat
 [`docs/resource-host.md`](docs/resource-host.md) dan
 `scripts/publish-resources.sh`.
 
 ## Lisensi dan atribusi
 
 - Kode asli: SunnahApp, Copyright (c) Faisal Khan — GPL-3.0.
-- Modifikasi dan fitur Markaz Sunnah: Markazsunnah.com — GPL-3.0.
+- Modifikasi dan fitur MarkazSunnah: Markazsunnah.com — GPL-3.0.
 - Aplikasi ini **open source dan tidak diprivatisasi**; source code versi rilis
   harus tersedia untuk publik.
 

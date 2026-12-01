@@ -1,6 +1,6 @@
 # Rilis otomatis ke Google Play
 
-Alur rilis Markaz Sunnah: dari commit/tag sampai AAB masuk **internal testing**
+Alur rilis MarkazSunnah: dari commit/tag sampai AAB masuk **internal testing**
 tanpa upload manual. Semua yang butuh akun disiapkan sekali.
 
 ## 1. Yang otomatis
@@ -46,13 +46,13 @@ Backup `.jks` + password di password manager.
 4. Play Console → **Setup › API access** → hubungkan project Google Cloud yang sama.
 5. Play Console → **Users and permissions › Invite new users**:
    - email service account (`...@....iam.gserviceaccount.com`)
-   - app permission: **Markaz Sunnah** (`com.markazsunnah.app`)
+   - app permission: **MarkazSunnah** (`com.markazsunnah.app`)
    - centang **Release to testing tracks**
    - tambahkan **Release to production** kalau promosi juga mau otomatis
 
 ### 2.4 Play Console
 
-- Buat aplikasi baru **Markaz Sunnah** dengan package `com.markazsunnah.app`.
+- Buat aplikasi baru **MarkazSunnah** dengan package `com.markazsunnah.app`.
 - **Play App Signing**: aktifkan (default untuk app baru).
 - **Managed publishing: matikan** agar rilis otomatis langsung terbit di track.
 - Buat track **Internal testing** dan tambahkan tester.
@@ -70,7 +70,7 @@ Backup `.jks` + password di password manager.
 
 # 3. commit & tag
 git add -A
-git commit -m "Markaz Sunnah 1.0.1 (2)"
+git commit -m "MarkazSunnah 1.0.1 (2)"
 git tag v1.0.1
 git push origin master --tags
 ```

@@ -1,8 +1,8 @@
-# Markaz Sunnah — Play Store listing
+# MarkazSunnah — Play Store listing
 
 ## Identitas
 
-- **App name:** Markaz Sunnah
+- **App name:** MarkazSunnah
 - **Package:** `com.markazsunnah.app`
 - **Kategori:** Education
 - **Tag:** Islam, Hadis, Kajian
@@ -23,7 +23,7 @@ Artikel kajian, syarah, dan pencarian hadis Markazsunnah.com
 ## Full description (maks 4000)
 
 ```
-Markaz Sunnah adalah aplikasi resmi Markazsunnah.com untuk membaca artikel kajian hadis, menjelajahi kitab-kitab hadis, dan mencari hadis dalam Bahasa Arab maupun Indonesia.
+MarkazSunnah adalah aplikasi resmi Markazsunnah.com untuk membaca artikel kajian hadis, menjelajahi kitab-kitab hadis, dan mencari hadis dalam Bahasa Arab maupun Indonesia.
 
 FITUR UTAMA
 • Beranda artikel: kajian, syarah hadis, fikih hadis, ilmu hadis, biografi ulama, dan tulisan terbaru dari Markazsunnah.com.

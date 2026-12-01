@@ -50,7 +50,7 @@ object UpdateManager {
     /**
      * The fork does not publish upstream SunnahApp update manifests yet.
      * Keeping this off prevents the original app's update prompts from
-     * appearing in Markaz Sunnah.
+     * appearing in MarkazSunnah.
      */
     private const val CHECK_FOR_APP_UPDATES = false
 

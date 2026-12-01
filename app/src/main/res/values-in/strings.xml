@@ -71,7 +71,7 @@
     <string name="home">Beranda</string>
     <string name="hadith_tab">Hadis</string>
     <string name="latest_articles">Artikel Terbaru</string>
-    <string name="latest_articles_desc">Kajian, syarah, dan tulisan terbaru dari Markaz Sunnah</string>
+    <string name="latest_articles_desc">Kajian, syarah, dan tulisan terbaru dari MarkazSunnah</string>
     <string name="all_articles_loaded">Semua artikel telah dimuat</string>
     <string name="retry">Coba lagi</string>
     <string name="share">Bagikan</string>
@@ -101,7 +101,7 @@
     <string name="about_us">Tentang Kami</string>
     <string name="rate_app">Beri Nilai Aplikasi</string>
     <string name="share_app">Bagikan Aplikasi</string>
-    <string name="share_app_msg">Markaz Sunnah adalah aplikasi gratis dan open-source untuk membaca artikel, kajian, dan hadis dari Markazsunnah.com. Dilengkapi terjemahan, pencarian hadis, penanda bacaan, dan pengingat harian.\n\nUNDUH SEKARANG:\n%s</string>
+    <string name="share_app_msg">MarkazSunnah adalah aplikasi gratis dan open-source untuk membaca artikel, kajian, dan hadis dari Markazsunnah.com. Dilengkapi terjemahan, pencarian hadis, penanda bacaan, dan pengingat harian.\n\nUNDUH SEKARANG:\n%s</string>
     <string name="install_quranapp">Pasang WahdahApp</string>
     <string name="install_quranapp_description">Pantau salat harian dan baca rujukan Al-Qur\'an ini dengan terjemahan, makna kata per kata, bacaan, dan lainnya di WahdahApp.</string>
     <string name="install_quranapp_description_short">Pendamping salat &amp; Al-Qur\'an</string>

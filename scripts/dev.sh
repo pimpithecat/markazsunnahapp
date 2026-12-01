@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mode "dev" untuk Markaz Sunnah: setiap kali file di app/src berubah, build
+# Mode "dev" untuk MarkazSunnah: setiap kali file di app/src berubah, build
 # incremental, install ulang APK, lalu buka aplikasinya lagi.
 #
 #   scripts/dev.sh                 mulai watch mode

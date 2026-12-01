@@ -1,5 +1,5 @@
 <id>
-Rilis pertama Markaz Sunnah.
+Rilis pertama MarkazSunnah.
 
 • Beranda artikel kajian, syarah, dan tulisan Markazsunnah.com
 • Kategori dan pencarian artikel
@@ -12,7 +12,7 @@ Gratis, tanpa iklan, dan open source.
 </id>
 
 <en>
-First Markaz Sunnah release.
+First MarkazSunnah release.
 
 • Article home for Markazsunnah.com lectures and explanations
 • Article categories and search

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Menjalankan build debug Markaz Sunnah di emulator Android PC ini.
+# Menjalankan build debug MarkazSunnah di emulator Android PC ini.
 # Diadaptasi dari ~/code/salat-app/scripts/try-on-pc.sh.
 #
 #   scripts/try-on-pc.sh              build, nyalakan emulator, install, buka
@@ -139,7 +139,7 @@ if [ "$skip_onboarding" = 1 ]; then
     fi
 fi
 
-echo "Markaz Sunnah terbuka di emulator."
+echo "MarkazSunnah terbuka di emulator."
 
 if [ "$screenshot" = 1 ]; then
     sleep 4

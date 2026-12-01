@@ -45,6 +45,6 @@ fi
 
 git add -A
 git -c user.name=pimpithecat -c user.email=hi@pimpi.dev \
-    commit -q -m "Update Markaz Sunnah app resources"
+    commit -q -m "Update MarkazSunnah app resources"
 git push origin "$BRANCH"
 echo "Selesai: https://raw.githubusercontent.com/pimpithecat/markazsunnahapp/$BRANCH/"

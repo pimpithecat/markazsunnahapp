@@ -49,7 +49,7 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        resValue("string", "app_name_generated", "Markaz Sunnah")
+        resValue("string", "app_name_generated", "MarkazSunnah")
         resValue("string", "cleartextTrafficPermitted", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -67,7 +67,7 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
 
-            resValue("string", "app_name_generated", "Markaz Sunnah Debug")
+            resValue("string", "app_name_generated", "MarkazSunnah Debug")
             resValue("string", "cleartextTrafficPermitted", "true")
         }
 
