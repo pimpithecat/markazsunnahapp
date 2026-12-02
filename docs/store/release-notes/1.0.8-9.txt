@@ -1,0 +1,15 @@
+<id>
+MarkazSunnah 1.0.8.
+
+• Koleksi Arbain kini berisi Arbain Nawawi dan Hadis Qudsi Arbain
+• Kitab Arbain Syah Waliyullah dihapus dari koleksi
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.8.
+
+• The Arba'in collection now contains Arba'in Nawawi and the Forty Qudsi Hadith
+• Arba'in Syah Waliyullah has been removed from the collection
+• Bug fixes and stability improvements
+</en>
