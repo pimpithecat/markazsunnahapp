@@ -16,6 +16,10 @@
     <string name="articles_save">Simpan artikel</string>
     <string name="articles_saved_remove">Hapus dari tersimpan</string>
     <string name="articles_offline_notice">Anda sedang melihat salinan offline yang tersimpan.</string>
+    <string name="articles_offline_title">Anda sedang offline</string>
+    <string name="articles_offline_message">Beranda artikel memerlukan koneksi internet. Anda masih bisa membaca artikel tersimpan atau membuka tab Hadis.</string>
+    <string name="articles_offline_banner">Offline — menampilkan artikel terakhir</string>
+    <string name="articles_open_hadith">Buka Hadis</string>
     <string name="articles_content_unavailable">Artikel ini tidak memiliki konten yang bisa dibaca.</string>
     <string name="articles_watch_on_youtube">Tonton video di YouTube</string>
 

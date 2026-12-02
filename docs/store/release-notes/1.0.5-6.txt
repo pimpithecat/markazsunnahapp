@@ -1,0 +1,21 @@
+<id>
+MarkazSunnah 1.0.5.
+
+• Beranda tetap bisa dibaca saat offline dengan artikel terakhir
+• Tombol cepat ke Artikel Tersimpan dan Hadis saat offline
+• Pilihan notifikasi saat onboarding kini wajib dipilih
+• Kembali dari info ulama lagi-lagi menampilkan rantai perawi
+• Swipe antar tab Pencarian, Hadis, dan Perpustakaan lebih stabil
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.5.
+
+• Home stays readable offline with the latest cached articles
+• Quick buttons to Saved Articles and Hadith when offline
+• The onboarding notification choice is now required
+• Going back from scholar info returns to the narrator chain
+• More reliable swiping between Search, Hadith, and Library
+• Bug fixes and stability improvements
+</en>

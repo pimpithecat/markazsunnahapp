@@ -4,11 +4,13 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
 import android.content.res.AssetManager
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
@@ -42,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -162,6 +165,10 @@ fun OnboardingScreen(
         )
     }
     var translationTouched by rememberSaveable { mutableStateOf(false) }
+
+    // null = the user has not made a notification choice yet. The last page's
+    // "Get started" button stays disabled until this is no longer null.
+    var notificationsChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
 
     LaunchedEffect(selectedLanguageIsIndonesian) {
         if (!translationTouched) {
@@ -286,7 +293,10 @@ fun OnboardingScreen(
                                 },
                             )
 
-                            3 -> OnboardingNotificationsPage()
+                            3 -> OnboardingNotificationsPage(
+                                choice = notificationsChoice,
+                                onChoice = { notificationsChoice = it },
+                            )
                         }
                     }
                 }
@@ -368,6 +378,7 @@ fun OnboardingScreen(
                                     }
                                 }
                             },
+                            enabled = pagerState.currentPage != lastPage || notificationsChoice != null,
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = colorScheme.primary,
@@ -398,7 +409,10 @@ fun OnboardingScreen(
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
-private fun OnboardingNotificationsPage() {
+private fun OnboardingNotificationsPage(
+    choice: Boolean?,
+    onChoice: (Boolean) -> Unit,
+) {
     val context = LocalContext.current
     val permissionState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
@@ -408,6 +422,11 @@ private fun OnboardingNotificationsPage() {
 
     val notificationsEnabled = permissionState?.status?.isGranted
         ?: NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    // Already-enabled devices do not need to ask again; count that as a choice.
+    LaunchedEffect(notificationsEnabled) {
+        if (notificationsEnabled) onChoice(true)
+    }
 
     Column(
         modifier = Modifier
@@ -434,33 +453,73 @@ private fun OnboardingNotificationsPage() {
                     color = colorScheme.primary,
                 )
             }
-        } else {
-            if (permissionState != null) {
-                Button(
-                    onClick = { permissionState.launchPermissionRequest() },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colorScheme.primary,
-                        contentColor = colorScheme.onPrimary,
-                    ),
-                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.allowNotifications),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
 
-                Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = stringResource(R.string.notificationsEnabledHint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            Button(
+                onClick = {
+                    onChoice(true)
+                    if (permissionState != null) {
+                        permissionState.launchPermissionRequest()
+                    } else {
+                        // Older Android versions have no runtime permission; send the
+                        // user to the app's notification settings instead.
+                        runCatching {
+                            context.startActivity(
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            )
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colorScheme.primary,
+                    contentColor = colorScheme.onPrimary,
+                ),
+                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.allowNotifications),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            OutlinedButton(
+                onClick = { onChoice(false) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = colorScheme.onSurface,
+                ),
+                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.notNow),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = stringResource(
-                    if (permissionState == null) {
-                        R.string.notificationsDenied
-                    } else {
-                        R.string.notificationsCanEnableLater
+                    when (choice) {
+                        null -> R.string.notificationsChoiceRequired
+                        false -> R.string.notificationsCanEnableLater
+                        true -> R.string.notificationsDenied
                     }
                 ),
                 style = MaterialTheme.typography.bodyMedium,

@@ -30,11 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.db.entities.scholars.Scholar
 import com.alfaazplus.sunnah.helpers.ScholarsHelper
-import com.alfaazplus.sunnah.ui.LocalNavHostController
 import com.alfaazplus.sunnah.ui.components.dialogs.BottomSheet
-import com.alfaazplus.sunnah.ui.safeNavigate
 import com.alfaazplus.sunnah.ui.theme.alpha
-import com.alfaazplus.sunnah.ui.utils.keys.Routes
 import com.alfaazplus.sunnah.ui.viewModels.NarratorsViewModel
 
 
@@ -42,6 +39,7 @@ import com.alfaazplus.sunnah.ui.viewModels.NarratorsViewModel
 fun NarratorsChainSheet(
     hadithId: String?,
     onClose: () -> Unit,
+    onNarratorClick: (Int) -> Unit,
 ) {
 
     BottomSheet(
@@ -50,7 +48,7 @@ fun NarratorsChainSheet(
         title = stringResource(R.string.narrators_chain),
     ) {
         if (hadithId != null) {
-            Content(hadithId)
+            Content(hadithId, onNarratorClick)
         }
     }
 }
@@ -58,6 +56,7 @@ fun NarratorsChainSheet(
 @Composable
 private fun Content(
     hadithId: String,
+    onNarratorClick: (Int) -> Unit,
     vm: NarratorsViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(hadithId) {
@@ -80,14 +79,17 @@ private fun Content(
                 modifier = Modifier.padding(24.dp),
             )
         } else {
-            NarratorsList(narrators)
+            NarratorsList(narrators, onNarratorClick)
         }
     }
 }
 
 
 @Composable
-private fun NarratorsList(narrators: List<Scholar>) {
+private fun NarratorsList(
+    narrators: List<Scholar>,
+    onNarratorClick: (Int) -> Unit,
+) {
     val totalNarrators = narrators.size
 
     LazyColumn(
@@ -104,7 +106,7 @@ private fun NarratorsList(narrators: List<Scholar>) {
             count = narrators.size,
             key = { "${narrators[it].id}_idx_$it" },
         ) { i ->
-            NarratorCard(narrators[i])
+            NarratorCard(narrators[i], onNarratorClick)
 
             if (i < totalNarrators - 1) {
                 Icon(
@@ -122,8 +124,8 @@ private fun NarratorsList(narrators: List<Scholar>) {
 @Composable
 private fun NarratorCard(
     narrator: Scholar,
+    onNarratorClick: (Int) -> Unit,
 ) {
-    val navController = LocalNavHostController.current
     val rankColor = ScholarsHelper.getScholarRankColor(narrator.rank)
 
     Card(
@@ -134,9 +136,7 @@ private fun NarratorCard(
         border = BorderStroke(
             color = rankColor.alpha(0.5f), width = 1.dp
         ),
-        onClick = {
-            navController.safeNavigate(route = Routes.SCHOLAR_INFO.arg(narrator.id))
-        },
+        onClick = { onNarratorClick(narrator.id) },
     ) {
         Column(
             modifier = Modifier.padding(vertical = 15.dp, horizontal = 25.dp),

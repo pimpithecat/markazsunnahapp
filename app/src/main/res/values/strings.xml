@@ -258,6 +258,9 @@
     <string name="onboardDescNotifications">Get notified when a new article is published on MarkazSunnah.com.</string>
     <string name="allowNotifications">Allow notifications</string>
     <string name="notificationsEnabled">Notifications are enabled</string>
+    <string name="notificationsEnabledHint">You’ll be notified when a new article is published.</string>
+    <string name="notNow">Not now</string>
+    <string name="notificationsChoiceRequired">Choose one option to continue.</string>
     <string name="notificationsCanEnableLater">You can enable notifications later in Settings.</string>
     <string name="notificationsDenied">Notifications are off. You can enable them later in system settings.</string>
     <string name="new_articles_channel_name">New articles</string>

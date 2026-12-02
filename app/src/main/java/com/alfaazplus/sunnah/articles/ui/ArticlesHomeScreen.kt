@@ -1,27 +1,36 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,11 +57,19 @@ import com.alfaazplus.sunnah.ui.utils.keys.Routes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
+fun ArticlesHomeScreen(
+    onArticleClick: (Int) -> Unit,
+    onOpenHadith: () -> Unit,
+) {
     val navController = LocalNavHostController.current
+    val context = LocalContext.current
     val viewModel: ArticlesViewModel = viewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+
+    LaunchedEffect(Unit) {
+        viewModel.start(context)
+    }
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -129,10 +148,19 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
                 .padding(padding),
         ) {
             when {
-                state.isInitialLoading -> {
+                state.isInitialLoading && state.articles.isEmpty() -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
                         color = colorScheme.primary,
+                    )
+                }
+
+                state.articles.isEmpty() && state.isOffline -> {
+                    ArticlesOfflineState(
+                        onOpenSaved = { navController.safeNavigate(Routes.ARTICLES_SAVED) },
+                        onOpenHadith = onOpenHadith,
+                        onRetry = viewModel::retry,
+                        modifier = Modifier.align(Alignment.Center),
                     )
                 }
 
@@ -145,62 +173,72 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
                 }
 
                 else -> {
-                    PullToRefreshBox(
-                        isRefreshing = state.isRefreshing,
-                        onRefresh = viewModel::refresh,
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        LazyColumn(
-                            state = listState,
-                            contentPadding = PaddingValues(
-                                start = 16.dp,
-                                top = 12.dp,
-                                end = 16.dp,
-                                bottom = 24.dp,
-                            ),
-                        ) {
-                            items(state.articles, key = { it.id }) { article ->
-                                ArticleCard(
-                                    article = article,
-                                    onClick = { onArticleClick(article.id) },
-                                )
-                            }
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (state.isOffline) {
+                            OfflineFeedBanner(
+                                onOpenSaved = { navController.safeNavigate(Routes.ARTICLES_SAVED) },
+                            )
+                        }
 
-                            item {
-                                when {
-                                    state.isLoadingMore -> {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 16.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(24.dp),
-                                                strokeWidth = 2.dp,
-                                                color = colorScheme.primary,
+                        PullToRefreshBox(
+                            isRefreshing = state.isRefreshing,
+                            onRefresh = viewModel::refresh,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                        ) {
+                            LazyColumn(
+                                state = listState,
+                                contentPadding = PaddingValues(
+                                    start = 16.dp,
+                                    top = 12.dp,
+                                    end = 16.dp,
+                                    bottom = 24.dp,
+                                ),
+                            ) {
+                                items(state.articles, key = { it.id }) { article ->
+                                    ArticleCard(
+                                        article = article,
+                                        onClick = { onArticleClick(article.id) },
+                                    )
+                                }
+
+                                item {
+                                    when {
+                                        state.isLoadingMore -> {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 16.dp),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(24.dp),
+                                                    strokeWidth = 2.dp,
+                                                    color = colorScheme.primary,
+                                                )
+                                            }
+                                        }
+
+                                        state.error != null -> {
+                                            ArticleErrorState(
+                                                message = state.error ?: "",
+                                                onRetry = viewModel::retry,
                                             )
                                         }
-                                    }
 
-                                    state.error != null -> {
-                                        ArticleErrorState(
-                                            message = state.error ?: "",
-                                            onRetry = viewModel::retry,
-                                        )
-                                    }
-
-                                    state.articles.isNotEmpty() &&
-                                            state.currentPage >= state.totalPages -> {
-                                        Text(
-                                            text = stringResource(R.string.all_articles_loaded),
-                                            style = typography.bodySmall,
-                                            color = colorScheme.onSurfaceVariant,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 12.dp),
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                        )
+                                        state.articles.isNotEmpty() &&
+                                                state.currentPage >= state.totalPages -> {
+                                            Text(
+                                                text = stringResource(R.string.all_articles_loaded),
+                                                style = typography.bodySmall,
+                                                color = colorScheme.onSurfaceVariant,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 12.dp),
+                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -208,6 +246,126 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun OfflineFeedBanner(onOpenSaved: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colorScheme.secondaryContainer)
+            .padding(start = 16.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_cloud_off),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = colorScheme.onSecondaryContainer,
+        )
+        Spacer(modifier = Modifier.size(8.dp))
+        Text(
+            text = stringResource(R.string.articles_offline_banner),
+            style = typography.bodySmall,
+            color = colorScheme.onSecondaryContainer,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onOpenSaved) {
+            Text(
+                text = stringResource(R.string.articles_saved_title),
+                style = typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ArticlesOfflineState(
+    onOpenSaved: () -> Unit,
+    onOpenHadith: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 28.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(88.dp)
+                .clip(CircleShape)
+                .background(colorScheme.primary.copy(alpha = 0.10f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_cloud_off),
+                contentDescription = null,
+                modifier = Modifier.size(42.dp),
+                tint = colorScheme.primary,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        Text(
+            text = stringResource(R.string.articles_offline_title),
+            style = typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = colorScheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = stringResource(R.string.articles_offline_message),
+            style = typography.bodyMedium,
+            color = colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = onOpenSaved,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_bookmark),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(stringResource(R.string.articles_open_saved))
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        OutlinedButton(
+            onClick = onOpenHadith,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_book),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(stringResource(R.string.articles_open_hadith))
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        TextButton(onClick = onRetry) {
+            Text(stringResource(R.string.articles_retry))
         }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -22,6 +23,7 @@ import com.alfaazplus.sunnah.ui.components.reader.SettingUpOverlay
 import com.alfaazplus.sunnah.ui.safeNavigate
 import com.alfaazplus.sunnah.ui.utils.keys.Routes
 import com.alfaazplus.sunnah.ui.viewModels.HadithSetupViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 private fun Content() {
@@ -32,6 +34,7 @@ private fun Content() {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
 
     // The hadith database import is only required for the hadith tab. Triggering it from here
     // (instead of from the tab content) keeps the import running while the user swipes away,
@@ -43,11 +46,24 @@ private fun Content() {
                 // Skip this when landing on Search so its own auto-focus still works.
                 if (mainScreens[page] != MainScreenBase.Search) {
                     keyboardController?.hide()
-                    focusManager.clearFocus()
+                    focusManager.clearFocus(force = true)
                 }
 
                 if (mainScreens[page] == MainScreenBase.Hadith) {
                     setupVm.initializeHadiths(context)
+                }
+            }
+    }
+
+    // Drop the Search focus as soon as the pager starts moving away from it. A focused
+    // TextField keeps bringing itself into view, which made the pager snap back to
+    // Search when swiping towards Hadith or Library.
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.targetPage to pagerState.isScrollInProgress }
+            .collect { (target, scrolling) ->
+                if (scrolling && mainScreens[target] != MainScreenBase.Search) {
+                    keyboardController?.hide()
+                    focusManager.clearFocus(force = true)
                 }
             }
     }
@@ -65,6 +81,13 @@ private fun Content() {
                     onArticleClick = { articleId ->
                         rootNavController.safeNavigate(Routes.ARTICLE.arg(articleId))
                     },
+                    onOpenHadith = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(
+                                mainScreens.indexOf(MainScreenBase.Hadith)
+                            )
+                        }
+                    },
                 )
 
                 MainScreenBase.Hadith -> HadithTabScreen()
@@ -72,7 +95,9 @@ private fun Content() {
                     withBackButton = false,
                     // Do not auto-focus while this page is only pre-composed as the
                     // pager scrolls past it: focus would drag the pager onto Search.
-                    autoFocus = settledPage == page,
+                    // Also drop it while a gesture is in progress so a focused field
+                    // cannot pull the pager back to Search.
+                    autoFocus = settledPage == page && !pagerState.isScrollInProgress,
                 )
                 MainScreenBase.Library -> LibraryScreen()
             }

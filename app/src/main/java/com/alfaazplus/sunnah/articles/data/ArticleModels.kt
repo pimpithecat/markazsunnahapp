@@ -68,6 +68,7 @@ data class WpCategoryDto(
     val count: Int = 0,
 )
 
+@Serializable
 data class ArticleSummary(
     val id: Int,
     val title: String,

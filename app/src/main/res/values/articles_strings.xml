@@ -16,6 +16,10 @@
     <string name="articles_save">Save article</string>
     <string name="articles_saved_remove">Remove from saved</string>
     <string name="articles_offline_notice">You are viewing a saved offline copy.</string>
+    <string name="articles_offline_title">You’re offline</string>
+    <string name="articles_offline_message">The article feed needs an internet connection. You can still read saved articles or open the Hadith tab.</string>
+    <string name="articles_offline_banner">Offline — showing the latest cached articles</string>
+    <string name="articles_open_hadith">Open Hadith</string>
     <string name="articles_content_unavailable">This article has no readable content.</string>
     <string name="articles_watch_on_youtube">Watch on YouTube</string>
 
