@@ -11,7 +11,9 @@ tanpa upload manual. Semua yang butuh akun disiapkan sekali.
 | `promote.yml` | manual | promosikan rilis dari internal ke production/closed, tanpa build ulang |
 | `play-check.yml` | manual | baca track & release dari Play untuk memastikan service account benar |
 
-`release.yml` berhenti di internal track. Promosi ke production lewat
+`release.yml` berhenti di internal track. Setelah upload, workflow menunggu
+Play selesai memproses versionCode tersebut sebelum selesai, supaya promosi
+berikutnya tidak mengambil rilis lama. Promosi ke production lewat
 `promote.yml` atau Play Console.
 
 ## 2. Persiapan sekali saja

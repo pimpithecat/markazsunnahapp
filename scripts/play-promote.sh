@@ -30,7 +30,7 @@ cleanup() { curl -fsS -X DELETE "${auth[@]}" "$api/edits/$edit" >/dev/null 2>&1 
 trap cleanup EXIT
 
 track=$(curl -fsS "${auth[@]}" "$api/edits/$edit/tracks/$from_track")
-release=$(jq -c '(.releases // []) | map(select(.status == "completed")) | first // empty' <<<"$track")
+release=$(jq -c '(.releases // []) | map(select(.status == "completed")) | max_by((.versionCodes // []) | max // 0)' <<<"$track")
 if [ -z "$release" ]; then
     echo "play-promote: $from_track has no completed release to promote" >&2
     exit 1
