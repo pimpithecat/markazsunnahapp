@@ -52,6 +52,7 @@ import com.alfaazplus.sunnah.ui.viewModels.SearchViewModel
 @Composable
 fun SearchScreen(
     withBackButton: Boolean = true,
+    autoFocus: Boolean = true,
     vm: SearchViewModel = hiltViewModel(),
 ) {
     vm.primaryColor = colorScheme.primary
@@ -116,7 +117,7 @@ fun SearchScreen(
         },
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
-            GlobalSearchTextField(vm)
+            GlobalSearchTextField(vm, requestInitialFocus = autoFocus)
 
             if (isSearchIndexing) {
                 SearchIndexingBanner()

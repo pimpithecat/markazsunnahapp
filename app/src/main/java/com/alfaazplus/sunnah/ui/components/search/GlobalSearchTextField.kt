@@ -32,12 +32,18 @@ import com.alfaazplus.sunnah.ui.theme.alpha
 import com.alfaazplus.sunnah.ui.viewModels.SearchViewModel
 
 @Composable
-fun GlobalSearchTextField(vm: SearchViewModel) {
+fun GlobalSearchTextField(vm: SearchViewModel, requestInitialFocus: Boolean = true) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+    // Only grab focus when the search screen is actually the visible page. Requesting
+    // focus while the pager pre-composes the neighbouring page makes the pager scroll
+    // to that page (focus brings itself into view), which used to throw a tap on the
+    // Hadith tab straight to Search.
+    LaunchedEffect(requestInitialFocus) {
+        if (requestInitialFocus) {
+            focusRequester.requestFocus()
+        }
     }
 
     val searchQuery = vm.searchQuery.collectAsState().value

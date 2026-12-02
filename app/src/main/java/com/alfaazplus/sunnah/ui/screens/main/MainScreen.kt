@@ -27,6 +27,7 @@ import com.alfaazplus.sunnah.ui.viewModels.HadithSetupViewModel
 private fun Content() {
     val rootNavController = LocalNavHostController.current
     val pagerState = rememberPagerState(pageCount = { mainScreens.size })
+    val settledPage = pagerState.settledPage
     val setupVm: HadithSetupViewModel = hiltViewModel()
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -67,7 +68,12 @@ private fun Content() {
                 )
 
                 MainScreenBase.Hadith -> HadithTabScreen()
-                MainScreenBase.Search -> SearchScreen(withBackButton = false)
+                MainScreenBase.Search -> SearchScreen(
+                    withBackButton = false,
+                    // Do not auto-focus while this page is only pre-composed as the
+                    // pager scrolls past it: focus would drag the pager onto Search.
+                    autoFocus = settledPage == page,
+                )
                 MainScreenBase.Library -> LibraryScreen()
             }
         }

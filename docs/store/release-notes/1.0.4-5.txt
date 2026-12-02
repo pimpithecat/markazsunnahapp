@@ -1,0 +1,21 @@
+<id>
+MarkazSunnah 1.0.4.
+
+• Daftar artikel lebih ringan dengan thumbnail kecil
+• Skeleton menggantikan spinner saat membuka artikel
+• Kelebihan latar di atas navigasi bawah pada Beranda diperbaiki
+• Ketuk tab Hadis tidak lagi berpindah ke Pencarian
+• Perpindahan bahasa onboarding langsung terlihat dan halus
+• Perbaikan performa dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.4.
+
+• Lighter article list with small thumbnails
+• Skeleton instead of a spinner when opening an article
+• Fixed extra background above the bottom navigation on Home
+• Tapping the Hadith tab no longer jumps to Search
+• Instant, smooth onboarding language preview
+• Performance and stability fixes
+</en>

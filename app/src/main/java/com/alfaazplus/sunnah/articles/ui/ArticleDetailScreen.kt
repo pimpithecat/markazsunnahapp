@@ -37,7 +37,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -96,7 +95,6 @@ fun ArticleDetailScreen(articleId: Int) {
     var article by remember { mutableStateOf<ArticleDetail?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
-    var pageFinished by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
     var isOfflineCopy by remember { mutableStateOf(false) }
     var refreshingSavedCopy by remember { mutableStateOf(false) }
@@ -114,7 +112,6 @@ fun ArticleDetailScreen(articleId: Int) {
     LaunchedEffect(articleId, attempt) {
         loading = true
         error = null
-        pageFinished = false
         article = null
         isOfflineCopy = false
         refreshingSavedCopy = false
@@ -273,7 +270,6 @@ fun ArticleDetailScreen(articleId: Int) {
                                     sourceUrl = item.link.takeIf { loadPageByUrl },
                                     isDark = isDark,
                                     chromeClient = chromeClient,
-                                    onPageFinished = { pageFinished = true },
                                     modifier = Modifier.fillMaxSize(),
                                 )
 
@@ -285,17 +281,6 @@ fun ArticleDetailScreen(articleId: Int) {
                                         modifier = Modifier
                                             .align(Alignment.Center)
                                             .padding(24.dp),
-                                    )
-                                }
-
-                                if (!pageFinished && !(item.link.isBlank() && !hasTextContent)) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier
-                                            .align(Alignment.TopCenter)
-                                            .padding(top = 12.dp)
-                                            .size(22.dp),
-                                        strokeWidth = 2.dp,
-                                        color = colorScheme.primary,
                                     )
                                 }
                             }
@@ -493,7 +478,6 @@ private fun ArticleWebView(
     sourceUrl: String?,
     isDark: Boolean,
     chromeClient: ArticleChromeClient,
-    onPageFinished: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -524,11 +508,6 @@ private fun ArticleWebView(
                         // user navigations (link clicks, scripted navigation) go
                         // to the system browser.
                         return openExternal(context, request.url)
-                    }
-
-                    override fun onPageFinished(view: WebView, url: String?) {
-                        super.onPageFinished(view, url)
-                        onPageFinished()
                     }
                 }
                 webView = this
