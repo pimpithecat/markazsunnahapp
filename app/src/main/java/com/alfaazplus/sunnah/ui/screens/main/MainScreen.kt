@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alfaazplus.sunnah.articles.ui.ArticlesHomeScreen
@@ -27,6 +29,8 @@ private fun Content() {
     val pagerState = rememberPagerState(pageCount = { mainScreens.size })
     val setupVm: HadithSetupViewModel = hiltViewModel()
     val context = LocalContext.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     // The hadith database import is only required for the hadith tab. Triggering it from here
     // (instead of from the tab content) keeps the import running while the user swipes away,
@@ -34,6 +38,13 @@ private fun Content() {
     LaunchedEffect(Unit) {
         snapshotFlow { pagerState.settledPage }
             .collect { page ->
+                // A swipe away from Search should not leave its keyboard or focus behind.
+                // Skip this when landing on Search so its own auto-focus still works.
+                if (mainScreens[page] != MainScreenBase.Search) {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                }
+
                 if (mainScreens[page] == MainScreenBase.Hadith) {
                     setupVm.initializeHadiths(context)
                 }

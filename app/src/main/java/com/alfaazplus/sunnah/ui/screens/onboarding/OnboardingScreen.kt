@@ -2,7 +2,13 @@ package com.alfaazplus.sunnah.ui.screens.onboarding
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.AssetManager
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
+import android.os.LocaleList
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
@@ -40,10 +46,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,7 +59,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +71,8 @@ import androidx.core.app.NotificationManagerCompat
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.ui.theme.alpha
 import com.alfaazplus.sunnah.ui.utils.app.LocalAppLocale
+import com.alfaazplus.sunnah.ui.utils.app.NumeralSystem
+import com.alfaazplus.sunnah.ui.utils.app.appLocaleForLanguageChange
 import com.alfaazplus.sunnah.ui.utils.reader.HadithTranslation
 import com.alfaazplus.sunnah.ui.utils.reader.TranslationUtils
 import com.alfaazplus.sunnah.ui.utils.shared_preference.SPAppConfigs
@@ -76,6 +88,18 @@ private val onboardingIcons = listOf(
     R.drawable.ic_translations,
     R.drawable.bell,
 )
+
+/**
+ * A Context that keeps its original base (an Activity, so permission APIs can find it) while
+ * exposing resources resolved with a different configuration, such as a previewed Locale.
+ */
+private class LocalizedContextWrapper(
+    base: Context,
+    private val localized: Context,
+) : ContextWrapper(base) {
+    override fun getResources(): Resources = localized.resources
+    override fun getAssets(): AssetManager = localized.assets
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -107,6 +131,25 @@ fun OnboardingScreen(
     var selectedLanguageTag by rememberSaveable {
         mutableStateOf(SPAppConfigs.getLocale(context))
     }
+
+    val previewAppLocale = remember(selectedLanguageTag, context) {
+        appLocaleForLanguageChange(context, selectedLanguageTag, NumeralSystem.LATN)
+    }
+    // Build a localized context so the onboarding UI can preview the chosen language in place.
+    // The wrapper keeps the Activity reachable (permission APIs look for it) while exposing
+    // resources resolved with the selected Locale.
+    val previewContext = remember(previewAppLocale, context) {
+        val locale = previewAppLocale.platformLocale
+        val configuration = Configuration(context.resources.configuration).apply {
+            setLocale(locale)
+            setLocales(LocaleList(locale))
+        }
+        LocalizedContextWrapper(
+            base = context,
+            localized = context.createConfigurationContext(configuration),
+        )
+    }
+
     val selectedLanguageIsIndonesian =
         selectedLanguageTag == "in" ||
             selectedLanguageTag == "id" ||
@@ -144,201 +187,208 @@ fun OnboardingScreen(
 
     val lastPage = pageCount - 1
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = colorScheme.background,
+    CompositionLocalProvider(
+        LocalContext provides previewContext,
+        LocalConfiguration provides previewContext.resources.configuration,
+        LocalResources provides previewContext.resources,
+        LocalAppLocale provides previewAppLocale,
     ) {
-        Column(
+        Surface(
             modifier = Modifier.fillMaxSize(),
+            color = colorScheme.background,
         ) {
-            val page = pagerState.currentPage
-
             Column(
-                modifier = Modifier
-                    .background(colorScheme.surfaceContainer)
-                    .statusBarsPadding()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 28.dp, top = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxSize(),
             ) {
+                val page = pagerState.currentPage
+
+                Column(
+                    modifier = Modifier
+                        .background(colorScheme.surfaceContainer)
+                        .statusBarsPadding()
+                        .padding(start = 20.dp, end = 20.dp, bottom = 28.dp, top = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(96.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(colorScheme.primary.copy(alpha = 0.10f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(onboardingIcons[page]),
+                            contentDescription = null,
+                            modifier = Modifier.size(48.dp),
+                            tint = colorScheme.primary,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    AnimatedContent(
+                        targetState = page,
+                        transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) },
+                        label = "onboardingTitle",
+                    ) { p ->
+                        val item = items[p]
+
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = stringResource(item.first),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Text(
+                                text = stringResource(item.second),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+
+                HorizontalDivider(
+                    color = colorScheme.outline.alpha(0.2f),
+                )
+
                 Box(
                     modifier = Modifier
-                        .size(96.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(colorScheme.primary.copy(alpha = 0.10f)),
-                    contentAlignment = Alignment.Center,
+                        .weight(1f)
+                        .fillMaxWidth(),
                 ) {
-                    Icon(
-                        painter = painterResource(onboardingIcons[page]),
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = colorScheme.primary,
-                    )
-                }
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                        userScrollEnabled = false,
+                        verticalAlignment = Alignment.Top,
+                    ) { pageIndex ->
+                        when (pageIndex) {
+                            0 -> OnboardingLanguagePage(
+                                selectedTag = selectedLanguageTag,
+                                onSelect = { selectedLanguageTag = it },
+                            )
+                            1 -> OnboardingThemePage()
+                            2 -> OnboardingTranslationsPage(
+                                selectedId = selectedTranslation,
+                                onSelected = {
+                                    selectedTranslation = it
+                                    translationTouched = true
+                                },
+                            )
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                AnimatedContent(
-                    targetState = page,
-                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) },
-                    label = "onboardingTitle",
-                ) { p ->
-                    val item = items[p]
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = stringResource(item.first),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Text(
-                            text = stringResource(item.second),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
+                            3 -> OnboardingNotificationsPage()
+                        }
                     }
                 }
-            }
 
-            HorizontalDivider(
-                color = colorScheme.outline.alpha(0.2f),
-            )
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-            ) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                    userScrollEnabled = false,
-                    verticalAlignment = Alignment.Top,
-                ) { pageIndex ->
-                    when (pageIndex) {
-                        0 -> OnboardingLanguagePage(
-                            selectedTag = selectedLanguageTag,
-                            onSelect = { selectedLanguageTag = it },
-                        )
-                        1 -> OnboardingThemePage()
-                        2 -> OnboardingTranslationsPage(
-                            selectedId = selectedTranslation,
-                            onSelected = {
-                                selectedTranslation = it
-                                translationTouched = true
-                            },
-                        )
-
-                        3 -> OnboardingNotificationsPage()
-                    }
-                }
-            }
-
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding(),
-                color = colorScheme.surfaceContainer,
-                shadowElevation = 12.dp,
-            ) {
-                Row(
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .navigationBarsPadding(),
+                    color = colorScheme.surfaceContainer,
+                    shadowElevation = 12.dp,
                 ) {
-                    if (pagerState.currentPage > 0) {
-                        IconButton(
-                            onClick = {
-                                scope.launch {
-                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                                }
-                            },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_chevron_left),
-                                contentDescription = stringResource(R.string.back),
-                                tint = colorScheme.onSurface,
-                            )
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.size(48.dp))
-                    }
-
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        repeat(pageCount) { i ->
-                            val selected = i == pagerState.currentPage
-                            val dotWidth by animateDpAsState(
-                                targetValue = if (selected) 22.dp else 7.dp,
-                                animationSpec = tween(220),
-                                label = "dotW",
-                            )
-
-                            if (selected) {
-                                Box(
-                                    modifier = Modifier
-                                        .height(6.dp)
-                                        .width(dotWidth)
-                                        .clip(RoundedCornerShape(3.dp))
-                                        .background(colorScheme.primary),
-                                )
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(RoundedCornerShape(3.dp))
-                                        .background(colorScheme.outlineVariant.alpha(0.45f)),
+                        if (pagerState.currentPage > 0) {
+                            IconButton(
+                                onClick = {
+                                    scope.launch {
+                                        pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_chevron_left),
+                                    contentDescription = stringResource(R.string.back),
+                                    tint = colorScheme.onSurface,
                                 )
                             }
+                        } else {
+                            Spacer(modifier = Modifier.size(48.dp))
                         }
-                    }
 
-                    Button(
-                        onClick = {
-                            if (pagerState.currentPage == lastPage) {
-                                onComplete(
-                                    selectedTranslation,
-                                    translationTouched,
-                                    selectedLanguageTag,
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            repeat(pageCount) { i ->
+                                val selected = i == pagerState.currentPage
+                                val dotWidth by animateDpAsState(
+                                    targetValue = if (selected) 22.dp else 7.dp,
+                                    animationSpec = tween(220),
+                                    label = "dotW",
                                 )
-                            } else {
-                                scope.launch {
-                                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
+
+                                if (selected) {
+                                    Box(
+                                        modifier = Modifier
+                                            .height(6.dp)
+                                            .width(dotWidth)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .background(colorScheme.primary),
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(7.dp)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .background(colorScheme.outlineVariant.alpha(0.45f)),
+                                    )
                                 }
                             }
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colorScheme.primary,
-                            contentColor = colorScheme.onPrimary,
-                        ),
-                        contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 2.dp,
-                            pressedElevation = 4.dp,
-                        ),
-                    ) {
-                        Text(
-                            if (pagerState.currentPage == lastPage) {
-                                stringResource(R.string.getStarted)
-                            } else {
-                                stringResource(R.string.next)
+                        }
+
+                        Button(
+                            onClick = {
+                                if (pagerState.currentPage == lastPage) {
+                                    onComplete(
+                                        selectedTranslation,
+                                        translationTouched,
+                                        selectedLanguageTag,
+                                    )
+                                } else {
+                                    scope.launch {
+                                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                    }
+                                }
                             },
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colorScheme.primary,
+                                contentColor = colorScheme.onPrimary,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 2.dp,
+                                pressedElevation = 4.dp,
+                            ),
+                        ) {
+                            Text(
+                                if (pagerState.currentPage == lastPage) {
+                                    stringResource(R.string.getStarted)
+                                } else {
+                                    stringResource(R.string.next)
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
                 }
             }

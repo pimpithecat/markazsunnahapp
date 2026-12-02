@@ -207,10 +207,11 @@ object ArticleRepository {
         }
 
     /**
-     * Card images only need ~768px; the original uploads can exceed 2 MB.
+     * The compact feed rows only render a 72dp thumbnail, so pick the smallest
+     * useful WordPress variant (~300px) instead of the original upload.
      */
     private fun WpMediaDto.preferredCardImageUrl(): String? =
-        preferredSizeUrl("medium_large", "large", "full")
+        preferredSizeUrl("medium", "medium_large", "thumbnail", "large", "full")
 
     /**
      * Detail heroes can use a larger size, but never the untouched original

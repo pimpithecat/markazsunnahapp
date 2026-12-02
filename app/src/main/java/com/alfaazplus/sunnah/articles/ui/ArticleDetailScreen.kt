@@ -25,9 +25,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -64,6 +66,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import coil.compose.AsyncImage
@@ -213,11 +216,8 @@ fun ArticleDetailScreen(articleId: Int) {
                 .padding(padding),
         ) {
             when {
-                loading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = colorScheme.primary,
-                    )
+                loading && article == null -> {
+                    ArticleDetailSkeleton(modifier = Modifier.fillMaxSize())
                 }
 
                 error != null -> {
@@ -305,6 +305,56 @@ fun ArticleDetailScreen(articleId: Int) {
             }
         }
     }
+}
+
+/**
+ * Lightweight placeholder shown while the article request is in flight. The
+ * list only passes an id, so there is no metadata to show yet; a grey preview
+ * of the final layout makes the wait feel intentional instead of a spinner.
+ */
+@Composable
+private fun ArticleDetailSkeleton(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(14.dp))
+                .background(colorScheme.surfaceVariant.copy(alpha = 0.7f)),
+        )
+
+        Spacer(modifier = Modifier.height(2.dp))
+        SkeletonLine(fraction = 0.28f, height = 10.dp)
+        SkeletonLine(fraction = 0.92f, height = 22.dp)
+        SkeletonLine(fraction = 0.68f, height = 22.dp)
+        SkeletonLine(fraction = 0.42f, height = 10.dp)
+        Spacer(modifier = Modifier.height(8.dp))
+
+        val paragraphWidths = listOf(1f, 0.97f, 0.93f, 0.6f, 1f, 0.95f, 0.88f, 0.72f)
+        paragraphWidths.forEachIndexed { index, fraction ->
+            SkeletonLine(fraction = fraction, height = 13.dp)
+            if (index == 3) {
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkeletonLine(fraction: Float, height: Dp) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth(fraction)
+            .height(height)
+            .clip(RoundedCornerShape(4.dp))
+            .background(colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    )
 }
 
 @Composable

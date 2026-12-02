@@ -147,11 +147,10 @@ fun ArticlesHomeScreen(onArticleClick: (Int) -> Unit) {
                             state = listState,
                             contentPadding = PaddingValues(
                                 start = 16.dp,
-                                top = 8.dp,
+                                top = 12.dp,
                                 end = 16.dp,
                                 bottom = 24.dp,
                             ),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             items(state.articles, key = { it.id }) { article ->
                                 ArticleCard(

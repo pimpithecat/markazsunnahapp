@@ -1,0 +1,21 @@
+<id>
+MarkazSunnah 1.0.3.
+
+• Daftar artikel lebih ringan dengan thumbnail kecil
+• Margin atas daftar artikel kategori diperbaiki
+• Skeleton menggantikan spinner saat membuka artikel
+• Perpindahan bahasa onboarding langsung terlihat dan halus
+• Navigasi tab bawah lebih stabil
+• Perbaikan performa dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.3.
+
+• Lighter article list with small thumbnails
+• Fixed top margin on category article lists
+• Skeleton instead of a spinner when opening an article
+• Instant, smooth onboarding language preview
+• More reliable bottom tab navigation
+• Performance and stability fixes
+</en>

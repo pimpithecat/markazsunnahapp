@@ -16,13 +16,20 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.ui.screens.main.mainScreens
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
@@ -35,6 +42,11 @@ fun MainBottomNavigationBar(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+    // Keep a single pager animation so rapid taps replace each other instead of queueing.
+    var pagerAnimationJob by remember { mutableStateOf<Job?>(null) }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -56,6 +68,7 @@ fun MainBottomNavigationBar(
         ) {
             mainScreens.forEachIndexed { index, screen ->
                 NavigationBarItem(
+                    modifier = Modifier.weight(1f),
                     colors = NavigationBarItemDefaults.colors(
                         indicatorColor = MaterialTheme.colorScheme.primary,
                         selectedIconColor = MaterialTheme.colorScheme.onPrimary,
@@ -69,9 +82,12 @@ fun MainBottomNavigationBar(
                         )
                     },
                     label = null,
-                    selected = pagerState.currentPage == index,
+                    selected = pagerState.targetPage == index,
                     onClick = {
-                        scope.launch {
+                        pagerAnimationJob?.cancel()
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
+                        pagerAnimationJob = scope.launch {
                             pagerState.animateScrollToPage(index)
                         }
                     },
