@@ -138,11 +138,11 @@ jobs:
           TOKEN=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/androidpublisher)
           API="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/id.markazsunnah.app"
 
-          for attempt in $(seq 1 36); do
+          for attempt in $(seq 1 48); do
             STATUS=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API/tracks/internal" \
-              | jq -r --argjson vc "$VERSION_CODE" \
-                '(.releases // []) | map(select((.versionCodes // []) | index($vc))) | .[0].status // "missing"')
-            echo "Play processing: versionCode $VERSION_CODE is $STATUS (attempt $attempt/36)"
+              | jq -r --arg vc "$VERSION_CODE" \
+                '(.releases // []) | map(select((.versionCodes // []) | index($vc))) | (.[0].status // "missing")')
+            echo "Play processing: versionCode $VERSION_CODE is $STATUS (attempt $attempt/48)"
             if [ "$STATUS" = "completed" ]; then
               exit 0
             fi
