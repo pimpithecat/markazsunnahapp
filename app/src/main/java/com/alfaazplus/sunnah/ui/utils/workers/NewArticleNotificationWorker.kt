@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.text.parseAsHtml
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -22,6 +23,7 @@ import com.alfaazplus.sunnah.ui.activities.MainActivity
 import com.alfaazplus.sunnah.ui.utils.keys.Keys
 import com.alfaazplus.sunnah.ui.utils.keys.Routes
 import com.alfaazplus.sunnah.ui.utils.notification.NotificationUtils.CHANNEL_ID_NEW_ARTICLES
+import com.alfaazplus.sunnah.ui.utils.shared_preference.DataStoreManager
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +47,14 @@ class NewArticleNotificationWorker @AssistedInject constructor(
     }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        val notificationsEnabled = DataStoreManager.readFirst(
+            booleanPreferencesKey(Keys.NEW_ARTICLE_NOTIFICATIONS),
+            true,
+        )
+        if (!notificationsEnabled) {
+            return@withContext Result.success()
+        }
+
         try {
             val response = WordPressApiClient.api.getPosts(
                 page = 1,

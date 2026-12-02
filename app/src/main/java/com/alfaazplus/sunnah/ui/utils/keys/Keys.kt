@@ -12,6 +12,7 @@ object Keys {
     const val SCHOLAR_ID = "scholar_id"
 
     const val DAILY_REMINDER = "daily_reminder"
+    const val NEW_ARTICLE_NOTIFICATIONS = "new_article_notifications"
 
     const val SHOW_READER_SETTINGS_ONLY = "show_reader_settings_only"
     const val HADITH_OF_THE_DAY = "hadith_of_the_day"

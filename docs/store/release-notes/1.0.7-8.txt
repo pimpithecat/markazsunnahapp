@@ -1,0 +1,17 @@
+<id>
+MarkazSunnah 1.0.7.
+
+• Pengaturan notifikasi kini bisa memilih artikel baru dan hadis harian
+• Pemeriksaan artikel baru lebih sering, setiap 15 menit
+• Notifikasi artikel baru dan hadis harian bisa dimatikan terpisah
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.7.
+
+• Notification settings now let you choose new articles and daily hadith
+• New articles are checked more often, every 15 minutes
+• New article and daily hadith notifications can be turned off separately
+• Bug fixes and stability improvements
+</en>

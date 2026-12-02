@@ -22,8 +22,8 @@ object NewArticleNotificationScheduler {
 
     fun enqueuePeriodic(context: Context) {
         val workRequest = PeriodicWorkRequestBuilder<NewArticleNotificationWorker>(
-            repeatInterval = 1,
-            repeatIntervalTimeUnit = TimeUnit.HOURS,
+            repeatInterval = 15,
+            repeatIntervalTimeUnit = TimeUnit.MINUTES,
         )
             .setConstraints(networkConstraints())
             .build()
@@ -32,7 +32,8 @@ object NewArticleNotificationScheduler {
             .getInstance(context.applicationContext)
             .enqueueUniquePeriodicWork(
                 UNIQUE_PERIODIC_WORK,
-                ExistingPeriodicWorkPolicy.KEEP,
+                // UPDATE so existing installs move from the old 1-hour schedule.
+                ExistingPeriodicWorkPolicy.UPDATE,
                 workRequest,
             )
     }
@@ -49,5 +50,14 @@ object NewArticleNotificationScheduler {
                 ExistingWorkPolicy.KEEP,
                 workRequest,
             )
+    }
+
+    fun cancel(context: Context) {
+        WorkManager
+            .getInstance(context.applicationContext)
+            .cancelUniqueWork(UNIQUE_PERIODIC_WORK)
+        WorkManager
+            .getInstance(context.applicationContext)
+            .cancelUniqueWork(UNIQUE_IMMEDIATE_WORK)
     }
 }

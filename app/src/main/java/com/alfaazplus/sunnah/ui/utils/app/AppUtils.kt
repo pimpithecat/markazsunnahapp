@@ -14,12 +14,13 @@ object AppUtils {
     )
 
     @Composable
-    fun observeDailyReminderEnabled(): Int {
-        val enabled = DataStoreManager.observe(booleanPreferencesKey(Keys.DAILY_REMINDER), false)
+    fun observeNotificationsEnabled(): Int {
+        val daily = DataStoreManager.observe(booleanPreferencesKey(Keys.DAILY_REMINDER), false)
+        val articles = DataStoreManager.observe(
+            booleanPreferencesKey(Keys.NEW_ARTICLE_NOTIFICATIONS),
+            true,
+        )
 
-        return when (enabled) {
-            true -> R.string.enabled
-            false -> R.string.disabled
-        }
+        return if (daily || articles) R.string.enabled else R.string.disabled
     }
 }

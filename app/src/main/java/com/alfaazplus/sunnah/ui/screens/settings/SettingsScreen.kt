@@ -22,7 +22,7 @@ import com.alfaazplus.sunnah.api.DownloadSourceUtils
 import com.alfaazplus.sunnah.ui.LocalNavHostController
 import com.alfaazplus.sunnah.ui.components.common.AppBar
 import com.alfaazplus.sunnah.ui.components.common.SwitchItem
-import com.alfaazplus.sunnah.ui.components.settings.DailyReminderSheet
+import com.alfaazplus.sunnah.ui.components.settings.NotificationSettingsSheet
 import com.alfaazplus.sunnah.ui.components.settings.HadithTextOptionsSheet
 import com.alfaazplus.sunnah.ui.components.settings.LayoutOptionSheet
 import com.alfaazplus.sunnah.ui.components.settings.ListItemCategoryLabel
@@ -50,7 +50,7 @@ fun SettingsScreen(
 
     val themeMode = ThemeUtils.observeThemeMode()
 
-    var showDailyReminderSheet by remember { mutableStateOf(false) }
+    var showNotificationSettingsSheet by remember { mutableStateOf(false) }
     var showLayoutOptionSheet by remember { mutableStateOf(false) }
     var showTextSizesSheet by remember { mutableStateOf(false) }
     var showHadithTextOptionsSheet by remember { mutableStateOf(false) }
@@ -93,10 +93,10 @@ fun SettingsScreen(
                 ) { navController.navigate(Routes.SETTINGS_THEME) }
 
                 SettingsItem(
-                    title = R.string.daily_reminder,
-                    subtitle = AppUtils.observeDailyReminderEnabled(),
+                    title = R.string.notifications,
+                    subtitle = AppUtils.observeNotificationsEnabled(),
                     icon = R.drawable.bell,
-                ) { showDailyReminderSheet = true }
+                ) { showNotificationSettingsSheet = true }
             }
 
             ListItemCategoryLabel(title = stringResource(R.string.reader_settings))
@@ -154,10 +154,10 @@ fun SettingsScreen(
                 }
             }
 
-            DailyReminderSheet(
-                isOpen = showDailyReminderSheet,
+            NotificationSettingsSheet(
+                isOpen = showNotificationSettingsSheet,
                 onClose = {
-                    showDailyReminderSheet = false
+                    showNotificationSettingsSheet = false
                 },
             )
 

@@ -3,6 +3,7 @@ package com.alfaazplus.sunnah
 import android.app.Application
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.alfaazplus.sunnah.api.DownloadSourceUtils
@@ -10,6 +11,7 @@ import com.alfaazplus.sunnah.articles.data.WordPressApiClient
 import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import com.alfaazplus.sunnah.ui.utils.app.refreshAppLocale
 import com.alfaazplus.sunnah.ui.utils.extended.ExceptionHandler
+import com.alfaazplus.sunnah.ui.utils.keys.Keys
 import com.alfaazplus.sunnah.ui.utils.notification.NotificationUtils
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferencesRepairer
 import com.alfaazplus.sunnah.ui.utils.reader.LocaleTranslationDefaults
@@ -68,8 +70,18 @@ class SunnahApp : Application(), Configuration.Provider {
         DownloadSourceUtils.resetDownloadSourceBaseUrl()
         NotificationUtils.createNotificationChannels(this)
 
-        NewArticleNotificationScheduler.enqueuePeriodic(this)
-        NewArticleNotificationScheduler.enqueueImmediate(this)
+        appScope.launch {
+            val enabled = DataStoreManager.readFirst(
+                booleanPreferencesKey(Keys.NEW_ARTICLE_NOTIFICATIONS),
+                true,
+            )
+            if (enabled) {
+                NewArticleNotificationScheduler.enqueuePeriodic(this@SunnahApp)
+                NewArticleNotificationScheduler.enqueueImmediate(this@SunnahApp)
+            } else {
+                NewArticleNotificationScheduler.cancel(this@SunnahApp)
+            }
+        }
 
         updateTheme()
 

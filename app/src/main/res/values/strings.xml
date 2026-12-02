@@ -245,6 +245,8 @@
     <string name="open_github_issues">Email us</string>
     <string name="daily_reminder">Daily Reminder</string>
     <string name="daily_reminder_desc">Get a daily reminder for Hadith.</string>
+    <string name="new_article_notifications">New articles</string>
+    <string name="new_article_notifications_desc">Notify me when a new article is published on MarkazSunnah.com.</string>
     <string name="notification_permission">Notification Permission</string>
     <string name="notification_permission_desc">Please allow notification permission to receive daily Hadith reminders.</string>
     <string name="download_collection_first">To use this feature, please download at least one Hadith collection first.</string>
