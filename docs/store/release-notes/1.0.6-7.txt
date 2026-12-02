@@ -1,0 +1,21 @@
+<id>
+MarkazSunnah 1.0.6.
+
+• Terjemahan Indonesia kini menjadi pilihan default
+• Terjemahan Inggris diunduh terpisah dari Pengaturan
+• Pesan artikel offline lebih jelas, dengan akses ke artikel tersimpan
+• Kembali dari info ulama langsung ke rantai perawi
+• Notifikasi hadis harian kini membuka hadis yang benar
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.6.
+
+• Indonesian is now the default hadith translation
+• English is downloaded separately from Settings
+• Clearer offline article message with access to saved articles
+• Back from scholar info returns straight to the narrator chain
+• The daily hadith notification now opens the correct hadith
+• Bug fixes and stability improvements
+</en>

@@ -10,6 +10,7 @@ Sumber file tetap branch `resources` pada repo ini; server menariknya lewat
 resources/
 ├── translations/
 │   ├── in.pb.gz      # CorpusBundle terjemahan Indonesia (MarkazSunnah)
+│   ├── en.pb.gz      # Terjemahan Inggris (diunduh terpisah)
 │   ├── ur.pb.gz
 │   ├── bn.pb.gz
 │   └── fr.pb.gz
@@ -21,7 +22,7 @@ resources/
 `resources_versions.json`:
 
 ```json
-{"translations":{"in":1,"ur":1,"bn":1,"fr":1}}
+{"translations":{"in":1,"ur":1,"bn":1,"fr":1,"en":1}}
 ```
 
 ## Cara publish
@@ -59,6 +60,8 @@ Header yang dipakai: `.pb.gz` → `Cache-Control: public, max-age=86400`,
 ## Lisensi
 
 - Bundle `in.pb.gz` dihasilkan dari dataset internal MarkazSunnah.
-- Bundle `ur/bn/fr` dimirror dari inventory SunnahApp (proyek GPL-3.0).
+- Bundle `ur/bn/fr/en` dimirror dari inventory SunnahApp (proyek GPL-3.0) atau
+  dihasilkan dari korpus yang sama. `en.pb.gz` tidak dibundel di APK dan baru
+  diunduh saat pengguna memilih terjemahan Inggris.
 - Aplikasi ini open source/GPL-3.0 dan tidak diprivatisasi; sertakan atribusi
   sumber data terjemahan di README rilis.

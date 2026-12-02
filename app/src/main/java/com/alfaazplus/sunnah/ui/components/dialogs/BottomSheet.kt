@@ -11,6 +11,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ fun BottomSheet(
     titleStyle: TextStyle? = null,
     headerArrangement: Arrangement.Horizontal = Arrangement.Center,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    dismissOnBackPress: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(true)
@@ -41,6 +43,9 @@ fun BottomSheet(
         containerColor = colorScheme.surface,
         contentColor = colorScheme.onSurface,
         dragHandle = dragHandle,
+        properties = ModalBottomSheetProperties(
+            shouldDismissOnBackPress = dismissOnBackPress,
+        ),
     ) {
         if (icon != null || title != null) {
             Row(

@@ -290,6 +290,7 @@
     <string name="noBanglaTranslation">Bengali translation is not available for this item.</string>
     <string name="noFrenchTranslation">French translation is not available for this item.</string>
     <string name="noIndonesianTranslation">Indonesian translation is not available for this item.</string>
+    <string name="noEnglishTranslation">English translation is not downloaded. Download it from Settings › Translations.</string>
 
     <string name="hadith_grade_label_format">Grade: %s</string>
 

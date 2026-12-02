@@ -66,7 +66,7 @@ class HadithOfTheDayWorker @AssistedInject constructor(
             putExtra(
                 Keys.NAV_DESTINATION,
                 Routes.READER.args(
-                    hotd.hwc.collectionId,
+                    hotd.hwc.hadith.bookId,
                     hotd.hwc.hadithId,
                 ),
             )

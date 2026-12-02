@@ -20,6 +20,9 @@
     <string name="articles_offline_message">Beranda artikel memerlukan koneksi internet. Anda masih bisa membaca artikel tersimpan atau membuka tab Hadis.</string>
     <string name="articles_offline_banner">Offline — menampilkan artikel terakhir</string>
     <string name="articles_open_hadith">Buka Hadis</string>
+    <string name="articles_detail_offline_title">Artikel ini belum tersedia offline</string>
+    <string name="articles_detail_offline_message">Artikel ini belum disimpan. Sambungkan internet untuk membukanya, atau simpan artikel saat online agar bisa dibaca nanti.</string>
+    <string name="articles_detail_load_failed">Gagal memuat artikel. Periksa koneksi lalu coba lagi.</string>
     <string name="articles_content_unavailable">Artikel ini tidak memiliki konten yang bisa dibaca.</string>
     <string name="articles_watch_on_youtube">Tonton video di YouTube</string>
 

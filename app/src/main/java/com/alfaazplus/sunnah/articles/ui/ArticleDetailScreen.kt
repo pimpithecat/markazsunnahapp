@@ -76,6 +76,9 @@ import com.alfaazplus.sunnah.articles.data.ArticleDetail
 import com.alfaazplus.sunnah.articles.data.ArticleRepository
 import com.alfaazplus.sunnah.articles.data.toArticleDetail
 import com.alfaazplus.sunnah.ui.LocalNavHostController
+import com.alfaazplus.sunnah.ui.safeNavigate
+import com.alfaazplus.sunnah.ui.utils.keys.Routes
+import com.alfaazplus.sunnah.ui.utils.network.NetworkStateMonitor
 
 /**
  * Some TagDiv page-builder posts (notably video posts) have an empty REST
@@ -95,6 +98,7 @@ fun ArticleDetailScreen(articleId: Int) {
     var article by remember { mutableStateOf<ArticleDetail?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
+    var offline by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
     var isOfflineCopy by remember { mutableStateOf(false) }
     var refreshingSavedCopy by remember { mutableStateOf(false) }
@@ -112,6 +116,7 @@ fun ArticleDetailScreen(articleId: Int) {
     LaunchedEffect(articleId, attempt) {
         loading = true
         error = null
+        offline = false
         article = null
         isOfflineCopy = false
         refreshingSavedCopy = false
@@ -125,11 +130,18 @@ fun ArticleDetailScreen(articleId: Int) {
             article = saved.toArticleDetail()
             loading = false
             refreshingSavedCopy = true
+        } else if (!NetworkStateMonitor.isNetworkConnected(context)) {
+            // Do not keep the user on a skeleton for a request that cannot
+            // succeed. Only bookmarked articles have readable offline content.
+            loading = false
+            offline = true
+            return@LaunchedEffect
         }
 
         ArticleRepository.getArticle(articleId)
             .onSuccess { loaded ->
                 article = loaded
+                offline = false
                 isOfflineCopy = false
                 refreshingSavedCopy = false
                 // Keep the offline copy in sync when the article is bookmarked.
@@ -137,14 +149,19 @@ fun ArticleDetailScreen(articleId: Int) {
                     ArticleBookmarkStore.refresh(loaded)
                 }
             }
-            .onFailure { throwable ->
+            .onFailure {
                 refreshingSavedCopy = false
                 if (saved != null) {
                     article = saved.toArticleDetail()
                     isBookmarked = true
                     isOfflineCopy = true
                 } else {
-                    error = throwable.message ?: "Gagal memuat artikel"
+                    offline = !NetworkStateMonitor.isNetworkConnected(context)
+                    error = if (offline) {
+                        null
+                    } else {
+                        context.getString(R.string.articles_detail_load_failed)
+                    }
                 }
             }
 
@@ -217,23 +234,16 @@ fun ArticleDetailScreen(articleId: Int) {
                     ArticleDetailSkeleton(modifier = Modifier.fillMaxSize())
                 }
 
-                error != null -> {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = error ?: "",
-                            style = typography.bodyMedium,
-                            color = colorScheme.error,
-                        )
-                        TextButton(onClick = { attempt++ }) {
-                            Text(stringResource(R.string.retry))
-                        }
-                    }
+                error != null || offline -> {
+                    ArticleDetailUnavailableState(
+                        offline = offline,
+                        message = error,
+                        onRetry = { attempt++ },
+                        onOpenSaved = {
+                            navController.safeNavigate(Routes.ARTICLES_SAVED)
+                        },
+                        modifier = Modifier.align(Alignment.Center),
+                    )
                 }
 
                 article != null -> {
@@ -340,6 +350,93 @@ private fun SkeletonLine(fraction: Float, height: Dp) {
             .clip(RoundedCornerShape(4.dp))
             .background(colorScheme.outlineVariant.copy(alpha = 0.35f)),
     )
+}
+
+@Composable
+private fun ArticleDetailUnavailableState(
+    offline: Boolean,
+    message: String?,
+    onRetry: () -> Unit,
+    onOpenSaved: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 28.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(88.dp)
+                .clip(CircleShape)
+                .background(colorScheme.primary.copy(alpha = 0.10f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(
+                    if (offline) R.drawable.ic_cloud_off else R.drawable.ic_info
+                ),
+                contentDescription = null,
+                modifier = Modifier.size(42.dp),
+                tint = colorScheme.primary,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        Text(
+            text = stringResource(
+                if (offline) {
+                    R.string.articles_detail_offline_title
+                } else {
+                    R.string.articles_detail_load_failed
+                }
+            ),
+            style = typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = colorScheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = if (offline) {
+                stringResource(R.string.articles_detail_offline_message)
+            } else {
+                message ?: stringResource(R.string.articles_detail_load_failed)
+            },
+            style = typography.bodyMedium,
+            color = colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = if (offline) onOpenSaved else onRetry,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text(
+                text = stringResource(
+                    if (offline) R.string.articles_open_saved else R.string.retry
+                ),
+            )
+        }
+
+        TextButton(
+            onClick = if (offline) onRetry else onOpenSaved,
+        ) {
+            Text(
+                text = stringResource(
+                    if (offline) R.string.retry else R.string.articles_open_saved
+                ),
+            )
+        }
+    }
 }
 
 @Composable

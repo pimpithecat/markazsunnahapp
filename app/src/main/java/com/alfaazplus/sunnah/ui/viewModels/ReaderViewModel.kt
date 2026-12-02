@@ -174,8 +174,15 @@ class ReaderViewModel @Inject constructor(
 
     suspend fun initReader(bookId: String, startHadithId: String? = null) {
         initReaderMutex.withLock {
-            if (_activeBookId.value != bookId) {
-                _activeBookId.value = bookId
+            // Deep links (notifications, the hadith of the day card, quick
+            // references) may only know the hadith id. Resolve its real book so a
+            // collection id or a stale book id cannot leave the reader empty.
+            val resolvedBookId = startHadithId
+                ?.let { repo.dao.getHadithById(it)?.bookId }
+                ?: bookId
+
+            if (_activeBookId.value != resolvedBookId) {
+                _activeBookId.value = resolvedBookId
             }
 
             startHadithId?.let { requestHadithNavigation(it) }

@@ -260,6 +260,7 @@
     <string name="noBanglaTranslation">Terjemahan bahasa Bengali tidak tersedia untuk item ini.</string>
     <string name="noFrenchTranslation">Terjemahan bahasa Prancis tidak tersedia untuk item ini.</string>
     <string name="noIndonesianTranslation">Terjemahan bahasa Indonesia tidak tersedia untuk item ini.</string>
+    <string name="noEnglishTranslation">Terjemahan bahasa Inggris belum diunduh. Unduh melalui Pengaturan › Terjemahan.</string>
 
     <string name="hadith_grade_label_format">Derajat: %s</string>
 

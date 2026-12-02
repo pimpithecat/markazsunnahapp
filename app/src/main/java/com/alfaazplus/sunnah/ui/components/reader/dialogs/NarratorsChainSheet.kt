@@ -1,22 +1,30 @@
 package com.alfaazplus.sunnah.ui.components.reader.dialogs
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -31,6 +39,7 @@ import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.db.entities.scholars.Scholar
 import com.alfaazplus.sunnah.helpers.ScholarsHelper
 import com.alfaazplus.sunnah.ui.components.dialogs.BottomSheet
+import com.alfaazplus.sunnah.ui.screens.ScholarInfoContent
 import com.alfaazplus.sunnah.ui.theme.alpha
 import com.alfaazplus.sunnah.ui.viewModels.NarratorsViewModel
 
@@ -39,16 +48,55 @@ import com.alfaazplus.sunnah.ui.viewModels.NarratorsViewModel
 fun NarratorsChainSheet(
     hadithId: String?,
     onClose: () -> Unit,
-    onNarratorClick: (Int) -> Unit,
 ) {
+    var selectedScholarId by rememberSaveable(hadithId) { mutableStateOf<Int?>(null) }
 
     BottomSheet(
         isOpen = hadithId != null,
         onDismiss = onClose,
-        title = stringResource(R.string.narrators_chain),
+        title = stringResource(
+            if (selectedScholarId != null) R.string.scholar_info else R.string.narrators_chain
+        ),
+        dismissOnBackPress = false,
     ) {
         if (hadithId != null) {
-            Content(hadithId, onNarratorClick)
+            // The scholar view lives inside the sheet instead of a separate
+            // destination, so back returns straight to the narrator chain.
+            BackHandler {
+                if (selectedScholarId != null) {
+                    selectedScholarId = null
+                } else {
+                    onClose()
+                }
+            }
+
+            val scholarId = selectedScholarId
+            if (scholarId != null) {
+                TextButton(
+                    onClick = { selectedScholarId = null },
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_left),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Text(stringResource(R.string.narrators_chain))
+                }
+
+                SelectionContainer(modifier = Modifier.weight(1f)) {
+                    ScholarInfoContent(
+                        scholarId = scholarId,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            } else {
+                Content(
+                    hadithId = hadithId,
+                    onNarratorClick = { selectedScholarId = it },
+                )
+            }
         }
     }
 }

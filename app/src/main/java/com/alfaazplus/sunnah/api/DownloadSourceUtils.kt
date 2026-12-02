@@ -70,6 +70,24 @@ object DownloadSourceUtils {
         }
     }
 
+    /**
+     * Our own host is the primary source. The fork's resource branch mirrors the
+     * same files and keeps downloads working while a new bundle has not been
+     * pulled/cached on the host yet.
+     */
+    fun getTranslationUrls(translationId: String): List<String> {
+        val primary = getTranslationUrl(translationId)
+        if (AppPreferences.getResourceDownloadProxy() != ResourceDownloadProxy.MARKAZ) {
+            return listOf(primary)
+        }
+
+        return listOf(
+            primary,
+            "https://cdn.jsdelivr.net/gh/pimpithecat/markazsunnahapp@resources/translations/$translationId.pb.gz",
+            "https://raw.githubusercontent.com/pimpithecat/markazsunnahapp/resources/translations/$translationId.pb.gz",
+        )
+    }
+
     suspend fun setDownloadSource(downloadSrc: ResourceDownloadProxy) {
         AppPreferences.setResourceDownloadProxy(downloadSrc)
         resetDownloadSourceBaseUrl()

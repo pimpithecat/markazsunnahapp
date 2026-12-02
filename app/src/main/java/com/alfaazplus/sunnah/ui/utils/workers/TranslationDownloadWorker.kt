@@ -80,7 +80,7 @@ class TranslationDownloadWorker @AssistedInject constructor(
         isBundled: Boolean,
     ) = withContext(Dispatchers.IO) {
         val tmpFile = TranslationManager.getTempDownloadFile(ctx, translationId)
-        val url = DownloadSourceUtils.getTranslationUrl(translationId)
+        val urls = DownloadSourceUtils.getTranslationUrls(translationId)
 
         try {
             if (copyBundledTranslationToFile(translationId, tmpFile)) {
@@ -91,15 +91,25 @@ class TranslationDownloadWorker @AssistedInject constructor(
                     }
                 }
             } else {
-                downloadGithubRawContentToFile(
-                    url = url,
-                    dest = tmpFile,
-                ) { progress ->
-                    if (!isStopped) {
-                        setProgressAsync(workDataOf("progress" to (progress ?: 0)))
-                        setForeground(createForegroundInfo(translationId, progress))
+                var lastError: Exception? = null
+                for (url in urls) {
+                    try {
+                        downloadGithubRawContentToFile(
+                            url = url,
+                            dest = tmpFile,
+                        ) { progress ->
+                            if (!isStopped) {
+                                setProgressAsync(workDataOf("progress" to (progress ?: 0)))
+                                setForeground(createForegroundInfo(translationId, progress))
+                            }
+                        }
+                        lastError = null
+                        break
+                    } catch (e: Exception) {
+                        lastError = e
                     }
                 }
+                lastError?.let { throw it }
             }
 
             val bundle = CorpusBundle.parseFrom(decodePayload(tmpFile))

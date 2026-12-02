@@ -208,27 +208,42 @@ fun ScholarInfoScreen(
     scholarId: Int,
     vm: ScholarInfoViewModel = hiltViewModel(),
 ) {
+    Scaffold(
+        topBar = { AppBar(title = stringResource(R.string.scholar_info)) },
+    ) { paddingValues ->
+        SelectionContainer {
+            ScholarInfoContent(
+                scholarId = scholarId,
+                vm = vm,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+            )
+        }
+    }
+}
+
+/**
+ * Scrollable scholar details without the screen chrome, so the narrator chain
+ * sheet can show it in place and return to the chain immediately.
+ */
+@Composable
+fun ScholarInfoContent(
+    scholarId: Int,
+    modifier: Modifier = Modifier,
+    vm: ScholarInfoViewModel = hiltViewModel(),
+) {
     val scholar by vm.scholar.collectAsState()
 
     LaunchedEffect(scholarId) {
         vm.setScholarId(scholarId)
     }
 
-    Scaffold(
-        topBar = { AppBar(title = stringResource(R.string.scholar_info)) },
-    ) { paddingValues ->
-        SelectionContainer {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-            ) {
-                if (scholar != null) {
-                    ScholarInfo(scholar!!)
-                } else {
-                    Loader(true)
-                }
-            }
+    Box(modifier = modifier) {
+        if (scholar != null) {
+            ScholarInfo(scholar!!)
+        } else {
+            Loader(true)
         }
     }
 }

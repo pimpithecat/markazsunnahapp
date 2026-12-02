@@ -29,7 +29,7 @@ with open(path) as f:
     data = json.load(f)
 translations = data.setdefault("translations", {})
 translations["in"] = int(translations.get("in", 0)) + 1
-for lang in ("ur", "bn", "fr"):
+for lang in ("ur", "bn", "fr", "en"):
     translations.setdefault(lang, 1)
 with open(path, "w") as f:
     json.dump(data, f, separators=(",", ":"))

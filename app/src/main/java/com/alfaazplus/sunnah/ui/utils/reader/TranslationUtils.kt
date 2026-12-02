@@ -20,7 +20,7 @@ enum class HadithTranslation(val langCode: String, val label: String, val isComi
 
     companion object {
         fun fromLangCode(langCode: String): HadithTranslation {
-            return entries.find { it.langCode == langCode } ?: ENGLISH
+            return entries.find { it.langCode == langCode } ?: INDONESIAN
         }
     }
 }
@@ -29,13 +29,18 @@ enum class HadithTranslation(val langCode: String, val label: String, val isComi
 object TranslationUtils {
     const val ARABIC_LANG = "ar"
     const val ENGLISH_LANG = "en"
+    const val INDONESIAN_LANG = "in"
 
-    val DEFAULT_TRANSLATION = HadithTranslation.ENGLISH
+    /**
+     * MarkazSunnah targets Indonesian readers and ships the Indonesian corpus in
+     * the APK. Other translations, including English, are downloaded on demand.
+     */
+    val DEFAULT_TRANSLATION = HadithTranslation.INDONESIAN
 
     val AVAILABLE_TRANSLATIONS = HadithTranslation.entries
 
     fun isBuiltInTranslation(id: String): Boolean {
-        return id == ENGLISH_LANG
+        return id == INDONESIAN_LANG
     }
 
     fun getHadithTranslation(langCode: String): HadithTranslation {
@@ -61,6 +66,7 @@ object TranslationUtils {
     fun getNoTranslationMessage(context: Context, langCode: String): AnnotatedString {
         val message = when (langCode) {
             "bn" -> context.getString(R.string.noBanglaTranslation)
+            "en" -> context.getString(R.string.noEnglishTranslation)
             "fr" -> context.getString(R.string.noFrenchTranslation)
             "in" -> context.getString(R.string.noIndonesianTranslation)
             "ur" -> context.getString(R.string.noUrduTranslation)
