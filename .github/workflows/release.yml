@@ -122,36 +122,6 @@ jobs:
           status: completed
           whatsNewDirectory: distribution/whatsnew
 
-      # Promotion to closed testing reads the newest completed internal release.
-      # Play can take a minute or two to finish processing an upload, so wait here
-      # to make sure a promote run cannot pick the previous versionCode instead.
-      - name: Wait for Play to finish processing
-        if: github.event_name != 'workflow_dispatch' || inputs.upload
-        env:
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: |
-          VERSION_CODE=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -1)
-          KEY_FILE="$RUNNER_TEMP/play-service-account.json"
-          printf '%s' "$PLAY_JSON" > "$KEY_FILE"
-          chmod 600 "$KEY_FILE"
-          gcloud auth activate-service-account --key-file="$KEY_FILE" --quiet
-          TOKEN=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/androidpublisher)
-          API="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/id.markazsunnah.app"
-
-          for attempt in $(seq 1 180); do
-            STATUS=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API/tracks/internal" \
-              | jq -r --arg vc "$VERSION_CODE" \
-                '(.releases // []) | map(select((.versionCodes // []) | index($vc))) | (.[0].status // "missing")')
-            echo "Play processing: versionCode $VERSION_CODE is $STATUS (attempt $attempt/180)"
-            if [ "$STATUS" = "completed" ]; then
-              exit 0
-            fi
-            sleep 10
-          done
-
-          echo "::error::Play did not finish processing versionCode $VERSION_CODE in time."
-          exit 1
-
       - name: Keep the AAB and APK
         uses: actions/upload-artifact@v6
         with:

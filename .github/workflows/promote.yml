@@ -15,6 +15,10 @@ on:
         description: "Staged rollout fraction 0.0-1.0; empty or 1 = 100%"
         type: string
         default: "0.1"
+      version_code:
+        description: "Optional versionCode to promote; empty = version in app/build.gradle.kts"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -26,7 +30,7 @@ concurrency:
 jobs:
   promote:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
@@ -46,6 +50,7 @@ jobs:
       - name: Promote the release
         env:
           ACCESS_TOKEN: ${{ steps.token.outputs.token }}
+          PROMOTE_VERSION_CODE: ${{ inputs.version_code }}
         run: |
           ./scripts/play-promote.sh \
             "${{ inputs.from_track }}" \
