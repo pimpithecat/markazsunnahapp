@@ -16,6 +16,7 @@ import com.alfaazplus.sunnah.ui.utils.notification.NotificationUtils
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferencesRepairer
 import com.alfaazplus.sunnah.ui.utils.reader.LocaleTranslationDefaults
 import com.alfaazplus.sunnah.ui.utils.shared_preference.DataStoreManager
+import com.alfaazplus.sunnah.ui.utils.workers.HadithOfTheDayScheduler
 import com.alfaazplus.sunnah.ui.utils.workers.NewArticleNotificationScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -80,6 +81,17 @@ class SunnahApp : Application(), Configuration.Provider {
                 NewArticleNotificationScheduler.enqueueImmediate(this@SunnahApp)
             } else {
                 NewArticleNotificationScheduler.cancel(this@SunnahApp)
+            }
+        }
+
+        appScope.launch {
+            val dailyEnabled = DataStoreManager.readFirst(
+                booleanPreferencesKey(Keys.DAILY_REMINDER),
+                false,
+            )
+            if (dailyEnabled) {
+                HadithOfTheDayScheduler.scheduleDailyNotification(this@SunnahApp)
+                HadithOfTheDayScheduler.enqueueImmediate(this@SunnahApp)
             }
         }
 

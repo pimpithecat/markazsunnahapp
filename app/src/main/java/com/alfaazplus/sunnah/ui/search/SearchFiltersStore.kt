@@ -6,7 +6,7 @@ import com.alfaazplus.sunnah.ui.utils.shared_preference.PrefKey
 
 object SearchFiltersStore {
     private val KEY_SLUGS = PrefKey(stringPreferencesKey("search_filter_collections"), "")
-    private val KEY_MATCHING_STRATEGY = PrefKey(stringPreferencesKey("search_filter_matching_strategy"), SearchMatchingStrategy.ANY_WORD.value)
+    private val KEY_MATCHING_STRATEGY = PrefKey(stringPreferencesKey("search_filter_matching_strategy"), SearchMatchingStrategy.ALL_WORDS.value)
 
     fun read(): SearchFilters {
         val collectionsCsv = DataStoreManager.read(KEY_SLUGS)

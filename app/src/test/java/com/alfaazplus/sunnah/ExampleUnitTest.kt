@@ -148,6 +148,22 @@ class ExampleUnitTest {
     }
 
     @Test
+    fun testArabicSearchNormalization() {
+        val plain = "إنما الأعمال بالنيات".toFtsMatchQuery(SearchMatchingStrategy.ALL_WORDS)
+        val vocalized = "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ".toFtsMatchQuery(SearchMatchingStrategy.ALL_WORDS)
+
+        assertEquals("انما* الاعمال* بالنيات*", plain)
+        assertEquals(plain, vocalized)
+    }
+
+    @Test
+    fun testArabicHighlightMatchesVocalizedAndPlainText() {
+        val patterns = getHighlightPatterns("إنما الأعمال بالنيات", SearchMatchingStrategy.ALL_WORDS)
+        assertTrue(patterns.any { it.containsMatchIn("إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ") })
+        assertTrue(patterns.any { it.containsMatchIn("انما الاعمال بالنيات") })
+    }
+
+    @Test
     fun testGetHighlightPatterns_nearOmission() {
         val patterns = getHighlightPatterns("apple NEAR/5 banana", SearchMatchingStrategy.ANY_WORD)
         // Should find 2 patterns (apple, banana), omitting NEAR and 5

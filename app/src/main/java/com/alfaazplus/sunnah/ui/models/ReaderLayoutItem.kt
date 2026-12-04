@@ -5,6 +5,7 @@ import com.alfaazplus.sunnah.db.interfaces.HadithMethods
 import com.alfaazplus.sunnah.db.relations.ChapterWithTranslation
 import com.alfaazplus.sunnah.db.relations.HadithWithContents
 import com.alfaazplus.sunnah.helpers.HadithGradeText
+import com.alfaazplus.sunnah.ui.utils.syarah.SyarahLink
 
 data class HadithChapterUi(
     val chapter: ChapterWithTranslation,
@@ -24,6 +25,7 @@ sealed class ReaderLayoutItem {
         val hasNarratorsChain: Boolean,
         val visibleNumbering: AnnotatedString,
         val gradeText: HadithGradeText?,
+        val syarahLink: SyarahLink? = null,
         val showDivider: Boolean = true,
         override val key: String,
     ) : ReaderLayoutItem(), HadithMethods by hwc

@@ -25,6 +25,7 @@ import com.alfaazplus.sunnah.ui.utils.text.getArabicTextStyle
 import com.alfaazplus.sunnah.ui.utils.text.getTranslationTextStyle
 import com.alfaazplus.sunnah.ui.utils.text.parseHadithText
 import com.alfaazplus.sunnah.ui.utils.text.textDirectionForLang
+import com.alfaazplus.sunnah.ui.utils.syarah.SyarahLinkStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
@@ -218,6 +219,7 @@ object ReaderItemsBuilder {
             hasNarratorsChain = resolvedHasNarratorsChain,
             visibleNumbering = numbering,
             gradeText = gradeText,
+            syarahLink = SyarahLinkStore.get(params.uiConfig.context, hwc.hadithId),
             showDivider = showDivider,
             key = "hadith-${hwc.hadith.id}",
         )

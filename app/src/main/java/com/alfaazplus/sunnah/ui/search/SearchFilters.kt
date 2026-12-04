@@ -7,17 +7,17 @@ enum class SearchMatchingStrategy(val value: String) {
 
     companion object {
         fun fromValue(value: String?): SearchMatchingStrategy {
-            return entries.find { it.value == value } ?: ANY_WORD
+            return entries.find { it.value == value } ?: ALL_WORDS
         }
     }
 }
 
 data class SearchFilters(
     val selectedCollections: Set<String>? = null,
-    val matchingStrategy: SearchMatchingStrategy = SearchMatchingStrategy.ANY_WORD,
+    val matchingStrategy: SearchMatchingStrategy = SearchMatchingStrategy.ALL_WORDS,
 ) {
     val isEmpty: Boolean
-        get() = selectedCollections.isNullOrEmpty() && matchingStrategy == SearchMatchingStrategy.ANY_WORD
+        get() = selectedCollections.isNullOrEmpty() && matchingStrategy == SearchMatchingStrategy.ALL_WORDS
 
     val isValid: Boolean
         get() = selectedCollections == null || selectedCollections.isNotEmpty()

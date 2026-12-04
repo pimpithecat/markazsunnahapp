@@ -45,11 +45,13 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.Logger
 import com.alfaazplus.sunnah.R
@@ -60,6 +62,9 @@ import com.alfaazplus.sunnah.ui.theme.alpha
 import com.alfaazplus.sunnah.ui.theme.tightTextStyle
 import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import com.alfaazplus.sunnah.ui.utils.extension.bottomBorder
+import com.alfaazplus.sunnah.ui.utils.syarah.SyarahLink
+import android.content.Intent
+import android.net.Uri
 
 @Composable
 fun HadithItemView(
@@ -113,6 +118,8 @@ fun HadithItemView(
         }
 
         HadithGrade(hadithUi)
+
+        hadithUi.syarahLink?.let { SyarahLinkCard(it) }
     }
 }
 
@@ -425,6 +432,63 @@ private fun HadithGrade(hadithUi: ReaderLayoutItem.HadithUI) {
                 contentDescription = null,
                 tint = gradeText.colors.first,
                 modifier = Modifier.size(14.dp),
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun SyarahLinkCard(link: SyarahLink) {
+    val context = LocalContext.current
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = colorScheme.surfaceContainerLow,
+            contentColor = colorScheme.onSurface,
+        ),
+        border = CardDefaults.outlinedCardBorder(),
+        onClick = {
+            runCatching {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
+            }
+        },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_open_external),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = colorScheme.primary,
+            )
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.syarah_article_reference),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.primary,
+                )
+                Text(
+                    text = link.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = colorScheme.onSurfaceVariant,
             )
         }
     }

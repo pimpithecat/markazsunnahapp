@@ -1,0 +1,21 @@
+<id>
+MarkazSunnah 1.0.9.
+
+• Pencarian Arab kini akurat dengan atau tanpa harakat
+• Pencarian multi-kata memakai semua kata secara default
+• Link syarah MarkazSunnah muncul pada hadis yang memiliki artikel
+• Pengingat hadis harian dicek lebih sering dan tidak dobel
+• Pemeriksaan artikel baru setiap 15 menit
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.9.
+
+• Arabic search now works with or without harakat
+• Multi-word search uses all words by default
+• MarkazSunnah commentary links appear on hadiths that have articles
+• Daily hadith reminders are checked more often and never duplicated
+• New articles are checked every 15 minutes
+• Bug fixes and stability improvements
+</en>

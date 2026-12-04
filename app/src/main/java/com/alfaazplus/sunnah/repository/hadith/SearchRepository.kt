@@ -35,6 +35,50 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import java.util.Locale
+
+private val COMBINING_MARKS = Regex("\\p{M}+")
+private val TATWEEL = Regex("\\u0640+")
+
+/**
+ * Normalizes text before it is written to the FTS index and before a query is
+ * turned into an FTS expression. The unicode61 tokenizer treats Arabic harakat
+ * as separators, so vocalized text used to be indexed as single letters. The
+ * same normalization on both sides makes vocalized and unvocalized Arabic
+ * equivalent while also normalizing common alef/ya/ta-marbuta variants.
+ */
+internal fun String.normalizeSearchText(): String {
+    if (isEmpty()) return this
+
+    return this
+        .replace(TATWEEL, "")
+        .replace(COMBINING_MARKS, "")
+        .map { normalizeArabicLetter(it) }
+        .joinToString("")
+        .lowercase(Locale.ROOT)
+}
+
+internal fun String.normalizeSearchToken(): String = normalizeSearchText().trim()
+
+/**
+ * Prefix matching helps longer words but makes short words (especially Arabic
+ * prepositions) return far too many unrelated hadiths.
+ */
+internal fun String.toFtsPrefixTerm(): String {
+    if (length < 3) return this
+    return "$this*"
+}
+
+private fun normalizeArabicLetter(ch: Char): Char = when (ch) {
+    '\u0622', '\u0623', '\u0625', '\u0671' -> '\u0627' // alef variants -> bare alef
+    '\u0649', '\u06CC' -> '\u064A'                    // alef maqsura / Farsi yeh -> ya
+    '\u0629' -> '\u0647'                              // ta marbuta -> ha
+    '\u0624' -> '\u0648'                              // waw with hamza -> waw
+    '\u0626' -> '\u064A'                              // ya with hamza -> ya
+    '\u06A9' -> '\u0643'                              // keheh -> kaf
+    else -> ch
+}
+
 
 class SearchRepository(
     private val database: SearchIndexDatabase,
@@ -43,7 +87,9 @@ class SearchRepository(
     private val dao get() = database.searchIndexDao
 
     suspend fun buildIndexForLangIfNeeded(langCode: String, rebuildFts: Boolean = true): Boolean {
-        val fingerprint = hadithRepo.getSearchIndexFingerprint(langCode)
+        // Bump this when the normalization/tokenization of indexed text changes
+        // so installed devices rebuild their existing index.
+        val fingerprint = hadithRepo.getSearchIndexFingerprint(langCode) + ":normalize-v2"
         if (dao.getFingerprint(SearchIndexDao.metaKey(langCode)) == fingerprint) {
             return false
         }
@@ -166,10 +212,15 @@ class SearchRepository(
             .associateBy { it.hadithId }
 
         return matches.mapNotNull { match ->
-            rowsById[match.hadithId]?.copy(
-                blocksJson = match.matchedText,
-                matchedLang = match.matchedLang,
-            )
+            rowsById[match.hadithId]?.let { row ->
+                row.copy(
+                    // Keep the original text for the snippet. The FTS copy is
+                    // normalized (no harakat), which would look wrong in results.
+                    blocksJson = row.blocksJson.toPlainSearchText(normalize = false)
+                        .ifBlank { match.matchedText },
+                    matchedLang = match.matchedLang,
+                )
+            }
         }
     }
 
@@ -304,9 +355,9 @@ internal fun String.toFtsMatchQuery(strategy: SearchMatchingStrategy): String? {
                 .toIntOrNull()
             QueryToken.Near(distance)
         } else {
-            val normalized = text.lowercase()
+            val normalized = text.normalizeSearchToken()
             if (normalized.isNotBlank()) {
-                QueryToken.Term("$normalized*")
+                QueryToken.Term(normalized.toFtsPrefixTerm())
             } else {
                 null
             }
@@ -388,10 +439,11 @@ private fun formatNearGroup(terms: List<String>, distance: Int?): String {
 private fun String.normalizeSearchPhrase(): String {
     return Regex("[\\p{L}\\p{N}\\p{M}_]+")
         .findAll(this)
-        .joinToString(" ") { it.value.lowercase() }
+        .mapNotNull { it.value.normalizeSearchToken().takeIf { token -> token.isNotBlank() } }
+        .joinToString(" ")
 }
 
-private fun String.toPlainSearchText(): String = try {
+private fun String.toPlainSearchText(normalize: Boolean = true): String = try {
     JsonHelper.json
         .decodeFromString<List<HadithBlock>>(this)
         .asSequence()
@@ -406,6 +458,7 @@ private fun String.toPlainSearchText(): String = try {
                 ?.takeIf { it.isNotEmpty() }
         }
         .joinToString(" ")
+        .let { if (normalize) it.normalizeSearchText() else it }
 } catch (_: Exception) {
     ""
 }
@@ -482,52 +535,84 @@ internal fun getHighlightPatterns(query: String, strategy: SearchMatchingStrateg
 
     return when (strategy) {
         SearchMatchingStrategy.EXACT_PHRASE -> {
-            val words = Regex("[\\p{L}\\p{N}\\p{M}_]+")
-                .findAll(query)
-                .map { it.value }
-                .toList()
-            if (words.isEmpty()) return emptyList()
-            val pattern = "(?i)\\b" + words.joinToString(separator = "\\W+") { Regex.escape(it) } + "\\b"
-            listOf(Regex(pattern))
+            val words = query.normalizedHighlightWords()
+            if (words.isEmpty()) emptyList() else listOf(buildPhraseRegex(words))
         }
 
         SearchMatchingStrategy.ANY_WORD, SearchMatchingStrategy.ALL_WORDS -> {
             val quotedPhrases = Regex("\"([^\"]+)\"")
                 .findAll(query)
-                .mapNotNull { match ->
-                    val phrase = match.groupValues.getOrNull(1)
-                    if (phrase.isNullOrBlank()) null else phrase
-                }
+                .mapNotNull { match -> match.groupValues.getOrNull(1)?.takeIf { it.isNotBlank() } }
                 .toList()
 
             val unquoted = query.replace(Regex("\"([^\"]+)\""), " ")
             val cleanedUnquoted = unquoted.replace(Regex("(?i)\\bNEAR(?:[/:]\\d+)?\\b"), " ")
-            val terms = Regex("[\\p{L}\\p{N}\\p{M}_]+")
-                .findAll(cleanedUnquoted)
-                .map { it.value }
-                .filter { it.isNotBlank() }
+            val terms = cleanedUnquoted
+                .normalizedHighlightWords()
                 .distinct()
-                .toList()
 
             val patterns = mutableListOf<Regex>()
 
             quotedPhrases.forEach { phrase ->
-                val words = Regex("[\\p{L}\\p{N}\\p{M}_]+")
-                    .findAll(phrase)
-                    .map { it.value }
-                    .toList()
+                val words = phrase.normalizedHighlightWords()
                 if (words.isNotEmpty()) {
-                    val pattern = "(?i)\\b" + words.joinToString(separator = "\\W+") { Regex.escape(it) } + "\\b"
-                    patterns.add(Regex(pattern))
+                    patterns.add(buildPhraseRegex(words))
                 }
             }
 
             terms.forEach { term ->
-                val pattern = "(?i)\\b" + Regex.escape(term)
-                patterns.add(Regex(pattern))
+                patterns.add(buildTermRegex(term))
             }
 
             patterns
+        }
+    }
+}
+
+private fun String.normalizedHighlightWords(): List<String> {
+    return Regex("[\\p{L}\\p{N}\\p{M}_]+")
+        .findAll(this)
+        .mapNotNull { match -> match.value.normalizeSearchToken().takeIf { it.isNotBlank() } }
+        .toList()
+}
+
+private fun buildPhraseRegex(words: List<String>): Regex {
+    val body = words.joinToString(separator = "[^\\p{L}\\p{N}]+") { it.toHighlightWordPattern() }
+    return Regex("(?i)(?<![\\p{L}\\p{N}])$body(?![\\p{L}\\p{N}])")
+}
+
+private fun buildTermRegex(term: String): Regex {
+    val boundaryAfter = if (term.length < 3) "(?![\\p{L}\\p{N}])" else ""
+    return Regex("(?i)(?<![\\p{L}\\p{N}])${term.toHighlightWordPattern()}$boundaryAfter")
+}
+
+/**
+ * Matches a normalized token against the original text, allowing the Arabic
+ * harakat/tatweel that were stripped during normalization and common alef/ya/
+ * ta-marbuta spelling variants.
+ */
+private fun String.toHighlightWordPattern(): String = buildString {
+    for (ch in this@toHighlightWordPattern) {
+        append(
+            when (ch) {
+                '\u0627' -> "[\u0627\u0623\u0625\u0622\u0671]"
+                '\u064A' -> "[\u064A\u0649\u0626\u06CC]"
+                '\u0648' -> "[\u0648\u0624]"
+                '\u0647' -> "[\u0647\u0629]"
+                '\u0643' -> "[\u0643\u06A9]"
+                else -> if (ch.isLetterOrDigit()) {
+                    ch.toString()
+                } else {
+                    Regex.escape(ch.toString())
+                }
+            }
+        )
+
+        // Combining marks (Arabic harakat, Urdu/Bengali vowel signs) only
+        // occur in non-ASCII scripts; keeping the Latin pattern plain also
+        // makes prefix highlighting work as expected.
+        if (ch.code > 0x7F) {
+            append("[\\p{M}\\u0640]*")
         }
     }
 }

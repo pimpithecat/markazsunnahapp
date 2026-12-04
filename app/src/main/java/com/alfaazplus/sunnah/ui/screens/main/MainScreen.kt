@@ -49,7 +49,9 @@ private fun Content() {
                     focusManager.clearFocus(force = true)
                 }
 
-                if (mainScreens[page] == MainScreenBase.Hadith) {
+                if (mainScreens[page] == MainScreenBase.Hadith ||
+                    mainScreens[page] == MainScreenBase.Search
+                ) {
                     setupVm.initializeHadiths(context)
                 }
             }
