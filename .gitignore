@@ -20,3 +20,6 @@ keystore.properties
 
 distribution/whatsnew
 upload.jks
+
+# Python server helper
+server/__pycache__/
