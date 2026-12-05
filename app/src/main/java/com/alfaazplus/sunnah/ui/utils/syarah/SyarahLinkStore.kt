@@ -23,9 +23,8 @@ data class SyarahLink(
 /**
  * Links a hadith to a MarkazSunnah syarah article.
  *
- * The bundled asset is the offline fallback. When online, [refresh] downloads a
- * versioned `syarah/links.json` from the resource host so new articles do not
- * require an app update.
+ * The downloaded, versioned `syarah/links.json` is authoritative. The bundled
+ * asset is only the offline fallback for first launch or a failed update.
  */
 object SyarahLinkStore {
     private const val CACHE_FILE = "syarah_links.json"
@@ -96,9 +95,7 @@ object SyarahLinkStore {
                 temp.delete()
             }
         }.onSuccess {
-            // The bundled map is curated; remote updates may add new links but
-            // must not replace an existing bundled link with a weaker match.
-            links = mergeBundled(appContext, validated)
+            links = validated
             prefs.edit().putInt(KEY_VERSION, remoteVersion).apply()
         }
     }
@@ -139,26 +136,7 @@ object SyarahLinkStore {
 
         val bundled = loadBundled(context)
         if (cached.isEmpty()) return bundled
-
-        val merged = bundled.toMutableMap()
-        cached.forEach { (hadithId, link) ->
-            if (!merged.containsKey(hadithId)) merged[hadithId] = link
-        }
-        return merged
-    }
-
-    private fun mergeBundled(
-        context: Context,
-        remote: Map<String, SyarahLink>,
-    ): Map<String, SyarahLink> {
-        val bundled = loadBundled(context)
-        if (bundled.isEmpty()) return remote
-
-        val merged = bundled.toMutableMap()
-        remote.forEach { (hadithId, link) ->
-            if (!merged.containsKey(hadithId)) merged[hadithId] = link
-        }
-        return merged
+        return cached
     }
 
     private fun loadBundled(context: Context): Map<String, SyarahLink> = runCatching {

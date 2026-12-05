@@ -25,14 +25,11 @@ resources/
 Manifest sekarang juga memuat versi mapping syarah:
 
 ```json
-{"translations":{"in":2,"ur":1,"bn":1,"fr":1,"en":2},"syarah":1}
+{"translations":{"in":2,"ur":1,"bn":1,"fr":1,"en":2},"syarah":4}
 ```
 
-`resources_versions.json`:
-
-```json
-{"translations":{"in":1,"ur":1,"bn":1,"fr":1,"en":1}}
-```
+`resources_versions.json` adalah satu-satunya manifest versi; jangan
+menambahkan file manifest kedua.
 
 ## Cara publish
 
@@ -43,6 +40,12 @@ Manifest sekarang juga memuat versi mapping syarah:
 Skrip menyalin semua `app/src/main/assets/translations/*.pb.gz` ke branch
 `resources`, menaikkan versi `in`, lalu push. Setelah versi naik, aplikasi
 akan menganggap bundle Indonesia punya update.
+
+Untuk `syarah/links.json`, publish dilakukan oleh VPS: cron
+`update-syarah.sh` menjalankan `server/syarah_mapper.py` dan hanya melakukan
+commit/push jika isi mapping berubah. Jangan mengedit `links.json` manual.
+File `app/src/main/assets/syarah_links.json` adalah fallback offline yang
+diregenerasi dari script yang sama.
 
 ## Konfigurasi aplikasi
 
