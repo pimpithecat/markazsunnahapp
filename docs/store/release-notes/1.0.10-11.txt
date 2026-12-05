@@ -1,0 +1,21 @@
+<id>
+MarkazSunnah 1.0.10.
+
+• Link syarah Arbain kini lengkap untuk seluruh 42 hadis
+• Pemetaan artikel syarah diperbaiki, tidak ada lagi link ke artikel yang salah
+• Artikel syarah terbuka langsung di dalam aplikasi
+• Pencarian artikel menampilkan hasil yang lebih relevan
+• Pencarian Arab tetap akurat dengan atau tanpa harakat
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.10.
+
+• Complete Arba'in commentary links for all 42 hadiths
+• Fixed commentary mapping so hadiths no longer link to the wrong article
+• Commentary articles open inside the app
+• More relevant article search results
+• Arabic search works with or without harakat
+• Bug fixes and stability improvements
+</en>
