@@ -28,10 +28,18 @@ import urllib.request
 from datetime import datetime, timezone
 
 DEFAULT_BASE = "https://db.markazsunnah.com"
-DEFAULT_SECTIONS = "syarah-hadis,syarah-kitab,fikih-hadis,tematik,ilmu-hadis,forty"
+DEFAULT_SECTIONS = "syarah-hadis,syarah-kitab,fikih-hadis,tematik,forty"
 USER_AGENT = "MarkazSunnah-SyarahMapper/1.0 (+https://markazsunnah.com)"
 ARABIC_RUN = re.compile(r"[\u0600-\u06FF][\u0600-\u06FF\s\.،؛:!؟«»”“\"'()\-]*")
 ARABIC_WORD = re.compile(r"[\u0600-\u06FF]+")
+
+SECTION_PRIORITY = {
+    "syarah-hadis": 0.10,
+    "syarah-kitab": 0.08,
+    "forty": 0.10,
+    "fikih-hadis": 0.06,
+    "tematik": 0.04,
+}
 MARK_CHARS = set(range(0x064B, 0x0660)) | {0x0670, 0x0640} | set(range(0x06D6, 0x06EE))
 
 
@@ -158,6 +166,8 @@ def build_mapping(articles, hadith_index, threshold=0.75, min_shared=10, min_art
         if not url:
             slug = detail.get("slug") or ""
             url = f"https://markazsunnah.com/{slug}/" if slug else ""
+        section = detail.get("section") or summary.get("section") or ""
+        priority = SECTION_PRIORITY.get(section, 0.0)
 
         for hadith_id, hadith_words in hadith_index.items():
             shared = len(article_words & hadith_words)
@@ -166,10 +176,11 @@ def build_mapping(articles, hadith_index, threshold=0.75, min_shared=10, min_art
             score = shared / len(article_words)
             if score < threshold:
                 continue
+            adjusted = score + priority
             previous = best.get(hadith_id)
-            if previous is None or score > previous[0]:
+            if previous is None or adjusted > previous[0]:
                 best[hadith_id] = (
-                    score,
+                    adjusted,
                     title,
                     {
                         "id": article_id_number(article_id),

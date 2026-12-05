@@ -8,8 +8,11 @@ perlu update APK.
 
 1. **Daftar artikel** dari API MarkazSunnah:
    - `GET https://db.markazsunnah.com/v1/articles?source=markaz&section=syarah-hadis&limit=100&page=1`
-   - Bagian yang diproses: `syarah-hadis`, `syarah-kitab`, `fikih-hadis`,
-     `tematik`, `ilmu-hadis`, `forty`.
+   - Bagian yang diproses otomatis: `syarah-hadis`, `syarah-kitab`,
+     `fikih-hadis`, `tematik`, `forty`.
+   - `ilmu-hadis` tidak diproses otomatis karena banyak artikel definisi yang
+     mengutip hadis secara umum dan bisa salah dipetakan. Tambahkan lewat
+     `overrides.json` bila memang perlu.
    - Artikel tanpa teks hadis cukup dilewati; artikel tetap tampil di aplikasi
      sebagai artikel biasa.
 

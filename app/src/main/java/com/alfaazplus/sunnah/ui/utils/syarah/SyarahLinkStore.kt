@@ -53,23 +53,32 @@ object SyarahLinkStore {
         val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val localVersion = prefs.getInt(KEY_VERSION, 0)
 
-        var remoteVersion = 0
-        for (url in urls("inventory/versions/resources_versions.json")) {
-            val body = fetchText(url) ?: continue
-            val manifest = runCatching {
-                json.decodeFromString<ResourcesVersions>(body)
-            }.getOrNull() ?: continue
-            if (manifest.syarah > remoteVersion) remoteVersion = manifest.syarah
-            if (remoteVersion > localVersion) break
-        }
-        if (remoteVersion <= localVersion) return@withContext
+        // Pick the highest version across the primary host and mirrors. A stale
+        // primary manifest must not hide a newer mapping already on jsDelivr.
+        var bestVersion = localVersion
+        var bestLinks: Map<String, SyarahLink>? = null
 
-        val linksBody = urls("syarah/links.json").firstNotNullOfOrNull { fetchText(it) }
-            ?: return@withContext
-        val mapped = runCatching {
-            json.decodeFromString<Map<String, SyarahLink>>(linksBody)
-        }.getOrNull()?.filterValues { it.url.isNotBlank() }.orEmpty()
-        if (mapped.isEmpty()) return@withContext
+        for (root in sourceRoots) {
+            val manifestBody = fetchText(root + "inventory/versions/resources_versions.json")
+                ?: continue
+            val manifest = runCatching {
+                json.decodeFromString<ResourcesVersions>(manifestBody)
+            }.getOrNull() ?: continue
+            if (manifest.syarah <= bestVersion) continue
+
+            val linksBody = fetchText(root + "syarah/links.json") ?: continue
+            val mapped = runCatching {
+                json.decodeFromString<Map<String, SyarahLink>>(linksBody)
+            }.getOrNull()?.filterValues { it.url.isNotBlank() }.orEmpty()
+            if (mapped.isEmpty()) continue
+
+            bestVersion = manifest.syarah
+            bestLinks = mapped
+        }
+
+        val remoteLinks = bestLinks ?: return@withContext
+        val remoteVersion = bestVersion
+        val mapped = remoteLinks
 
         // Validate before replacing the cache.
         val encoded = json.encodeToString(mapped)
@@ -87,7 +96,9 @@ object SyarahLinkStore {
                 temp.delete()
             }
         }.onSuccess {
-            links = validated
+            // The bundled map is curated; remote updates may add new links but
+            // must not replace an existing bundled link with a weaker match.
+            links = mergeBundled(appContext, validated)
             prefs.edit().putInt(KEY_VERSION, remoteVersion).apply()
         }
     }
@@ -110,10 +121,10 @@ object SyarahLinkStore {
         }
     }.getOrNull()
 
-    private fun urls(path: String): List<String> = listOf(
-        ApiConfig.MARKAZ_RESOURCES_ROOT + path,
-        "https://cdn.jsdelivr.net/gh/pimpithecat/markazsunnahapp@resources/$path",
-        "https://raw.githubusercontent.com/pimpithecat/markazsunnahapp/resources/$path",
+    private val sourceRoots = listOf(
+        ApiConfig.MARKAZ_RESOURCES_ROOT,
+        "https://cdn.jsdelivr.net/gh/pimpithecat/markazsunnahapp@resources/",
+        "https://raw.githubusercontent.com/pimpithecat/markazsunnahapp/resources/",
     )
 
     private fun load(context: Context): Map<String, SyarahLink> {
@@ -126,14 +137,35 @@ object SyarahLinkStore {
             }
         }.getOrDefault(emptyMap())
 
-        if (cached.isNotEmpty()) return cached
+        val bundled = loadBundled(context)
+        if (cached.isEmpty()) return bundled
 
-        return runCatching {
-            context.assets.open("syarah_links.json").bufferedReader().use { reader ->
-                json.decodeFromString<Map<String, SyarahLink>>(reader.readText())
-            }
-        }.getOrDefault(emptyMap())
+        val merged = bundled.toMutableMap()
+        cached.forEach { (hadithId, link) ->
+            if (!merged.containsKey(hadithId)) merged[hadithId] = link
+        }
+        return merged
     }
+
+    private fun mergeBundled(
+        context: Context,
+        remote: Map<String, SyarahLink>,
+    ): Map<String, SyarahLink> {
+        val bundled = loadBundled(context)
+        if (bundled.isEmpty()) return remote
+
+        val merged = bundled.toMutableMap()
+        remote.forEach { (hadithId, link) ->
+            if (!merged.containsKey(hadithId)) merged[hadithId] = link
+        }
+        return merged
+    }
+
+    private fun loadBundled(context: Context): Map<String, SyarahLink> = runCatching {
+        context.assets.open("syarah_links.json").bufferedReader().use { reader ->
+            json.decodeFromString<Map<String, SyarahLink>>(reader.readText())
+        }
+    }.getOrDefault(emptyMap())
 
     private fun cacheFile(context: Context): File {
         val dir = getOtherDirectory() ?: context.filesDir
