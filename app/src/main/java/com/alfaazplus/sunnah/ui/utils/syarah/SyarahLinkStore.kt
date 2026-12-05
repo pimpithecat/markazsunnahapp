@@ -1,21 +1,37 @@
 package com.alfaazplus.sunnah.ui.utils.syarah
 
 import android.content.Context
+import com.alfaazplus.sunnah.api.ApiConfig
+import com.alfaazplus.sunnah.api.models.ResourcesVersions
+import com.alfaazplus.sunnah.ui.utils.getOtherDirectory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
 
 @Serializable
 data class SyarahLink(
+    val id: Int = 0,
     val title: String = "",
     val url: String = "",
 )
 
 /**
- * Links a hadith to a MarkazSunnah syarah article. The map is generated from
- * the MarkazSunnah article database and bundled as an asset, so the reader can
- * show the link without a network lookup.
+ * Links a hadith to a MarkazSunnah syarah article.
+ *
+ * The bundled asset is the offline fallback. When online, [refresh] downloads a
+ * versioned `syarah/links.json` from the resource host so new articles do not
+ * require an app update.
  */
 object SyarahLinkStore {
+    private const val CACHE_FILE = "syarah_links.json"
+    private const val PREFS_NAME = "syarah_links_meta"
+    private const val KEY_VERSION = "version"
+
     private val json = Json { ignoreUnknownKeys = true }
 
     @Volatile
@@ -28,9 +44,99 @@ object SyarahLinkStore {
         return current[hadithId]?.takeIf { it.url.isNotBlank() }
     }
 
-    private fun load(context: Context): Map<String, SyarahLink> = runCatching {
-        context.assets.open("syarah_links.json").bufferedReader().use { reader ->
-            json.decodeFromString<Map<String, SyarahLink>>(reader.readText())
+    /**
+     * Called on app start. A failed/offline check leaves the bundled/cached map
+     * untouched, so reader links keep working without a connection.
+     */
+    suspend fun refresh(context: Context) = withContext(Dispatchers.IO) {
+        val appContext = context.applicationContext
+        val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val localVersion = prefs.getInt(KEY_VERSION, 0)
+
+        var remoteVersion = 0
+        for (url in urls("inventory/versions/resources_versions.json")) {
+            val body = fetchText(url) ?: continue
+            val manifest = runCatching {
+                json.decodeFromString<ResourcesVersions>(body)
+            }.getOrNull() ?: continue
+            if (manifest.syarah > remoteVersion) remoteVersion = manifest.syarah
+            if (remoteVersion > localVersion) break
         }
-    }.getOrDefault(emptyMap())
+        if (remoteVersion <= localVersion) return@withContext
+
+        val linksBody = urls("syarah/links.json").firstNotNullOfOrNull { fetchText(it) }
+            ?: return@withContext
+        val mapped = runCatching {
+            json.decodeFromString<Map<String, SyarahLink>>(linksBody)
+        }.getOrNull()?.filterValues { it.url.isNotBlank() }.orEmpty()
+        if (mapped.isEmpty()) return@withContext
+
+        // Validate before replacing the cache.
+        val encoded = json.encodeToString(mapped)
+        val validated = runCatching {
+            json.decodeFromString<Map<String, SyarahLink>>(encoded)
+        }.getOrNull() ?: return@withContext
+
+        runCatching {
+            val target = cacheFile(appContext)
+            target.parentFile?.mkdirs()
+            val temp = File(target.parentFile, "$CACHE_FILE.tmp")
+            temp.writeText(encoded)
+            if (!temp.renameTo(target)) {
+                target.writeText(encoded)
+                temp.delete()
+            }
+        }.onSuccess {
+            links = validated
+            prefs.edit().putInt(KEY_VERSION, remoteVersion).apply()
+        }
+    }
+
+    private val httpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+    }
+
+    private fun fetchText(url: String): String? = runCatching {
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", "MarkazSunnah-Android")
+            .build()
+        httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return@use null
+            response.body?.string()
+        }
+    }.getOrNull()
+
+    private fun urls(path: String): List<String> = listOf(
+        ApiConfig.MARKAZ_RESOURCES_ROOT + path,
+        "https://cdn.jsdelivr.net/gh/pimpithecat/markazsunnahapp@resources/$path",
+        "https://raw.githubusercontent.com/pimpithecat/markazsunnahapp/resources/$path",
+    )
+
+    private fun load(context: Context): Map<String, SyarahLink> {
+        val cached = runCatching {
+            val file = cacheFile(context)
+            if (file.isFile && file.length() > 0L) {
+                json.decodeFromString<Map<String, SyarahLink>>(file.readText())
+            } else {
+                emptyMap()
+            }
+        }.getOrDefault(emptyMap())
+
+        if (cached.isNotEmpty()) return cached
+
+        return runCatching {
+            context.assets.open("syarah_links.json").bufferedReader().use { reader ->
+                json.decodeFromString<Map<String, SyarahLink>>(reader.readText())
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    private fun cacheFile(context: Context): File {
+        val dir = getOtherDirectory() ?: context.filesDir
+        return File(dir, CACHE_FILE)
+    }
 }

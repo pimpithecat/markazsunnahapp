@@ -14,9 +14,18 @@ resources/
 │   ├── ur.pb.gz
 │   ├── bn.pb.gz
 │   └── fr.pb.gz
+├── syarah/
+│   ├── links.json    # hadith_id -> artikel syarah (otomatis)
+│   └── meta.json
 └── inventory/versions/
     ├── resources_versions.json   # versi resource saat ini
     └── app_updates.json          # manifest update aplikasi (kosong dulu)
+```
+
+Manifest sekarang juga memuat versi mapping syarah:
+
+```json
+{"translations":{"in":2,"ur":1,"bn":1,"fr":1,"en":2},"syarah":1}
 ```
 
 `resources_versions.json`:
@@ -43,6 +52,8 @@ akan menganggap bundle Indonesia punya update.
   AlfaazPlus/GitHub/JsDelivr di Settings)
 - `ResourceUpdateManager` membaca `inventory/versions/resources_versions.json`
   dari root yang sama
+- `SyarahLinkStore` membaca `syarah/links.json` dan memakai versi `syarah`
+  pada manifest; file bawaan APK tetap menjadi fallback offline
 
 ## Update bundle di server
 

@@ -7,4 +7,6 @@ import kotlinx.serialization.Serializable
 data class ResourcesVersions(
     @SerialName("translations")
     val translations: Map<String, Int>,
+    @SerialName("syarah")
+    val syarah: Int = 0,
 )

@@ -16,6 +16,7 @@ import com.alfaazplus.sunnah.ui.utils.notification.NotificationUtils
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferencesRepairer
 import com.alfaazplus.sunnah.ui.utils.reader.LocaleTranslationDefaults
 import com.alfaazplus.sunnah.ui.utils.shared_preference.DataStoreManager
+import com.alfaazplus.sunnah.ui.utils.syarah.SyarahLinkStore
 import com.alfaazplus.sunnah.ui.utils.workers.HadithOfTheDayScheduler
 import com.alfaazplus.sunnah.ui.utils.workers.NewArticleNotificationScheduler
 import dagger.hilt.android.HiltAndroidApp
@@ -70,6 +71,10 @@ class SunnahApp : Application(), Configuration.Provider {
 
         DownloadSourceUtils.resetDownloadSourceBaseUrl()
         NotificationUtils.createNotificationChannels(this)
+
+        appScope.launch {
+            SyarahLinkStore.refresh(this@SunnahApp)
+        }
 
         appScope.launch {
             val enabled = DataStoreManager.readFirst(

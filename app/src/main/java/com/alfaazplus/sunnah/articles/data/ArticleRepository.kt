@@ -70,7 +70,7 @@ object ArticleRepository {
         }
 
         val ordered = if (normalizedSearch != null) {
-            articles.boostTitleMatches(normalizedSearch)
+            articles.rankSearchResults(normalizedSearch)
         } else {
             articles
         }
@@ -251,11 +251,12 @@ object ArticleRepository {
     }
 
     /**
-     * WordPress relevance search can still rank body matches above title matches.
-     * Keep the page order from the API, but float title hits to the top of the
-     * current page (pagination is unaffected because this only reorders a page).
+     * WordPress relevance search still returns generic videos/news ahead of the
+     * focused syarah article. Re-rank the current page using title proximity and
+     * the article's categories. Pagination is unaffected because this only
+     * reorders a page.
      */
-    private fun List<ArticleSummary>.boostTitleMatches(query: String): List<ArticleSummary> {
+    private fun List<ArticleSummary>.rankSearchResults(query: String): List<ArticleSummary> {
         val normalized = query.trim().lowercase()
         if (normalized.isEmpty()) return this
 
@@ -263,19 +264,48 @@ object ArticleRepository {
             .split(Regex("\\s+"))
             .filter { it.length > 1 }
 
-        fun rank(title: String): Int {
-            val lower = title.lowercase()
-            return when {
-                lower.startsWith(normalized) -> 0
-                lower.contains(normalized) -> 1
-                tokens.isNotEmpty() && tokens.all { lower.contains(it) } -> 1
-                else -> 2
+        fun score(article: ArticleSummary): Int {
+            val title = article.title.lowercase()
+            var value = when {
+                title == normalized -> 100
+                title.startsWith(normalized) -> 80
+                title.contains(normalized) -> 60
+                tokens.isNotEmpty() && tokens.all { title.contains(it) } -> 30
+                tokens.any { title.contains(it) } -> 10
+                else -> 0
             }
+
+            val categories = article.categories.map { it.lowercase() }
+            if (categories.any { "syarah hadis" in it }) value += 40
+            if (categories.any { "arbain" in it || "arba'in" in it }) value += 35
+            if (categories.any {
+                    "fikih hadis" in it ||
+                        "hadis tematik" in it ||
+                        "ilmu hadis" in it ||
+                        "hadis pilihan" in it
+                }
+            ) {
+                value += 20
+            }
+            if (categories.any { "video" in it }) value -= 30
+            if (categories.any {
+                    "berita" in it ||
+                        "program" in it ||
+                        "donasi" in it ||
+                        "daerah" in it ||
+                        "agenda" in it ||
+                        "profil" in it
+                }
+            ) {
+                value -= 20
+            }
+
+            return value
         }
 
-        // sortedBy is stable, so the API order is preserved inside each rank.
-        return map { article -> article to rank(article.title) }
-            .sortedBy { it.second }
+        // sortedByDescending is stable, so the API order is preserved for ties.
+        return map { article -> article to score(article) }
+            .sortedByDescending { it.second }
             .map { it.first }
     }
 

@@ -1,0 +1,3 @@
+# Jalankan setelah cron sinkronisasi artikel MarkazSunnah yang sudah ada.
+# Path resource host dapat berbeda; sesuaikan /srv/resources.
+0 3 * * * cd /srv/markazsunnahapp && python3 server/syarah_mapper.py --out-dir /srv/resources >> /var/log/markaz-syarah.log 2>&1

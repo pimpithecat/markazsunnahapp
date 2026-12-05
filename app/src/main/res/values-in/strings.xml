@@ -218,6 +218,7 @@
     <string name="new_article_notifications">Artikel baru</string>
     <string name="new_article_notifications_desc">Beri tahu saya saat artikel baru terbit di MarkazSunnah.com.</string>
     <string name="syarah_article_reference">Syarah di MarkazSunnah</string>
+    <string name="syarah_article_open">Baca syarah</string>
     <string name="notification_permission">Izin Notifikasi</string>
     <string name="notification_permission_desc">Mohon izinkan notifikasi agar Anda dapat menerima pengingat hadis harian.</string>
     <string name="download_collection_first">Untuk menggunakan fitur ini, unduh setidaknya satu koleksi hadis terlebih dahulu.</string>

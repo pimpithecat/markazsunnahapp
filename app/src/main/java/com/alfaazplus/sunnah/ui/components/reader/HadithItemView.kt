@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -55,14 +56,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.Logger
 import com.alfaazplus.sunnah.R
+import com.alfaazplus.sunnah.ui.LocalNavHostController
 import com.alfaazplus.sunnah.ui.components.dialogs.SimpleTooltip
 import com.alfaazplus.sunnah.ui.models.HadithChapterUi
 import com.alfaazplus.sunnah.ui.models.ReaderLayoutItem
+import com.alfaazplus.sunnah.ui.safeNavigate
 import com.alfaazplus.sunnah.ui.theme.alpha
 import com.alfaazplus.sunnah.ui.theme.tightTextStyle
 import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import com.alfaazplus.sunnah.ui.utils.extension.bottomBorder
 import com.alfaazplus.sunnah.ui.utils.syarah.SyarahLink
+import com.alfaazplus.sunnah.ui.utils.keys.Routes
 import android.content.Intent
 import android.net.Uri
 
@@ -313,6 +317,8 @@ private fun HadithActionBar(
     val isDarkTheme = ThemeUtils.observeDarkTheme()
 
     val actions = LocalHadithActions.current
+    val context = LocalContext.current
+    val navController = LocalNavHostController.current
     val bgColor = if (isDarkTheme) colorScheme.surfaceContainer else colorScheme.background
     val txtColor = if (isDarkTheme) colorScheme.onSurface else colorScheme.onBackground
 
@@ -366,6 +372,39 @@ private fun HadithActionBar(
                         modifier = Modifier.padding(6.dp),
                         painter = painterResource(R.drawable.ic_users),
                         contentDescription = stringResource(R.string.desc_narrators_chain),
+                    )
+                }
+            }
+        }
+
+        hadithUi.syarahLink?.let { syarah ->
+            SimpleTooltip(
+                text = stringResource(R.string.syarah_article_open)
+            ) {
+                IconButton(
+                    modifier = Modifier
+                        .padding(0.dp)
+                        .size(32.dp),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = bgColor,
+                        contentColor = txtColor,
+                    ),
+                    onClick = {
+                        if (syarah.id > 0) {
+                            navController.safeNavigate(Routes.ARTICLE.arg(syarah.id))
+                        } else if (syarah.url.isNotBlank()) {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(syarah.url))
+                                )
+                            }
+                        }
+                    },
+                ) {
+                    Icon(
+                        modifier = Modifier.padding(6.dp),
+                        painter = painterResource(R.drawable.ic_book),
+                        contentDescription = stringResource(R.string.syarah_article_open),
                     )
                 }
             }
@@ -441,19 +480,27 @@ private fun HadithGrade(hadithUi: ReaderLayoutItem.HadithUI) {
 @Composable
 private fun SyarahLinkCard(link: SyarahLink) {
     val context = LocalContext.current
+    val navController = LocalNavHostController.current
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        colors = CardDefaults.outlinedCardColors(
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
             containerColor = colorScheme.surfaceContainerLow,
             contentColor = colorScheme.onSurface,
         ),
         border = CardDefaults.outlinedCardBorder(),
         onClick = {
-            runCatching {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
+            if (link.id > 0) {
+                // Keep the reader in-app: the article screen already handles
+                // WordPress posts, so no external browser is needed.
+                navController.safeNavigate(Routes.ARTICLE.arg(link.id))
+            } else if (link.url.isNotBlank()) {
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
+                }
             }
         },
     ) {
@@ -462,23 +509,35 @@ private fun SyarahLinkCard(link: SyarahLink) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_open_external),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = colorScheme.primary,
-            )
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colorScheme.primary.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_book),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = colorScheme.primary,
+                )
+            }
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(
                     text = stringResource(R.string.syarah_article_reference),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = colorScheme.primary,
                 )
                 Text(
                     text = link.title,
                     style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
