@@ -61,6 +61,11 @@ MARK_CHARS = set(range(0x064B, 0x0660)) | {0x0670, 0x0640} | set(range(0x06D6, 0
 # still included when scoring a candidate found through a rarer token.
 MAX_TOKEN_DOC_FREQ = 600
 
+# Shared tokens that occur in at most this many hadiths are "distinctive".
+# A match may skip the coverage floor only when it shares at least a few of
+# them, so narrator chains and common phrases cannot create links on their own.
+RARE_TOKEN_DOC_FREQ = 150
+
 # Series whose article titles carry the hadith number. Only books with unique
 # numbers are used, and the article text must overlap the hadith.
 SERIES_BOOKS = {
@@ -334,9 +339,16 @@ def build_mapping(
     threshold: float,
     min_shared: int,
     min_run_words: int,
+    min_coverage: float,
+    min_rare_shared: int,
+    short_min_run_words: int,
+    short_min_shared: int,
+    short_threshold: float,
+    short_min_coverage: float,
     focus_weight: float,
     series_min_shared: int,
     series_min_ca: float,
+    series_min_coverage: float,
     use_series: bool,
 ):
     freq = token_doc_freq(hadith_index)
@@ -383,8 +395,12 @@ def build_mapping(
                 continue
             hadith_id = hadith_ids[0]
             overlap = best_run_overlap(article["runs"], hadith_index[hadith_id])
-            f1, shared, contained, _coverage = overlap
-            if shared < series_min_shared or contained < series_min_ca:
+            f1, shared, contained, coverage = overlap
+            if (
+                shared < series_min_shared
+                or contained < series_min_ca
+                or coverage < series_min_coverage
+            ):
                 continue
             previous = forced.get(hadith_id)
             if previous is None or f1 > previous[0]:
@@ -397,7 +413,7 @@ def build_mapping(
     # 2. Text matching over every Arabic passage in every article.
     for article in prepared:
         for run_words in article["runs"]:
-            if len(run_words) < min_run_words:
+            if len(run_words) < short_min_run_words:
                 continue
 
             candidate_ids: set[str] = set()
@@ -412,8 +428,27 @@ def build_mapping(
                 overlap = run_overlap(run_words, hadith_words)
                 if overlap is None:
                     continue
-                f1, shared, contained, _coverage = overlap
-                if shared < min_shared or contained < threshold:
+                f1, shared, contained, coverage = overlap
+                rare_shared = sum(
+                    1
+                    for token in (run_words & hadith_words)
+                    if freq.get(token, sys.maxsize) <= RARE_TOKEN_DOC_FREQ
+                )
+                run_size = len(run_words)
+                long_match = (
+                    run_size >= min_run_words
+                    and shared >= min_shared
+                    and contained >= threshold
+                    and (coverage >= min_coverage or rare_shared >= min_rare_shared)
+                )
+                short_match = (
+                    short_min_run_words <= run_size < min_run_words
+                    and shared >= short_min_shared
+                    and contained >= short_threshold
+                    and coverage >= short_min_coverage
+                    and rare_shared >= min_rare_shared
+                )
+                if not (long_match or short_match):
                     continue
 
                 focus = (
@@ -470,9 +505,16 @@ def main():
     parser.add_argument("--threshold", type=float, default=0.75)
     parser.add_argument("--min-shared", type=int, default=10)
     parser.add_argument("--min-run-words", type=int, default=20)
+    parser.add_argument("--min-coverage", type=float, default=0.20)
+    parser.add_argument("--min-rare-shared", type=int, default=3)
+    parser.add_argument("--short-min-words", type=int, default=8)
+    parser.add_argument("--short-min-shared", type=int, default=6)
+    parser.add_argument("--short-threshold", type=float, default=0.85)
+    parser.add_argument("--short-min-coverage", type=float, default=0.50)
     parser.add_argument("--focus-weight", type=float, default=0.15)
     parser.add_argument("--series-min-shared", type=int, default=5)
     parser.add_argument("--series-min-ca", type=float, default=0.70)
+    parser.add_argument("--series-min-coverage", type=float, default=0.15)
     parser.add_argument("--no-series", action="store_true")
     parser.add_argument("--details-cache", help="read/write fetched article details")
     parser.add_argument("--dry-run", action="store_true")
@@ -512,9 +554,16 @@ def main():
         args.threshold,
         args.min_shared,
         args.min_run_words,
+        args.min_coverage,
+        args.min_rare_shared,
+        args.short_min_words,
+        args.short_min_shared,
+        args.short_threshold,
+        args.short_min_coverage,
         args.focus_weight,
         args.series_min_shared,
         args.series_min_ca,
+        args.series_min_coverage,
         not args.no_series and bool(hadith_meta),
     )
 

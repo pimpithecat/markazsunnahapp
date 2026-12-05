@@ -10,9 +10,11 @@ Outputs:
   * server/hadith_index.json.gz: hadith_id -> normalized Arabic matn tokens
   * server/hadith_meta.json.gz:  hadith_id -> {c, b, n} (collection/book/number)
 
-Only hadiths that have Arabic content are written to the text index. Metadata
-covers every hadith row, so series matching can resolve a hadith number even
-when that hadith has no Arabic text.
+The text index contains only `matn` blocks. Including the sanad made articles
+match on narrator chains alone, which produced false links. Hadiths without a
+matn block are left out of the text index. Metadata covers every hadith row,
+so series matching can resolve a hadith number even when that hadith has no
+Arabic matn.
 """
 from __future__ import annotations
 
@@ -144,7 +146,9 @@ def main() -> int:
                     print(f"warning: bad blocks_json for {hadith_id}: {exc}", file=sys.stderr)
                     continue
                 text = " ".join(
-                    block.get("text", "") for block in blocks if block.get("text")
+                    block.get("text", "")
+                    for block in blocks
+                    if block.get("type") == "matn" and block.get("text")
                 )
                 if text.strip():
                     contents[hadith_id] = " ".join(words(text))

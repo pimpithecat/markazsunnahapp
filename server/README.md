@@ -22,11 +22,13 @@ perlu update APK.
 
 3. **Indeks hadis**:
    - `server/hadith_index.json.gz`
-   - Format: `{ "hadith_id": "teks arab ternormalisasi", ... }`
+   - Format: `{ "hadith_id": "matan arab ternormalisasi", ... }`
    - `server/hadith_meta.json.gz`
    - Format: `{ "hadith_id": { "c": "koleksi", "b": "kitab", "n": "nomor" }, ... }`
    - Keduanya dibuat dari korpus aplikasi
      (`app/src/main/assets/prebuilt-hadiths`) oleh `server/build_index.py`.
+   - Indeks teks **hanya memuat blok matan**, bukan sanad. Ini mencegah artikel
+     cocok hanya karena rantai perawi yang sama.
    - Tidak perlu database user, bookmark, atau data pribadi.
 
 ## Output yang diinginkan
@@ -55,8 +57,8 @@ inventory/versions/resources_versions.json
 
 ```json
 {
-  "version": 4,
-  "count": 1041,
+  "version": 5,
+  "count": 1207,
   "generated_at": "2026-12-05T10:00:00+00:00",
   "changed": true
 }
@@ -65,7 +67,7 @@ inventory/versions/resources_versions.json
 Manifest harus memuat versi syarah:
 
 ```json
-{"translations":{"in":2,"en":2,"ur":1,"bn":1,"fr":1},"syarah":4}
+{"translations":{"in":2,"en":2,"ur":1,"bn":1,"fr":1},"syarah":5}
 ```
 
 Aplikasi mengambil:
@@ -81,10 +83,18 @@ Script: `server/syarah_mapper.py`
 2. Ambil detail setiap artikel.
 3. Ambil **semua** paragraf Arab dari body artikel, bukan hanya yang terpanjang.
 4. Normalisasi: buang harakat/tatweel, samakan alif/ya/ta-marbuta.
-5. Cocokkan setiap paragraf dengan indeks hadis:
+5. Cocokkan setiap paragraf dengan **matan** hadis (indeks teks hanya memuat
+   blok `matn`; sanad tidak dipakai agar rantai perawi tidak menciptakan link
+   palsu):
    - paragraf minimal 20 kata unik,
    - minimal 10 token yang sama,
-   - containment ≥ 0.75 (75% kata paragraf ada di hadis).
+   - containment ≥ 0.75 (75% kata paragraf ada di matan),
+   - jika paragraf hanya mengutip sebagian matan (coverage < 0.20), wajib ada
+     minimal 3 token khas (muncul di ≤150 hadis) agar frasa umum/rantai
+     perawi tidak lolos,
+   - paragraf pendek (8–19 kata) juga boleh cocok bila minimal 85% isinya ada
+     di matan, menutupi ≥50% matan, dan punya minimal 3 token khas. Aturan ini
+     memulihkan hadis-hadis pendek tanpa membuka jalan bagi rantai perawi.
    Kandidat dicari lewat token yang tidak terlalu umum, lalu diverifikasi
    dengan seluruh himpunan token.
 6. Skor artikel = kemiripan teks + fokus artikel + prioritas kategori. Fokus

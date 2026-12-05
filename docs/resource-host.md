@@ -25,7 +25,7 @@ resources/
 Manifest sekarang juga memuat versi mapping syarah:
 
 ```json
-{"translations":{"in":2,"ur":1,"bn":1,"fr":1,"en":2},"syarah":4}
+{"translations":{"in":2,"ur":1,"bn":1,"fr":1,"en":2},"syarah":5}
 ```
 
 `resources_versions.json` adalah satu-satunya manifest versi; jangan
