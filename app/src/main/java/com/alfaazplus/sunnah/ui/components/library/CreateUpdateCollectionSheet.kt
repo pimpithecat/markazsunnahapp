@@ -252,7 +252,7 @@ private fun ColorSelector(
                         Icon(
                             painter = painterResource(R.drawable.check),
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
                 }

@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -119,7 +121,7 @@ private fun ArticleCategoryRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = MarkazShapes.medium,
         colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {

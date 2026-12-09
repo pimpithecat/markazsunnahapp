@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.screens.settings
 
+import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
+
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -74,7 +76,7 @@ private fun AppLogItem(log: AppLogModel, isCrash: Boolean, handleDelete: (AppLog
             .shadow(
                 elevation = 2.dp,
                 shape = shapes.medium,
-                spotColor = Color.Black.alpha(0.3f),
+                spotColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.3f),
             )
             .background(MaterialTheme.colorScheme.surface, shapes.medium)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.alpha(0.5f), shapes.medium)
@@ -93,7 +95,7 @@ private fun AppLogItem(log: AppLogModel, isCrash: Boolean, handleDelete: (AppLog
 
             Text(
                 text = log.logShort,
-                color = if (isCrash) Color.Red else Color(0xFFB69200),
+                color = if (isCrash) MaterialTheme.colorScheme.error else com.alfaazplus.sunnah.ui.theme.LocalMarkazColors.current.warning,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 style = typography.bodyMedium,
                 fontFamily = FontFamily.Monospace,
@@ -149,7 +151,7 @@ private fun AppLogItem(log: AppLogModel, isCrash: Boolean, handleDelete: (AppLog
                             browseLink(context, ApiConfig.GITHUB_ISSUES_BUG_REPORT_URL)
                         },
                         modifier = Modifier.size(36.dp),
-                        shape = RoundedCornerShape(100),
+                        shape = MarkazPillShape,
                         contentPadding = PaddingValues(0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.Transparent,

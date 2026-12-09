@@ -1,6 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.dialogs
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.alfaazplus.sunnah.ui.theme.LocalMarkazColors
+import com.alfaazplus.sunnah.ui.theme.MarkazRadius
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +38,7 @@ fun BottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(true)
+    val colors = LocalMarkazColors.current
     if (!isOpen) return
 
     ModalBottomSheet(
@@ -42,6 +46,11 @@ fun BottomSheet(
         sheetState = sheetState,
         containerColor = colorScheme.surface,
         contentColor = colorScheme.onSurface,
+        shape = RoundedCornerShape(
+            topStart = MarkazRadius.lg,
+            topEnd = MarkazRadius.lg,
+        ),
+        scrimColor = colorScheme.scrim.copy(alpha = 0.5f),
         dragHandle = dragHandle,
         properties = ModalBottomSheetProperties(
             shouldDismissOnBackPress = dismissOnBackPress,

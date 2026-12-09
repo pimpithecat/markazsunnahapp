@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.common
 
+import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
+
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +29,7 @@ fun IconButton(
         disabledContainerColor = Color.Transparent,
         disabledContentColor = (tint ?: LocalContentColor.current).alpha(0.5f)
     ),
-    shape: RoundedCornerShape = RoundedCornerShape(100),
+    shape: RoundedCornerShape = MarkazPillShape,
     enabled: Boolean = true,
     small: Boolean = false,
     onClick: () -> Unit,

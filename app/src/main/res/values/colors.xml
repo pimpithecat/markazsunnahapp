@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="primary">#041E42</color>
-
-    <color name="colorBackground">#FAFAFA</color>
+    <color name="primary_dark">#7BA7E0</color>
+    <color name="gold">#DABC7E</color>
+    <color name="gold_ink">#825D12</color>
+    <color name="colorBackground">#FFFFFF</color>
 </resources>

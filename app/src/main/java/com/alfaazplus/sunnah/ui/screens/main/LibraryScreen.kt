@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.screens.main
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -393,7 +395,7 @@ private fun UserBookmarkCard(
                             Icon(
                                 painter = painterResource(R.drawable.pencil_line),
                                 contentDescription = null,
-                                tint = Color.Gray,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.fillMaxSize()
                             )
                         },
@@ -422,7 +424,7 @@ private fun UserBookmarkCard(
 
 @Composable
 fun UserCollectionCard(collection: UserCollection, onClick: (UserCollection) -> Unit) {
-    val userColor = collection.color?.let { Color(it.toColorInt()) } ?: Color.Gray
+    val userColor = collection.color?.let { Color(it.toColorInt()) } ?: MaterialTheme.colorScheme.surfaceVariant
 
     val gradientColors = listOf(
         Color.Transparent,
@@ -459,7 +461,7 @@ fun UserCollectionCard(collection: UserCollection, onClick: (UserCollection) -> 
                 modifier = Modifier
                     .height(6.dp)
                     .fillMaxWidth(0.20f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MarkazShapes.small)
                     .background(userColor),
             ) {}
 
@@ -485,34 +487,14 @@ fun CollectionsEmptyState(
     modifier: Modifier = Modifier,
     onCreateCollection: () -> Unit,
 ) {
-    Column(
-        modifier = modifier
-            .border(1.dp, colorScheme.outlineVariant.alpha(0.6f), shapes.medium)
-            .padding(20.dp)
-            .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            stringResource(R.string.no_collections),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-
-        OutlinedButton(
-            onClick = onCreateCollection,
-            border = BorderStroke(
-                width = 1.dp,
-                color = colorScheme.primary,
-            ),
-        ) {
-            Text(
-                text = stringResource(R.string.create_collection),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-    }
+    com.alfaazplus.sunnah.ui.components.common.MarkazEmptyState(
+        title = stringResource(R.string.no_collections),
+        message = "",
+        iconRes = R.drawable.ic_library,
+        actionLabel = stringResource(R.string.create_collection),
+        onAction = onCreateCollection,
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

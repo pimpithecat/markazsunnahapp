@@ -42,7 +42,7 @@ import com.alfaazplus.sunnah.ui.components.dialogs.BottomSheet
 import com.alfaazplus.sunnah.ui.components.reader.ActionsProvider
 import com.alfaazplus.sunnah.ui.components.reader.LocalHadithActions
 import com.alfaazplus.sunnah.ui.theme.alpha
-import com.alfaazplus.sunnah.ui.theme.fontUthmani
+import com.alfaazplus.sunnah.ui.theme.fontArabicUi
 import com.alfaazplus.sunnah.ui.utils.preferences.HadithTextOption
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferences
 import com.alfaazplus.sunnah.ui.utils.text.buildStyledHadithAnnotatedString
@@ -202,7 +202,7 @@ private fun BookInfoHeader(bwt: BookWithTranslation, translationLangCode: String
                 ?.let { arTitle ->
                     Text(
                         text = arTitle,
-                        style = typography.headlineSmall.copy(fontFamily = fontUthmani),
+                        style = typography.headlineSmall.copy(fontFamily = fontArabicUi),
                         color = colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                     )

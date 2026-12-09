@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.annotation.DrawableRes
@@ -177,7 +179,7 @@ fun IndexMenuButton(extraItems: List<IndexMenuItem> = emptyList()) {
         containerColor = Color.Transparent,
         contentColor = colorScheme.onSurface,
         shape = shapes.large,
-        scrimColor = Color.Black.alpha(0.5f),
+        scrimColor = colorScheme.scrim.copy(alpha = 0.5f),
         dragHandle = null,
         sheetMaxWidth = minOf(sheetMaxWidth, BottomSheetDefaults.SheetMaxWidth),
         contentWindowInsets = {
@@ -206,9 +208,9 @@ fun IndexMenuContent(
     Column(
         modifier = Modifier
             .heightIn(max = maxMenuHeight)
-            .background(colorScheme.surface, RoundedCornerShape(20.dp))
+            .background(colorScheme.surface, MarkazShapes.medium)
             .border(
-                1.dp, colorScheme.outlineVariant.alpha(0.5f), shape = RoundedCornerShape(20.dp)
+                1.dp, colorScheme.outlineVariant.alpha(0.5f), shape = MarkazShapes.medium
             )
     ) {
         Row(

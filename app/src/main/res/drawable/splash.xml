@@ -4,7 +4,7 @@
             android:drawable="@color/colorBackground"
             android:gravity="fill" />
     <item
-            android:drawable="@drawable/logo_markaz"
+            android:drawable="@drawable/logo_markazsunnah_mark"
             android:gravity="center"
             android:height="96dp"
             android:width="96dp" />

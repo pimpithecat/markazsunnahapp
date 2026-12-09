@@ -2,24 +2,15 @@ package com.alfaazplus.sunnah.ui.utils
 
 import android.content.Context
 import android.content.res.Configuration
-import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.alfaazplus.sunnah.R
-import com.alfaazplus.sunnah.ui.theme.colors.BaseColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeBlueColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeDefaultColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeMonoColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemePurpleColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeRedColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeVioletColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeYellowColors
+import com.alfaazplus.sunnah.ui.theme.MarkazDarkColorScheme
+import com.alfaazplus.sunnah.ui.theme.MarkazLightColorScheme
 import com.alfaazplus.sunnah.ui.utils.ThemeUtils.observeDarkTheme
 import com.alfaazplus.sunnah.ui.utils.shared_preference.DataStoreManager
 import com.alfaazplus.sunnah.ui.utils.shared_preference.PrefKey
@@ -46,9 +37,8 @@ object ThemeUtils {
 
     const val DEFAULT_DYNAMIC_COLOR = false
 
-    fun isDynamicColorSupported(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    }
+    /** Dynamic color is intentionally not offered: it would override the brand. */
+    fun isDynamicColorSupported(): Boolean = false
 
     fun resolveThemeModeLabel(themeMode: String): Int {
         return when (themeMode) {
@@ -142,24 +132,9 @@ object ThemeUtils {
         themeColor: String,
         isDynamicColor: Boolean,
     ): ColorScheme {
-        // Dynamic color is available on Android 12+
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isDynamicColor) {
-            return if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(
-                context,
-            )
-        }
-
-        val preferredColor: BaseColors = when (themeColor) {
-            THEME_COLOR_BLUE -> ThemeBlueColors()
-            THEME_COLOR_RED -> ThemeRedColors()
-            THEME_COLOR_PURPLE -> ThemePurpleColors()
-            THEME_COLOR_MONO -> ThemeMonoColors()
-            THEME_COLOR_VIOLET -> ThemeVioletColors()
-            THEME_COLOR_YELLOW -> ThemeYellowColors()
-            else -> ThemeDefaultColors()
-        }
-
-        return if (isDarkTheme) preferredColor.darkColors() else preferredColor.lightColors()
+        // Design System v2.0: one official Markaz palette. Stored color/dynamic
+        // preferences are intentionally ignored so older installs converge.
+        return if (isDarkTheme) MarkazDarkColorScheme else MarkazLightColorScheme
     }
 
     /**

@@ -16,7 +16,9 @@ import androidx.compose.ui.unit.sp
 import com.alfaazplus.sunnah.ui.components.reader.HadithActions
 import com.alfaazplus.sunnah.ui.theme.fontBengali
 import com.alfaazplus.sunnah.ui.theme.fontUrdu
-import com.alfaazplus.sunnah.ui.theme.fontUthmani
+import com.alfaazplus.sunnah.ui.theme.Lusitana
+import com.alfaazplus.sunnah.ui.theme.OpenSans
+import com.alfaazplus.sunnah.ui.theme.fontArabicUi
 import com.alfaazplus.sunnah.ui.utils.StringUtils
 import com.alfaazplus.sunnah.ui.utils.app.isUrduLanguageCode
 import com.alfaazplus.sunnah.ui.utils.preferences.HadithTextOption
@@ -63,8 +65,7 @@ fun getTranslationTextStyle(
     val fontFamily = when (langCode) {
         "ur" -> fontUrdu
         "bn" -> fontBengali
-        else -> if (params.isSerif) FontFamily.Serif
-        else FontFamily.SansSerif
+        else -> if (params.isSerif) Lusitana else OpenSans
     }
 
     return TextStyle(
@@ -85,10 +86,10 @@ fun getArabicTextStyle(
     val resolvedFontSize = baselineFontSize * params.sizePercent / 100
 
     return TextStyle(
-        fontFamily = fontUthmani,
+        fontFamily = fontArabicUi,
         fontSize = resolvedFontSize,
         textDirection = TextDirection.Rtl,
-        lineHeight = resolvedFontSize * 1.8f,
+        lineHeight = resolvedFontSize * 1.9f,
         lineHeightStyle = LineHeightStyle(
             alignment = LineHeightStyle.Alignment.Center,
             trim = LineHeightStyle.Trim.Both,

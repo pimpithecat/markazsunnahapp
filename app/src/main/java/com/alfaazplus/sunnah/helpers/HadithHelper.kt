@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.helpers
 
+import com.alfaazplus.sunnah.ui.theme.MarkazPalette
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.graphics.Color
@@ -84,10 +85,10 @@ object HadithHelper {
         )
 
         val colors = when {
-            gradeType.type.startsWith("sahih") -> Color(76, 175, 80) to Color.White
-            gradeType.type.startsWith("hasan") -> Color(157, 145, 43) to Color.Black
-            gradeType.type.startsWith("daif") -> Color(244, 67, 54) to Color.White
-            else -> Color(158, 11, 0) to Color.White
+            gradeType.type.startsWith("sahih") -> MarkazPalette.Success to MarkazPalette.Canvas
+            gradeType.type.startsWith("hasan") -> MarkazPalette.Warning to MarkazPalette.Canvas
+            gradeType.type.startsWith("daif") -> MarkazPalette.Danger to MarkazPalette.Canvas
+            else -> Color(0xFF7A271A) to MarkazPalette.Canvas
         }
 
         return HadithGradeText(

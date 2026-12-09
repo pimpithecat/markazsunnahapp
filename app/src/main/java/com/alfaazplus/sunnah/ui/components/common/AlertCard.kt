@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.Surface
@@ -51,7 +52,7 @@ fun AlertCard(
             .shadow(
                 elevation = 3.dp,
                 shape = shape,
-                spotColor = Color.Black.alpha(0.2f),
+                spotColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.2f),
             ),
         color = getBackgroundColorForAlertType(type),
         contentColor = getColorForAlertType(type),

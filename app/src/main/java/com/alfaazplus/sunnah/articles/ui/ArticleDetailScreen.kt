@@ -1,5 +1,8 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
+
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -40,6 +43,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Scaffold
@@ -320,7 +324,7 @@ private fun ArticleDetailSkeleton(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(MarkazShapes.small)
                 .background(colorScheme.surfaceVariant.copy(alpha = 0.7f)),
         )
 
@@ -347,7 +351,7 @@ private fun SkeletonLine(fraction: Float, height: Dp) {
         modifier = Modifier
             .fillMaxWidth(fraction)
             .height(height)
-            .clip(RoundedCornerShape(4.dp))
+            .clip(MarkazPillShape)
             .background(colorScheme.outlineVariant.copy(alpha = 0.35f)),
     )
 }
@@ -418,7 +422,7 @@ private fun ArticleDetailUnavailableState(
         Button(
             onClick = if (offline) onOpenSaved else onRetry,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
+            shape = MarkazShapes.small,
         ) {
             Text(
                 text = stringResource(
@@ -494,7 +498,7 @@ private fun ArticleVideoContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(18.dp))
+                .clip(MarkazShapes.medium)
                 .background(colorScheme.surfaceVariant)
                 .clickable(onClick = openVideo),
             contentAlignment = Alignment.Center,
@@ -511,11 +515,12 @@ private fun ArticleVideoContent(
                 )
             }
 
+            val playIconColor = MaterialTheme.colorScheme.onPrimary
             Box(
                 modifier = Modifier
                     .size(68.dp)
                     .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.55f)),
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(modifier = Modifier.size(24.dp)) {
@@ -525,7 +530,7 @@ private fun ArticleVideoContent(
                         lineTo(0f, size.height)
                         close()
                     }
-                    drawPath(triangle, Color.White)
+                    drawPath(triangle, playIconColor)
                 }
             }
         }
@@ -579,7 +584,7 @@ private fun ArticleWebView(
 ) {
     val context = LocalContext.current
     var webView by remember { mutableStateOf<WebView?>(null) }
-    val background = if (isDark) AndroidColor.parseColor("#101010") else AndroidColor.parseColor("#FAFAFA")
+    val background = if (isDark) AndroidColor.parseColor("#060D18") else AndroidColor.parseColor("#FFFFFF")
 
     AndroidView(
         modifier = modifier,
@@ -759,12 +764,16 @@ private fun shareArticle(context: Context, article: ArticleDetail) {
 }
 
 private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
-    val background = if (isDark) "#101010" else "#FAFAFA"
-    val surface = if (isDark) "#1A1A1A" else "#FFFFFF"
-    val text = if (isDark) "#E5E5E5" else "#1B1B1F"
-    val muted = if (isDark) "#A8A8AE" else "#5F6368"
-    val border = if (isDark) "#2C2C30" else "#E3E3E6"
-    val accent = "#C5A572"
+    val background = if (isDark) "#060D18" else "#FFFFFF"
+    val surface = if (isDark) "#0B1526" else "#F7F9FC"
+    val text = if (isDark) "#EDF2F8" else "#0B1726"
+    val muted = if (isDark) "#899BB3" else "#4E5D70"
+    val border = if (isDark) "#263449" else "#E3E9F1"
+    val accent = if (isDark) "#7BA7E0" else "#1E4D8C"
+    val gold = if (isDark) "#DABC7E" else "#CC9D39"
+    val goldInk = if (isDark) "#E8D2A0" else "#825D12"
+    val paper = if (isDark) "rgba(218,188,126,.14)" else "#FCF7EA"
+    val paperEnd = if (isDark) "rgba(218,188,126,.06)" else "#F6ECD2"
 
     val title = TextUtils.htmlEncode(article.title)
     val author = article.authorName?.let { TextUtils.htmlEncode(it) }
@@ -786,15 +795,43 @@ private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <style>
+                @font-face {
+                    font-family: "Open Sans";
+                    src: url("file:///android_asset/fonts/open_sans_regular.ttf") format("truetype");
+                    font-weight: 400;
+                }
+                @font-face {
+                    font-family: "Open Sans";
+                    src: url("file:///android_asset/fonts/open_sans_bold.ttf") format("truetype");
+                    font-weight: 700;
+                }
+                @font-face {
+                    font-family: "Lusitana";
+                    src: url("file:///android_asset/fonts/lusitana_regular.ttf") format("truetype");
+                    font-weight: 400;
+                }
+                @font-face {
+                    font-family: "Lusitana";
+                    src: url("file:///android_asset/fonts/lusitana_bold.ttf") format("truetype");
+                    font-weight: 700;
+                }
+                @font-face {
+                    font-family: "Noto Naskh Arabic";
+                    src: url("file:///android_asset/fonts/noto_naskh_arabic_regular.ttf") format("truetype");
+                }
+                @font-face {
+                    font-family: "Amiri";
+                    src: url("file:///android_asset/fonts/amiri_regular.ttf") format("truetype");
+                }
                 * { box-sizing: border-box; }
                 body {
                     margin: 0;
                     padding: 18px 18px 44px;
                     background: $background;
                     color: $text;
-                    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-                    font-size: 17px;
-                    line-height: 1.75;
+                    font-family: "Open Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.65;
                     -webkit-text-size-adjust: 100%;
                 }
                 .category {
@@ -805,10 +842,11 @@ private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
                     color: $muted;
                 }
                 h1.title {
+                    font-family: "Lusitana", Georgia, serif;
                     font-size: 26px;
-                    line-height: 1.3;
+                    line-height: 1.25;
                     margin: 8px 0 10px;
-                    font-weight: 800;
+                    font-weight: 700;
                 }
                 .meta {
                     font-size: 13px;
@@ -822,14 +860,18 @@ private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
                     border-radius: 14px;
                     margin: 4px 0 20px;
                 }
-                .content h2, .content h3, .content h4 {
+                .content h1, .content h2, .content h3, .content h4 {
+                    font-family: "Lusitana", Georgia, serif;
                     line-height: 1.35;
                     margin: 24px 0 10px;
                 }
+                .content h1 { font-size: 24px; }
                 .content h2 { font-size: 21px; }
                 .content h3 { font-size: 19px; }
                 .content p { margin: 0 0 16px; }
                 .content a { color: $accent; }
+                .content strong, .content b { font-weight: 700; }
+                .content .takhrij, .content .source { color: $goldInk; font-weight: 700; font-size: 12px; }
                 .content img, .content video {
                     max-width: 100%;
                     height: auto;
@@ -842,11 +884,14 @@ private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
                 }
                 .content blockquote {
                     margin: 18px 0;
-                    padding: 10px 14px;
-                    border-left: 3px solid $accent;
-                    background: $surface;
-                    color: $muted;
+                    padding: 18px;
+                    border: 1px solid $border;
+                    border-left: 3px solid $gold;
+                    border-radius: 0 18px 18px 0;
+                    background: linear-gradient(180deg, $paper 0%, $paperEnd 100%);
+                    color: $text;
                 }
+                .content blockquote p:last-child { margin-bottom: 0; }
                 .content ul, .content ol { padding-left: 22px; }
                 .content li { margin-bottom: 6px; }
                 .content table {
@@ -874,8 +919,8 @@ private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
                 .content .arabic,
                 .content [style*="direction: rtl"] {
                     font-family: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
-                    font-size: 21px !important;
-                    line-height: 1.95 !important;
+                    font-size: 22px !important;
+                    line-height: 2.05 !important;
                     direction: rtl;
                     text-align: right;
                 }

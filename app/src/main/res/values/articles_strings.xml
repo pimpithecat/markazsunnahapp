@@ -30,4 +30,6 @@
         <item quantity="one">%d article</item>
         <item quantity="other">%d articles</item>
     </plurals>
+    <string name="articles_category_empty_desc">Try again later or refresh the page.</string>
+    <string name="articles_saved_empty_desc">Saved articles will appear here.</string>
 </resources>

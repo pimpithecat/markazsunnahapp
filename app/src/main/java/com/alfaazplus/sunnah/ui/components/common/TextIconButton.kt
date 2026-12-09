@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.common
 
+import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
@@ -29,7 +31,7 @@ fun TextIconButton(
         containerColor = Color.Transparent,
         contentColor = tint,
     ),
-    shape: RoundedCornerShape = RoundedCornerShape(100),
+    shape: RoundedCornerShape = MarkazPillShape,
     border: BorderStroke? = null,
     enabled: Boolean = true,
     small: Boolean = false,

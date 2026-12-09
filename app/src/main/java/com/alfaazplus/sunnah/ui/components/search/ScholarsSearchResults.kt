@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.search
 
+import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,7 +68,7 @@ private fun ScholarSearchItem(
                 Box(
                     modifier = Modifier
                         .size(10.dp)
-                        .clip(RoundedCornerShape(50))
+                        .clip(MarkazPillShape)
                         .background(ScholarsHelper.getScholarRankColor(item.rank))
                 )
                 Text(

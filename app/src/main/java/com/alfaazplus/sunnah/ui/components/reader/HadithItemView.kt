@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.reader
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -486,7 +488,7 @@ private fun SyarahLinkCard(link: SyarahLink) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = MarkazShapes.small,
         colors = CardDefaults.cardColors(
             containerColor = colorScheme.surfaceContainerLow,
             contentColor = colorScheme.onSurface,
@@ -512,7 +514,7 @@ private fun SyarahLinkCard(link: SyarahLink) {
             Box(
                 modifier = Modifier
                     .size(38.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MarkazShapes.extraSmall)
                     .background(colorScheme.primary.copy(alpha = 0.10f)),
                 contentAlignment = Alignment.Center,
             ) {

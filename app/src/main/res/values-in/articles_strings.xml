@@ -30,4 +30,6 @@
         <item quantity="one">%d artikel</item>
         <item quantity="other">%d artikel</item>
     </plurals>
+    <string name="articles_category_empty_desc">Coba lagi nanti atau muat ulang halaman.</string>
+    <string name="articles_saved_empty_desc">Artikel yang disimpan akan muncul di sini.</string>
 </resources>

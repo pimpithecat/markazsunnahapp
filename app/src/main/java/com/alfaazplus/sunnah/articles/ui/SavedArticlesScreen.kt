@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alfaazplus.sunnah.R
+import com.alfaazplus.sunnah.ui.components.common.MarkazEmptyState
 import com.alfaazplus.sunnah.articles.data.ArticleBookmark
 import com.alfaazplus.sunnah.articles.data.ArticleBookmarkStore
 import com.alfaazplus.sunnah.ui.LocalNavHostController
@@ -69,10 +72,13 @@ fun SavedArticlesScreen() {
         ) {
             when {
                 !isLoaded -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = colorScheme.primary,
-                    )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(4) { ArticleCardSkeleton() }
+                    }
                 }
 
                 bookmarks.isEmpty() -> {
@@ -119,7 +125,7 @@ private fun SavedArticleCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = MarkazShapes.medium,
         colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
@@ -138,13 +144,13 @@ private fun SavedArticleCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(84.dp)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(MarkazShapes.small),
                 )
             } else {
                 Box(
                     modifier = Modifier
                         .size(84.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MarkazShapes.small)
                         .background(colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -206,23 +212,10 @@ private fun SavedArticleCard(
 
 @Composable
 private fun SavedArticlesEmptyState(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_bookmark),
-            contentDescription = null,
-            modifier = Modifier.size(40.dp),
-            tint = colorScheme.onSurfaceVariant,
-        )
-
-        Text(
-            text = stringResource(R.string.articles_saved_empty),
-            style = typography.bodyMedium,
-            color = colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
+    MarkazEmptyState(
+        title = stringResource(R.string.articles_saved_empty),
+        message = stringResource(R.string.articles_saved_empty_desc),
+        iconRes = R.drawable.ic_bookmark,
+        modifier = modifier,
+    )
 }

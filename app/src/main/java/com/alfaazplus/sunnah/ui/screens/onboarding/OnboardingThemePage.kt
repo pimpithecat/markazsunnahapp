@@ -1,55 +1,39 @@
 package com.alfaazplus.sunnah.ui.screens.onboarding
 
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.ui.components.common.RadioItem
-import com.alfaazplus.sunnah.ui.components.common.SwitchItem
-import com.alfaazplus.sunnah.ui.components.settings.ListItemCategoryLabel
-import com.alfaazplus.sunnah.ui.components.settings.SettingsThemeItem
-import com.alfaazplus.sunnah.ui.models.theme.ThemeItem
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeBlueColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeDefaultColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeMonoColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemePurpleColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeRedColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeVioletColors
-import com.alfaazplus.sunnah.ui.theme.colors.ThemeYellowColors
+import com.alfaazplus.sunnah.ui.components.content.MarkazBrandLockup
+import com.alfaazplus.sunnah.ui.theme.LocalMarkazColors
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+import com.alfaazplus.sunnah.ui.theme.MarkazSpacing
 import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import com.alfaazplus.sunnah.ui.utils.extension.verticalFadingEdge
 import kotlinx.coroutines.launch
 
 @Composable
 fun OnboardingThemePage() {
-    val themeItems = listOf(
-        ThemeItem(ThemeUtils.THEME_COLOR_DEFAULT, R.string.theme_default, ThemeDefaultColors()),
-        ThemeItem(ThemeUtils.THEME_COLOR_BLUE, R.string.theme_blue, ThemeBlueColors()),
-        ThemeItem(ThemeUtils.THEME_COLOR_RED, R.string.theme_red, ThemeRedColors()),
-        ThemeItem(ThemeUtils.THEME_COLOR_PURPLE, R.string.theme_purple, ThemePurpleColors()),
-        ThemeItem(ThemeUtils.THEME_COLOR_VIOLET, R.string.theme_violet, ThemeVioletColors()),
-        ThemeItem(ThemeUtils.THEME_COLOR_YELLOW, R.string.theme_yellow, ThemeYellowColors()),
-        ThemeItem(ThemeUtils.THEME_COLOR_MONO, R.string.theme_mono, ThemeMonoColors()),
-    )
-
     val themeMode = ThemeUtils.observeThemeMode()
-    val isDarkTheme = ThemeUtils.observeDarkTheme()
-    val themeColor = ThemeUtils.observeThemeColor()
-    val isDynamicColor = ThemeUtils.observeIsDynamicColor()
     val scope = rememberCoroutineScope()
+    val colors = LocalMarkazColors.current
 
     val modeItems = listOf(
         Triple(ThemeUtils.THEME_MODE_DEFAULT, R.string.system_default, R.string.theme_default_description),
@@ -58,77 +42,54 @@ fun OnboardingThemePage() {
     )
 
     val scrollState = rememberScrollState()
-    val dynamicColorSupported = ThemeUtils.isDynamicColorSupported()
 
-    Box(Modifier.verticalFadingEdge(scrollState)) {
-        Column(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalFadingEdge(scrollState)
+            .verticalScroll(scrollState)
+            .padding(MarkazSpacing.sm),
+    ) {
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(8.dp),
+                .fillMaxWidth()
+                .clip(MarkazShapes.medium)
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, colors.line, MarkazShapes.medium)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            modeItems.forEach { (mode, title, description) ->
-                RadioItem(
-                    title = title,
-                    subtitle = description,
-                    selected = themeMode == mode,
-                    onClick = {
-                        scope.launch {
-                            ThemeUtils.setThemeMode(mode)
-                            AppCompatDelegate.setDefaultNightMode(
-                                ThemeUtils.resolveThemeModeForDelegate(mode),
-                            )
-                        }
-                    },
+            Column(modifier = Modifier.weight(1f)) {
+                MarkazBrandLockup()
+                Text(
+                    text = "Kitab Navy · Sunnah Gold",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.goldInk,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Text(
+                    text = "Markaz Sunnah Design System v2.0",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.ink2,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
+        }
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (dynamicColorSupported) {
-                    SwitchItem(
-                        title = R.string.dynamic_color,
-                        subtitle = R.string.dynamic_color_description,
-                        checked = isDynamicColor,
-                    ) {
-                        scope.launch {
-                            ThemeUtils.setDynamicColor(it)
-                        }
+        modeItems.forEach { (mode, title, description) ->
+            RadioItem(
+                title = title,
+                subtitle = description,
+                selected = themeMode == mode,
+                onClick = {
+                    scope.launch {
+                        ThemeUtils.setThemeMode(mode)
+                        AppCompatDelegate.setDefaultNightMode(
+                            ThemeUtils.resolveThemeModeForDelegate(mode),
+                        )
                     }
-                }
-
-                if (!dynamicColorSupported || !isDynamicColor) {
-                    ListItemCategoryLabel(title = stringResource(R.string.theme_colors))
-
-                    themeItems.chunked(3).forEach { rowItems ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            rowItems.forEach { item ->
-                                Box(modifier = Modifier.weight(1f)) {
-                                    SettingsThemeItem(
-                                        themeItem = item,
-                                        isDarkTheme = isDarkTheme,
-                                        currentThemeColor = themeColor,
-                                    ) {
-                                        scope.launch {
-                                            ThemeUtils.setThemeColor(it)
-                                        }
-                                    }
-                                }
-                            }
-
-                            repeat(3 - rowItems.size) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-            }
+                },
+            )
         }
     }
 }

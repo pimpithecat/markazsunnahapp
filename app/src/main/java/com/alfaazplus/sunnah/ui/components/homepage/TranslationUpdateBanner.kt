@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.homepage
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +51,7 @@ fun TranslationUpdateBanner() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 10.dp, end = 10.dp, top = 10.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = MarkazShapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = colorScheme.surface,
         ),

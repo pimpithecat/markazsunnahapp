@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.R
+import com.alfaazplus.sunnah.ui.components.common.MarkazEmptyState
 
 /**
  * Shared paginated feed UI (loading, error, empty, pull-to-refresh and
@@ -62,10 +63,13 @@ fun ArticleListContent(
     ) {
         when {
             state.isInitialLoading -> {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                    color = colorScheme.primary,
-                )
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                ) {
+                    items(5) { ArticleCardSkeleton() }
+                }
             }
 
             state.articles.isEmpty() && state.error != null -> {
@@ -86,11 +90,9 @@ fun ArticleListContent(
                     if (emptyContent != null) {
                         emptyContent()
                     } else {
-                        Text(
-                            text = stringResource(R.string.articles_category_empty),
-                            style = typography.bodyMedium,
-                            color = colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                        MarkazEmptyState(
+                            title = stringResource(R.string.articles_category_empty),
+                            message = stringResource(R.string.articles_category_empty_desc),
                         )
                     }
                 }

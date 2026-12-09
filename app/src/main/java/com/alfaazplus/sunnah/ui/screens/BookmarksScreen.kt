@@ -235,7 +235,7 @@ private fun BookmarkItemCard(
                             Icon(
                                 painter = painterResource(R.drawable.pencil_line),
                                 contentDescription = null,
-                                tint = Color.Gray,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.fillMaxSize()
                             )
                         },

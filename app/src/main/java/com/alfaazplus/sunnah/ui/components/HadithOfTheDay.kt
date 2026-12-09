@@ -46,6 +46,8 @@ import com.alfaazplus.sunnah.ui.components.common.IconButton
 import com.alfaazplus.sunnah.ui.components.reader.LocalHadithActions
 import com.alfaazplus.sunnah.ui.components.reader.ReaderProvider
 import com.alfaazplus.sunnah.ui.models.ReaderLayoutItem
+import com.alfaazplus.sunnah.ui.theme.LocalMarkazColors
+import com.alfaazplus.sunnah.ui.theme.MarkazPalette
 import com.alfaazplus.sunnah.ui.theme.tightTextStyle
 import com.alfaazplus.sunnah.ui.utils.keys.Routes
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferences
@@ -62,31 +64,27 @@ private data class HotdPalette(
 
 @Composable
 private fun rememberHotdPalette(): HotdPalette {
-    val scheme = MaterialTheme.colorScheme
-    val primary = scheme.primary
-    val base = if (scheme.primaryContainer.luminance() < 0.45f) {
-        lerp(scheme.primaryContainer, primary, 0.45f)
-    } else {
-        primary
-    }
+    val colors = LocalMarkazColors.current
+    val base = colors.brandPrimary
+    val deep = colors.brandDeep
 
-    return remember(primary, base) {
+    return remember(base, deep) {
         HotdPalette(
             gradient = listOf(
-                lerp(base, Color.Black, 0.48f),
-                lerp(base, Color.Black, 0.62f),
+                lerp(base, deep, 0.48f),
+                lerp(base, deep, 0.62f),
             ),
-            titleContainer = lerp(base, Color.Black, 0.32f),
-            mutedSurface = lerp(base, Color.Black, 0.42f),
-            link = primary,
+            titleContainer = lerp(base, deep, 0.32f),
+            mutedSurface = lerp(base, deep, 0.42f),
+            link = colors.goldBrand,
         )
     }
 }
 
 private fun ColorScheme.forHotdCard(linkColor: Color) = copy(
     primary = linkColor,
-    onBackground = Color.White,
-    onSurface = Color.White,
+    onBackground = MarkazPalette.Canvas,
+    onSurface = MarkazPalette.Canvas,
 )
 
 @Composable
@@ -192,7 +190,7 @@ private fun HotdAnnotatedText(
     Text(
         modifier = Modifier.fillMaxWidth(),
         text = text,
-        color = Color.White,
+        color = LocalMarkazColors.current.onBrand,
         textAlign = TextAlign.Center,
     )
 }
@@ -211,7 +209,7 @@ private fun HotdFooter(
         value = repo.getCollectionName(hadithUi.collectionId, translationLangCode)
     }
 
-    val iconTint = Color.LightGray
+    val iconTint = LocalMarkazColors.current.onBrand.copy(alpha = 0.78f)
 
     HorizontalDivider(
         color = palette.mutedSurface,
@@ -269,7 +267,7 @@ private fun HotdTitle(palette: HotdPalette) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = palette.titleContainer,
-            contentColor = Color.White,
+            contentColor = LocalMarkazColors.current.onBrand,
         ),
         shape = MaterialTheme.shapes.small,
     ) {
@@ -284,7 +282,7 @@ private fun HotdTitle(palette: HotdPalette) {
                 modifier = Modifier.size(16.dp),
                 painter = painterResource(id = R.drawable.ic_heart),
                 contentDescription = null,
-                tint = Color.White,
+                tint = LocalMarkazColors.current.onBrand,
             )
             Text(
                 text = stringResource(R.string.hadith_of_the_day),
@@ -304,7 +302,7 @@ private fun ReadButton(
     Card(
         colors = CardDefaults.cardColors(
             containerColor = palette.mutedSurface,
-            contentColor = Color.White,
+            contentColor = LocalMarkazColors.current.onBrand,
         ),
         shape = MaterialTheme.shapes.small,
         onClick = {
@@ -327,7 +325,7 @@ private fun ReadButton(
                 modifier = Modifier.size(18.dp),
                 painter = painterResource(id = R.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = Color.White,
+                tint = LocalMarkazColors.current.onBrand,
             )
         }
     }

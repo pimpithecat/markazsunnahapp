@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -90,7 +91,7 @@ fun LastCrashReportDialog() {
             if (crashLog != null) {
                 Text(
                     text = crashLog!!,
-                    color = Color.Red,
+                    color = MaterialTheme.colorScheme.error,
                     fontFamily = FontFamily.Monospace,
                     style = typography.bodyMedium,
                 )

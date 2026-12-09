@@ -1,16 +1,17 @@
 package com.alfaazplus.sunnah.ui.components.search
 
-import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.R
+import com.alfaazplus.sunnah.ui.components.common.MarkazSegmentedTabs
 
 enum class SearchResultTab(val type: Int) {
     Hadiths(0),
@@ -41,22 +42,14 @@ fun SearchResultTabs(
         SearchResultTab.Scholars to R.string.scholars,
     )
 
-    SecondaryTabRow(
-        selectedTabIndex = tabs.keys.indexOf(currentTab.value),
-        containerColor = colorScheme.surfaceContainer,
-    ) {
-        tabs.forEach { (tab, title) ->
-            Tab(
-                text = { Text(stringResource(title)) },
-                selected = currentTab.value == tab,
-                onClick = {
-                    currentTab.value = tab
-                },
-                selectedContentColor = colorScheme.primary,
-                unselectedContentColor = colorScheme.onSurface,
-            )
-        }
+    val entries = tabs.entries.toList()
+    Column {
+        MarkazSegmentedTabs(
+            items = entries.map { stringResource(it.value) },
+            selectedIndex = entries.indexOfFirst { it.key == currentTab.value }.coerceAtLeast(0),
+            onSelect = { currentTab.value = entries[it].key },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        renderTabContent(currentTab.value)
     }
-
-    renderTabContent(currentTab.value)
 }

@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.library
 
+import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -187,7 +189,7 @@ private fun Content(
                                     .align(Alignment.TopEnd)
                                     .background(
                                         color = MaterialTheme.colorScheme.primary.alpha(0.5f),
-                                        shape = RoundedCornerShape(100),
+                                        shape = MarkazPillShape,
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {

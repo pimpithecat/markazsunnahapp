@@ -1,5 +1,8 @@
 package com.alfaazplus.sunnah.ui.screens.onboarding
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
+
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -219,7 +222,7 @@ fun OnboardingScreen(
                     Box(
                         modifier = Modifier
                             .size(96.dp)
-                            .clip(RoundedCornerShape(26.dp))
+                            .clip(MarkazShapes.large)
                             .background(colorScheme.primary.copy(alpha = 0.10f)),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -350,14 +353,14 @@ fun OnboardingScreen(
                                         modifier = Modifier
                                             .height(6.dp)
                                             .width(dotWidth)
-                                            .clip(RoundedCornerShape(3.dp))
+                                            .clip(MarkazPillShape)
                                             .background(colorScheme.primary),
                                     )
                                 } else {
                                     Box(
                                         modifier = Modifier
                                             .size(7.dp)
-                                            .clip(RoundedCornerShape(3.dp))
+                                            .clip(MarkazPillShape)
                                             .background(colorScheme.outlineVariant.alpha(0.45f)),
                                     )
                                 }
@@ -379,7 +382,7 @@ fun OnboardingScreen(
                                 }
                             },
                             enabled = pagerState.currentPage != lastPage || notificationsChoice != null,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = MarkazShapes.small,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = colorScheme.primary,
                                 contentColor = colorScheme.onPrimary,
@@ -480,7 +483,7 @@ private fun OnboardingNotificationsPage(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = MarkazShapes.small,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colorScheme.primary,
                     contentColor = colorScheme.onPrimary,
@@ -499,7 +502,7 @@ private fun OnboardingNotificationsPage(
             OutlinedButton(
                 onClick = { onChoice(false) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = MarkazShapes.small,
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = colorScheme.onSurface,
                 ),

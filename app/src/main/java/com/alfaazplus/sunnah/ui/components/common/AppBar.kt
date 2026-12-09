@@ -2,10 +2,17 @@ package com.alfaazplus.sunnah.ui.components.common
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -26,6 +33,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.alfaazplus.sunnah.ui.theme.MarkazMetrics
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.ui.components.dialogs.SimpleTooltip
 
@@ -34,12 +42,12 @@ import com.alfaazplus.sunnah.ui.components.dialogs.SimpleTooltip
 fun AppBar(
     title: String? = null,
     titleContent: (@Composable () -> Unit)? = null,
-    containerColor: Color = colorScheme.surfaceContainer,
+    containerColor: Color = colorScheme.surface,
     contentColor: Color = colorScheme.onSurface,
     searchQuery: String = "",
     onSearchQueryChange: ((String) -> Unit)? = null,
     searchPlaceholder: String? = null,
-    shadowElevation: Dp = 4.dp,
+    shadowElevation: Dp = 1.dp,
     showNavigationIcon: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -61,8 +69,17 @@ fun AppBar(
         }
     }
 
-    TopAppBar(
-        modifier = Modifier.shadow(shadowElevation),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(containerColor)
+            .statusBarsPadding(),
+    ) {
+        TopAppBar(
+            modifier = Modifier
+                .height(MarkazMetrics.appBarHeight)
+                .shadow(shadowElevation),
+            windowInsets = WindowInsets(0, 0, 0, 0),
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = containerColor,
             scrolledContainerColor = containerColor,
@@ -81,7 +98,11 @@ fun AppBar(
             } else if (titleContent != null) {
                 titleContent()
             } else if (title != null) {
-                Text(text = title)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                )
             }
         },
         navigationIcon = {
@@ -110,10 +131,11 @@ fun AppBar(
                         }
                     }
                 }
-                actions()
-            }
-        },
-    )
+                    actions()
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -138,5 +160,27 @@ fun BackButton(
                 contentDescription = backLabel,
             )
         }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_NO,
+)
+@Composable
+private fun AppBarLightPreview() {
+    com.alfaazplus.sunnah.ui.theme.MarkazTheme {
+        AppBar(title = "Perpustakaan", showNavigationIcon = false)
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun AppBarDarkPreview() {
+    com.alfaazplus.sunnah.ui.theme.MarkazTheme(darkTheme = true) {
+        AppBar(title = "Perpustakaan", showNavigationIcon = false)
     }
 }

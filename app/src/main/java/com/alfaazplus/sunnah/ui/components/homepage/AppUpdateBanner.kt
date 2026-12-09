@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.homepage
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -54,7 +56,7 @@ fun AppUpdateBanner() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 10.dp, end = 10.dp, top = 10.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = MarkazShapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = colorScheme.surface,
         ),
@@ -113,7 +115,7 @@ fun AnimatedUpdateAppIcon() {
 
     Surface(
         modifier = Modifier.size(42.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = MarkazShapes.small,
         color = colorScheme.primary.copy(alpha = 0.12f),
     ) {
         Box(contentAlignment = Alignment.Center) {

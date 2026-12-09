@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.alfaazplus.sunnah.ui.theme.LocalMarkazColors
+import com.alfaazplus.sunnah.ui.theme.MarkazMetrics
 import com.alfaazplus.sunnah.ui.screens.main.mainScreens
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -42,6 +44,7 @@ fun MainBottomNavigationBar(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
+    val colors = LocalMarkazColors.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
@@ -50,7 +53,7 @@ fun MainBottomNavigationBar(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
     ) {
         Row(
@@ -63,16 +66,18 @@ fun MainBottomNavigationBar(
                         WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
                     )
                 )
-                .height(56.dp),
+                .height(MarkazMetrics.bottomNavHeight),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             mainScreens.forEachIndexed { index, screen ->
                 NavigationBarItem(
                     modifier = Modifier.weight(1f),
                     colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = MaterialTheme.colorScheme.primary,
-                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = colors.brandSoft,
+                        selectedIconColor = colors.brandUi,
+                        selectedTextColor = colors.brandUi,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
                     icon = {
                         Icon(

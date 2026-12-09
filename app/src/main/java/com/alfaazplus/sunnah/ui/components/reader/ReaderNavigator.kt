@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.ui.components.reader
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -281,7 +283,7 @@ private fun HadithList(
 
                     Surface(
                         onClick = { onHadithSelected(item.bookId, item.hadithId) },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = MarkazShapes.extraSmall,
                         color = colorScheme.surface,
                         border = BorderStroke(
                             width = 1.dp,

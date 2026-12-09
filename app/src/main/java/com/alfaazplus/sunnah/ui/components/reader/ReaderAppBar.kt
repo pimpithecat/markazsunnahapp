@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -77,17 +78,19 @@ internal data class ReaderAppBarDimensions(
 
 @Composable
 internal fun rememberAppBarDimensions(isWideScreen: Boolean): ReaderAppBarDimensions {
-    return remember(isWideScreen) {
+    val density = LocalDensity.current
+    val statusBarHeight = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
+    return remember(isWideScreen, statusBarHeight) {
         if (isWideScreen) {
             ReaderAppBarDimensions(
-                barHeight = 86.dp,
+                barHeight = com.alfaazplus.sunnah.ui.theme.MarkazMetrics.appBarHeight + statusBarHeight,
                 headerHeight = 0.dp,
                 dividerHeight = 1.dp,
                 dividerCount = 1,
             )
         } else {
             ReaderAppBarDimensions(
-                barHeight = 86.dp,
+                barHeight = com.alfaazplus.sunnah.ui.theme.MarkazMetrics.appBarHeight + statusBarHeight,
                 headerHeight = 40.dp,
                 dividerHeight = 1.dp,
                 dividerCount = 2,

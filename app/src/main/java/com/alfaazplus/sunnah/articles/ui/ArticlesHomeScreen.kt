@@ -1,5 +1,7 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import com.alfaazplus.sunnah.ui.theme.MarkazShapes
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -335,7 +337,7 @@ private fun ArticlesOfflineState(
         Button(
             onClick = onOpenSaved,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
+            shape = MarkazShapes.small,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_bookmark),
@@ -351,7 +353,7 @@ private fun ArticlesOfflineState(
         OutlinedButton(
             onClick = onOpenHadith,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
+            shape = MarkazShapes.small,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_book),

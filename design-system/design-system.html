@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markaz Sunnah — Design System v2.0</title>
+    <link rel="icon" type="image/png" href="assets/img/cropped-Logo1.png" />
+    <link rel="stylesheet" href="assets/css/fonts.css" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/app.css" />
+    <style>
+      .ds {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 0 32px 110px;
+      }
+
+      .ds-top {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 14px 32px;
+        background: rgba(255, 255, 255, 0.92);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        border-bottom: 1px solid var(--line);
+      }
+
+      [data-theme="dark"] .ds-top {
+        background: rgba(6, 13, 24, 0.92);
+      }
+
+      .ds-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .ds-brand img {
+        width: 38px;
+        height: 38px;
+        padding: 4px;
+        border-radius: 11px;
+        background: #fff;
+        border: 1px solid var(--line);
+        object-fit: contain;
+      }
+
+      .ds-brand b {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .ds-brand__sub {
+        display: block;
+        font-size: 8.5px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .ds-nav {
+        display: flex;
+        gap: 16px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .ds-nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+
+      .ds-nav a:hover {
+        color: var(--brand-ui);
+      }
+
+      .ds-theme {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-2);
+      }
+
+      .ds-hero {
+        padding: 64px 0 44px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .ds-title {
+        max-width: 780px;
+        margin-top: 12px;
+        font-family: var(--font-display);
+        font-size: clamp(34px, 4.6vw, 52px);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+      }
+
+      .ds-title em {
+        font-style: normal;
+        color: var(--gold-ink);
+      }
+
+      [data-theme="dark"] .ds-title em {
+        color: var(--gold-brand);
+      }
+
+      .ds-lead {
+        max-width: 680px;
+        margin-top: 18px;
+        font-size: 13.5px;
+        line-height: 1.75;
+        color: var(--ink-2);
+      }
+
+      .ds-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 22px;
+      }
+
+      .ds-section {
+        padding-top: 60px;
+        scroll-margin-top: 80px;
+      }
+
+      .ds-section > h2 {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .ds-section > .sub {
+        max-width: 680px;
+        margin-top: 6px;
+        font-size: 12.5px;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+
+      .ds-section code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.92em;
+        background: var(--surface-2);
+        border-radius: 5px;
+        padding: 1px 5px;
+        white-space: nowrap;
+      }
+
+      .ds-grid {
+        display: grid;
+        gap: 14px;
+        margin-top: 24px;
+      }
+
+      .ds-grid--2 { grid-template-columns: repeat(2, 1fr); }
+      .ds-grid--3 { grid-template-columns: repeat(3, 1fr); }
+      .ds-grid--4 { grid-template-columns: repeat(4, 1fr); }
+
+      .principle {
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--surface);
+        box-shadow: var(--sh-sm);
+      }
+
+      .principle .num {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        color: var(--gold-ink);
+      }
+
+      .principle b {
+        display: block;
+        margin-top: 8px;
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .principle p {
+        margin-top: 6px;
+        font-size: 11.5px;
+        line-height: 1.65;
+        color: var(--ink-2);
+      }
+
+      /* Color groups */
+      .ds-color-group {
+        margin-top: 26px;
+      }
+
+      .ds-color-group + .ds-color-group {
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+      }
+
+      .ds-color-group__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .ds-color-group__head h3 {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      .ds-color-group__head span {
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+
+      .ds-color-group .ds-grid {
+        margin-top: 0;
+      }
+
+      .sw {
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+      }
+
+      .sw__chip {
+        display: block;
+        height: 72px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+      }
+
+      .sw__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-top: 9px;
+      }
+
+      .sw b {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+
+      .sw__tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 8.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: var(--surface-2);
+        color: var(--muted);
+        flex: none;
+      }
+
+      .sw__tag--logo {
+        background: var(--gold-soft);
+        color: var(--gold-ink);
+      }
+
+      .sw__tag--aa {
+        background: var(--brand-soft);
+        color: var(--brand-ui);
+      }
+
+      .sw code {
+        display: block;
+        margin-top: 2px;
+        padding: 0;
+        background: transparent;
+        font-size: 9.5px;
+        color: var(--muted);
+      }
+
+      .sw small {
+        display: block;
+        margin-top: 3px;
+        font-size: 9.5px;
+        color: var(--muted);
+      }
+
+      .note {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--gold);
+        border-radius: 0 12px 12px 0;
+        background: var(--surface-2);
+        font-size: 11.5px;
+        line-height: 1.65;
+        color: var(--ink-2);
+      }
+
+      .note b {
+        color: var(--ink);
+      }
+
+      /* Logo showcase */
+      .logo-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+      }
+
+      .logo-card__preview {
+        display: grid;
+        place-items: center;
+        height: 120px;
+        padding: 14px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid var(--line);
+      }
+
+      .logo-card__preview img {
+        max-width: 100%;
+        max-height: 92px;
+        object-fit: contain;
+      }
+
+      .logo-card__preview--dark {
+        background: #060d18;
+        border-color: rgba(237, 242, 248, 0.14);
+      }
+
+      .tray-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: #0b111b;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tray-bar img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+      }
+
+      .logo-card b { font-size: 12px; font-weight: 700; }
+      .logo-card small { font-size: 10.5px; color: var(--muted); }
+
+      /* Typography */
+      .typescale {
+        margin-top: 22px;
+        border-top: 1px solid var(--line);
+      }
+
+      .tsrow {
+        display: grid;
+        grid-template-columns: 185px 1fr;
+        gap: 24px;
+        align-items: baseline;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .tsrow .meta {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.8;
+        color: var(--muted);
+      }
+
+      /* Panels & Components */
+      .ds-cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 22px;
+        align-items: start;
+      }
+
+      .ds-panel {
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--bg-elev);
+      }
+
+      .ds-panel h3 {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .ds-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .ds-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .ds-boxrow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .radius {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border: 1px solid rgba(4, 30, 66, 0.2);
+        background: var(--brand-soft);
+        color: var(--brand-ui);
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .spacebar {
+        height: 12px;
+        border-radius: 3px;
+        background: var(--brand-soft);
+        margin-bottom: 6px;
+      }
+
+      .elev {
+        display: grid;
+        place-items: center;
+        width: calc(33.333% - 7px);
+        height: 70px;
+        border-radius: 16px;
+        background: var(--surface);
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+
+      .ds-toastbox {
+        position: relative;
+        height: 72px;
+        margin-top: 10px;
+        overflow: hidden;
+        border: 1px dashed var(--line-strong);
+        border-radius: 14px;
+      }
+
+      .icon-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .icon-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 14px 8px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .icon-cell .i {
+        width: 22px;
+        height: 22px;
+        color: var(--ink);
+      }
+
+      .checklist {
+        display: grid;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .checklist li {
+        display: flex;
+        gap: 10px;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--ink-2);
+      }
+
+      .checklist .i {
+        width: 16px;
+        height: 16px;
+        margin-top: 2px;
+        color: var(--brand-ui);
+        flex: none;
+      }
+
+      .ds-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 12px;
+      }
+
+      .ds-table th,
+      .ds-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+
+      .ds-table th {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .ds-foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 70px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 900px) {
+        .ds { padding: 0 18px 80px; }
+        .ds-top { padding: 12px 18px; }
+        .ds-nav { display: none; }
+        .ds-grid--4, .ds-grid--3 { grid-template-columns: repeat(2, 1fr); }
+        .ds-cols { grid-template-columns: 1fr; }
+        .icon-grid { grid-template-columns: repeat(4, 1fr); }
+      }
+
+      @media (max-width: 560px) {
+        .ds-grid--4, .ds-grid--3, .ds-grid--2 { grid-template-columns: 1fr; }
+        .tsrow { grid-template-columns: 1fr; gap: 6px; }
+        .icon-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.2 12 3l8 7.2V20a1 1 0 0 1-1 1h-4.5v-6.5h-5V21H5a1 1 0 0 1-1-1z" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.6 8.6 0 0 1 9.7 3.5a7.1 7.1 0 1 0 10.8 10.8z" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" /></symbol>
+      <symbol id="i-moon-star" viewBox="0 0 24 24"><path d="M20.5 14.3A8.6 8.6 0 0 1 9.7 3.5a7.1 7.1 0 1 0 10.8 10.8z" /><path d="M18 2.4v2.6M16.7 3.7h2.6" /></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z" /><path d="M10.5 20a1.8 1.8 0 0 0 3 0" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8.5 4.5 5 4.5v14c3.5 0 5.5.5 7 2 1.5-1.5 3.5-2 7-2v-14c-3.5 0-5.5.5-7 2z" /><path d="M12 6.5v14" /></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4h11a1 1 0 0 1 1 1v16l-6.5-4.5L5.5 21V5a1 1 0 0 1 1-1z" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.7-7.5-10A4.4 4.4 0 0 1 12 6.6 4.4 4.4 0 0 1 19.5 10c0 5.3-7.5 10-7.5 10z" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.8 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.2 12 21 12 21z" /><circle cx="12" cy="10.5" r="2.3" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.5 19 12 8.5 18.5z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H4" /><path d="m10 6-6 6 6 6" /></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" /><path d="M5 20.5c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5" /></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.4" /><circle cx="18" cy="6.5" r="2.4" /><circle cx="18" cy="17.5" r="2.4" /><path d="m8.3 10.9 7.4-3.3M8.3 13.1l7.4 3.3" /></symbol>
+      <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0" /><rect x="3" y="13" width="4" height="7" rx="1.8" /><rect x="17" y="13" width="4" height="7" rx="1.8" /></symbol>
+      <symbol id="art-skyline" viewBox="0 0 240 120">
+        <g fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M0 112h240" />
+          <path d="M26 112V78c0-13 11-21 24-21s24 8 24 21v34" />
+          <path d="M78 112V62c0-19 19-31 42-31s42 12 42 31v50" />
+          <path d="M166 112V80c0-11 9-18 20-18s20 7 20 18v32" />
+          <path d="M120 26V14M116 14h8" />
+          <path d="M108 112V94a12 12 0 0 1 24 0v18" />
+        </g>
+      </symbol>
+    </svg>
+
+    <header class="ds-top">
+      <a class="ds-brand" href="#identitas">
+        <img id="dsBrandLogo" src="assets/img/cropped-Logo1.png" alt="Logo Markaz Sunnah" />
+        <span>
+          <b>Markaz Sunnah</b>
+          <span class="ds-brand__sub">Design system · v2.0</span>
+        </span>
+      </a>
+      <nav class="ds-nav">
+        <a href="#identitas">Identitas</a>
+        <a href="#warna">Warna</a>
+        <a href="#tipografi">Tipografi</a>
+        <a href="#navigasi">Navigasi &amp; Form</a>
+        <a href="#state">State</a>
+        <a href="#konten">Konten</a>
+        <a href="#widget">Widget</a>
+        <a href="#layout">Layout Mobile</a>
+      </nav>
+      <button class="ds-theme" id="dsTheme" type="button" aria-pressed="false">
+        <svg class="i"><use href="#i-moon" /></svg><span id="dsThemeLabel">Mode gelap</span>
+      </button>
+    </header>
+
+    <main class="ds">
+      <section class="ds-hero">
+        <p class="eyebrow">Design system · v2.0 · Flutter &amp; Jetpack Compose Ready</p>
+        <h1 class="ds-title">Ilmiah, berwibawa, dan <em>nyaman dibaca.</em></h1>
+        <p class="ds-lead">
+          Kontrak desain produksi untuk aplikasi mobile <strong>Markaz Sunnah</strong> (Flutter &amp;
+          Jetpack Compose), selaras 100% dengan identitas situs <code>markazsunnah.com</code> dan
+          logo resmi: <strong>Kitab Navy</strong> (<code>#041E42</code>), <strong>Sunnah Gold</strong>
+          (<code>#DABC7E</code> / <code>#CC9D39</code>), serta tipografi <strong>Lusitana</strong>,
+          <strong>Open Sans</strong>, dan <strong>Amiri</strong>.
+        </p>
+        <div class="ds-meta">
+          <span class="chip chip--soft">Kitab Navy · #041E42</span>
+          <span class="chip chip--gold">Sunnah Gold · #DABC7E</span>
+          <span class="chip">Flutter &amp; Compose</span>
+          <span class="chip">5 Kelompok Warna</span>
+          <span class="chip">WCAG AA / AAA</span>
+        </div>
+      </section>
+
+      <section class="ds-section" id="identitas">
+        <h2>Identitas &amp; prinsip</h2>
+        <p class="sub">
+          Aset logo resmi di folder <code>assets/img/</code> dan empat prinsip panduan untuk seluruh layar aplikasi mobile.
+        </p>
+
+        <div class="ds-grid ds-grid--3">
+          <div class="logo-card">
+            <div class="logo-card__preview"><img src="assets/img/cropped-Logo1.png" alt="Markaz Sunnah Icon Mark" /></div>
+            <div><b>App Mark — Mode Terang</b><br /><small><code>assets/img/cropped-Logo1.png</code> · ikon aplikasi &amp; splash</small></div>
+          </div>
+          <div class="logo-card">
+            <div class="logo-card__preview"><img src="assets/img/Logo2.png" alt="Markaz Sunnah Horizontal" /></div>
+            <div><b>Lockup Horizontal — Terang</b><br /><small><code>assets/img/Logo2.png</code> · header, drawer, banner</small></div>
+          </div>
+          <div class="logo-card">
+            <div class="logo-card__preview"><img src="assets/img/logo_markazsunnah.png" alt="Markaz Sunnah Tagline" /></div>
+            <div><b>Lockup + Tagline — Terang</b><br /><small><code>assets/img/logo_markazsunnah.png</code> · “Menebar Sunnah Menuai Hikmah”</small></div>
+          </div>
+          <div class="logo-card">
+            <div class="logo-card__preview logo-card__preview--dark"><img src="assets/img/cropped-Logo1-dark.png" alt="Markaz Sunnah Icon Dark" /></div>
+            <div><b>App Mark — Mode Gelap</b><br /><small><code>assets/img/cropped-Logo1-dark.png</code> · splash &amp; header gelap</small></div>
+          </div>
+          <div class="logo-card">
+            <div class="logo-card__preview logo-card__preview--dark"><img src="assets/img/Logo2-dark.png" alt="Markaz Sunnah Horizontal Dark" /></div>
+            <div><b>Lockup Horizontal — Gelap</b><br /><small><code>assets/img/Logo2-dark.png</code> · teks putih + Sunnah Gold</small></div>
+          </div>
+          <div class="logo-card">
+            <div class="logo-card__preview logo-card__preview--dark" style="flex-direction:column;gap:12px">
+              <div class="tray-bar">
+                <span>09:41</span>
+                <img src="assets/img/ic_stat_markazsunnah.png" alt="Notification Tray Icon" />
+                <span style="opacity:.7">5G · 92%</span>
+              </div>
+              <img src="assets/img/ic_stat_markazsunnah.png" alt="Notification Icon 96px" style="width:42px;height:42px" />
+            </div>
+            <div><b>Notifikasi Bar / Tray (Android)</b><br /><small><code>assets/img/ic_stat_markazsunnah.png</code> · 96×96 monokrom putih + alfa</small></div>
+          </div>
+        </div>
+
+        <div class="ds-grid ds-grid--4">
+          <article class="principle"><p class="num">01</p><b>Ilmu sebagai pusat</b><p>Artikel, fatwa, dan transkrip kajian diberi ruang baca lega dengan kontras tinggi.</p></article>
+          <article class="principle"><p class="num">02</p><b>Berwibawa, tidak kaku</b><p>Navy kitab memberi ketegasan akademik; aksen emas sunnah menghadirkan kehangatan.</p></article>
+          <article class="principle"><p class="num">03</p><b>Kontras &amp; sentuh terukur</b><p>Teks utama AAA (16–18:1), teks kecil AA ≥ 4.5:1, target sentuh minimal 44–48 dp.</p></article>
+          <article class="principle"><p class="num">04</p><b>Selaras web &amp; mobile</b><p>Fondasi warna dan huruf sama dengan <code>markazsunnah.com</code>, hanya ergonominya yang adaptif mobile.</p></article>
+        </div>
+      </section>
+
+      <section class="ds-section" id="warna">
+        <h2>Warna</h2>
+        <p class="sub">
+          Tersusun dalam 5 kelompok (4 merek/netral berurutan seragam <strong>Terang → Gelap</strong>
+          + 1 kelompok <strong>Semantic Status</strong> untuk umpan balik aplikasi).
+        </p>
+
+        <div class="ds-color-group">
+          <div class="ds-color-group__head">
+            <h3>Primary — Kitab Navy</h3>
+            <span>Terang → Gelap · warna utama sampul kitab &amp; tema web (89,4%)</span>
+          </div>
+          <div class="ds-grid ds-grid--4">
+            <div class="sw"><span class="sw__chip" style="background:#e8eef6"></span><div class="sw__head"><b>Primary soft</b></div><code>--brand-soft</code><small>#E8EEF6 · latar ikon, chip aktif</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#1e4d8c"></span><div class="sw__head"><b>Navy UI</b><span class="sw__tag sw__tag--aa">AAA 8.4:1</span></div><code>--brand-ui</code><small>#1E4D8C · tautan, hover, fokus interaktif</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#041e42"></span><div class="sw__head"><b>Brand primary</b><span class="sw__tag sw__tag--logo">Logo</span></div><code>--brand-primary / --brand</code><small>#041E42 · identitas merek, tombol utama (AAA 16.5:1)</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#021229"></span><div class="sw__head"><b>Navy deep</b><span class="sw__tag sw__tag--aa">AAA 18.7:1</span></div><code>--brand-deep</code><small>#021229 · hero gelap, kartu identitas</small></div>
+          </div>
+        </div>
+
+        <div class="ds-color-group">
+          <div class="ds-color-group__head">
+            <h3>Secondary — Sunnah &amp; Hikmah Gold</h3>
+            <span>Terang → Gelap · warna lembaran kitab &amp; tagline resmi (8,8%–9,1%)</span>
+          </div>
+          <div class="ds-grid ds-grid--4">
+            <div class="sw"><span class="sw__chip" style="background:#fbf5e6"></span><div class="sw__head"><b>Gold soft</b></div><code>--gold-soft</code><small>#FBF5E6 · latar chip emas, sorotan dalil</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#dabc7e"></span><div class="sw__head"><b>Sunnah gold</b><span class="sw__tag sw__tag--logo">Logo</span></div><code>--gold-brand</code><small>#DABC7E · lembaran kitab, aksen di navy (9.0:1) &amp; gelap</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#cc9d39"></span><div class="sw__head"><b>Hikmah gold</b><span class="sw__tag sw__tag--logo">Logo</span></div><code>--gold-tagline / --gold</code><small>#CC9D39 · tagline resmi, progres, garis aksen</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#825d12"></span><div class="sw__head"><b>Gold ink</b><span class="sw__tag sw__tag--aa">AA 6.0:1</span></div><code>--gold-ink</code><small>#825D12 · teks &amp; label emas kecil di putih</small></div>
+          </div>
+        </div>
+
+        <div class="ds-color-group">
+          <div class="ds-color-group__head">
+            <h3>Accent — Slate Steel</h3>
+            <span>Terang → Gelap · turunan sejuk harmonis dari Navy untuk aksi sekunder</span>
+          </div>
+          <div class="ds-grid ds-grid--4">
+            <div class="sw"><span class="sw__chip" style="background:#e6f2f5"></span><div class="sw__head"><b>Accent soft</b></div><code>--accent-soft</code><small>#E6F2F5 · latar kategori, badge info</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#3b82a6"></span><div class="sw__head"><b>Slate mid</b></div><code>--accent-mid</code><small>#3B82A6 · indikator grafis &amp; ilustrasi</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#1b5e7a"></span><div class="sw__head"><b>Slate UI</b><span class="sw__tag sw__tag--aa">AAA 7.2:1</span></div><code>--accent-ui</code><small>#1B5E7A · aksi sekunder, kiblat, audio</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#0e3b50"></span><div class="sw__head"><b>Slate deep</b><span class="sw__tag sw__tag--aa">AAA 11.9:1</span></div><code>--accent-deep</code><small>#0E3B50 · kartu &amp; gradien aksen gelap</small></div>
+          </div>
+        </div>
+
+        <div class="ds-color-group">
+          <div class="ds-color-group__head">
+            <h3>Neutrals — Canvas &amp; Ink</h3>
+            <span>Terang → Gelap · kanvas putih bersih &amp; tinta baca gelap</span>
+          </div>
+          <div class="ds-grid ds-grid--4">
+            <div class="sw"><span class="sw__chip" style="background:#ffffff"></span><div class="sw__head"><b>Canvas</b></div><code>--bg / --surface</code><small>#FFFFFF · kanvas utama &amp; kartu</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#f7f9fc"></span><div class="sw__head"><b>Elevated</b></div><code>--bg-elev</code><small>#F7F9FC · panel, bottom sheet, tab bar</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#4e5d70"></span><div class="sw__head"><b>Muted</b><span class="sw__tag sw__tag--aa">AA 6.7:1</span></div><code>--muted</code><small>#4E5D70 · metadata, tanggal, penulis</small></div>
+            <div class="sw"><span class="sw__chip" style="background:#0b1726"></span><div class="sw__head"><b>Ink</b><span class="sw__tag sw__tag--aa">AAA 18.0:1</span></div><code>--ink</code><small>#0B1726 · teks baca utama</small></div>
+          </div>
+        </div>
+
+        <div class="ds-color-group">
+          <div class="ds-color-group__head">
+            <h3>Semantic — Status &amp; Feedback</h3>
+            <span>Umpan balik sistem, validasi form, dan status jaringan (semua ≥ AA 5.0:1)</span>
+          </div>
+          <div class="ds-grid ds-grid--4">
+            <div class="sw"><span class="sw__chip" style="background:linear-gradient(90deg,#e7f5ee 38%,#146c43 38%)"></span><div class="sw__head"><b>Success</b><span class="sw__tag sw__tag--aa">AA 6.5:1</span></div><code>--success / --success-soft</code><small>#146C43 · #E7F5EE · tersimpan, selesai</small></div>
+            <div class="sw"><span class="sw__chip" style="background:linear-gradient(90deg,#fef5e6 38%,#9a5b00 38%)"></span><div class="sw__head"><b>Warning</b><span class="sw__tag sw__tag--aa">AA 5.4:1</span></div><code>--warning / --warning-soft</code><small>#9A5B00 · #FEF5E6 · offline, perhatian</small></div>
+            <div class="sw"><span class="sw__chip" style="background:linear-gradient(90deg,#fdecec 38%,#b42318 38%)"></span><div class="sw__head"><b>Danger</b><span class="sw__tag sw__tag--aa">AA 6.6:1</span></div><code>--danger / --danger-soft</code><small>#B42318 · #FDECEC · galat, hapus data</small></div>
+            <div class="sw"><span class="sw__chip" style="background:linear-gradient(90deg,#eaf2fd 38%,#175cd3 38%)"></span><div class="sw__head"><b>Info</b><span class="sw__tag sw__tag--aa">AA 6.0:1</span></div><code>--info / --info-soft</code><small>#175CD3 · #EAF2FD · info pembaruan</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="tipografi">
+        <h2>Tipografi</h2>
+        <p class="sub">
+          Seluruh font dibundel lokal di <code>assets/fonts/</code> (siap offline untuk Web, Flutter,
+          dan Jetpack Compose): <strong>Lusitana</strong> &amp; <strong>Open Sans</strong> dari
+          <code>markazsunnah.com</code>, ditambah <strong>4 font Arab khusus</strong> sesuai konteks
+          mushaf, hadits, doa, dan artikel.
+        </p>
+        <div class="typescale">
+          <div class="tsrow"><span class="meta">Tajuk Utama · Lusitana 700<br />28 / 1.15 / −0.015em</span><span style="font-family:var(--font-display);font-size:28px;font-weight:700">Menebar Sunnah Menuai Hikmah</span></div>
+          <div class="tsrow"><span class="meta">Judul Layar · Open Sans 700<br />22 / 1.25</span><span style="font-size:22px;font-weight:700">Kajian Kitab &amp; Artikel Ilmiah</span></div>
+          <div class="tsrow"><span class="meta">Isi Bacaan · Open Sans 400<br />14 / 1.65</span><span style="font-size:14px;color:var(--ink-2)">Menuntut ilmu syar’i adalah kewajiban setiap muslim agar ibadah berdiri di atas dalil yang sahih.</span></div>
+          <div class="tsrow"><span class="meta">Label · Open Sans 800<br />10 / 0.13em / uppercase</span><span class="eyebrow">Kajian Terbaru</span></div>
+          <div class="tsrow"><span class="meta">LPMQ Isep Misbah · Kemenag<br />Mushaf Standar Indonesia<br /><code>--font-arabic-mushaf-id</code></span><span class="arabic-sample" style="font-family:var(--font-arabic-mushaf-id);font-size:26px">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ ۝ اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ</span></div>
+          <div class="tsrow"><span class="meta">Noto Naskh Arabic · Google<br />Artikel, Hadits &amp; UI<br /><code>--font-arabic-ui</code></span><span class="arabic-sample" style="font-family:var(--font-arabic-ui);font-size:25px">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</span></div>
+          <div class="tsrow"><span class="meta">Amiri · Naskh Klasik Bulaq<br />Doa &amp; Kajian Kitab<br /><code>--font-arabic-classic</code></span><span class="arabic-sample" style="font-family:var(--font-arabic-classic);font-size:28px">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً</span></div>
+          <div class="tsrow"><span class="meta">Uthman Taha Naskh · KFGQPC<br />Mushaf Madinah (Rasm Utsmani)<br /><code>--font-arabic-madinah</code></span><span class="arabic-sample" style="font-family:var(--font-arabic-madinah);font-size:28px">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ</span></div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="navigasi">
+        <h2>Navigasi &amp; form mobile</h2>
+        <p class="sub">Pola navigasi layar mobile (Flutter / Jetpack Compose) dan kontrol formulir standar dengan target sentuh ≥ 44 dp.</p>
+
+        <div class="ds-cols">
+          <div class="ds-panel">
+            <h3>Top App Bar (56 dp)</h3>
+            <div class="m-appbar" style="margin-top:8px">
+              <button class="m-appbar__btn" type="button" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left" /></svg></button>
+              <span class="m-appbar__title">Artikel Ilmiah</span>
+              <button class="m-appbar__btn" type="button" aria-label="Cari"><svg class="i"><use href="#i-search" /></svg></button>
+            </div>
+
+            <h3 style="margin-top:20px">Segmented Tabs</h3>
+            <div class="seg-tabs" style="margin-top:8px">
+              <button class="seg-tabs__btn is-active" type="button">Semua</button>
+              <button class="seg-tabs__btn" type="button">Aqidah</button>
+              <button class="seg-tabs__btn" type="button">Fiqih</button>
+            </div>
+
+            <h3 style="margin-top:20px">Bottom Navigation Bar (64 dp)</h3>
+            <div class="m-botnav" style="margin-top:8px">
+              <div class="m-botnav__item is-active"><svg class="i"><use href="#i-home" /></svg>Beranda</div>
+              <div class="m-botnav__item"><svg class="i"><use href="#i-book" /></svg>Artikel</div>
+              <div class="m-botnav__item"><svg class="i"><use href="#i-headphones" /></svg>Kajian</div>
+              <div class="m-botnav__item"><svg class="i"><use href="#i-user" /></svg>Profil</div>
+            </div>
+
+            <h3 style="margin-top:20px">Bottom Sheet</h3>
+            <div class="m-sheet" style="margin-top:8px">
+              <div class="m-sheet__handle"></div>
+              <b style="font-family:var(--font-display);font-size:16px">Atur Tampilan Bacaan</b>
+              <p style="font-size:12px;color:var(--muted);margin-top:4px">Ukuran huruf Arab, terjemahan, dan mode malam.</p>
+              <div class="ds-row" style="margin-top:12px">
+                <button class="btn btn--primary" type="button" style="flex:1">Terapkan</button>
+                <button class="btn btn--ghost" type="button">Batal</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-panel">
+            <h3>Form Input &amp; Validasi</h3>
+            <div class="ds-stack">
+              <label class="field">
+                <span class="field__label">Kata kunci pencarian</span>
+                <input class="field__input" type="text" placeholder="Contoh: shalat sunnah rawatib" />
+                <span class="field__help">Mendukung judul artikel, nama ustadz, dan teks Arab.</span>
+              </label>
+
+              <label class="field is-error">
+                <span class="field__label">Email langganan buletin</span>
+                <input class="field__input" type="email" value="jamaah@" />
+                <span class="field__help">Format email belum valid — periksa kembali sebelum mengirim.</span>
+              </label>
+            </div>
+
+            <h3 style="margin-top:20px">Checkbox, Radio &amp; Switch</h3>
+            <div class="ds-stack">
+              <label class="check-row"><input type="checkbox" checked /> Unduh artikel tersimpan otomatis via Wi-Fi</label>
+              <div class="ds-row" style="margin-top:0">
+                <label class="check-row"><input type="radio" name="fontsz" checked /> Normal (14 sp)</label>
+                <label class="check-row"><input type="radio" name="fontsz" /> Besar (16 sp)</label>
+              </div>
+              <div class="ds-row" style="justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface);margin-top:0">
+                <span style="font-size:12.5px;font-weight:600">Notifikasi kajian baru</span>
+                <label class="switch"><input type="checkbox" checked aria-label="Notifikasi" /><span class="switch__track"></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="state">
+        <h2>State komponen &amp; umpan balik</h2>
+        <p class="sub">Setiap aksi dan daftar data wajib menangani 5 kondisi: default, loading, disabled, error, dan kosong.</p>
+
+        <div class="ds-cols">
+          <div class="ds-panel">
+            <h3>State Tombol</h3>
+            <div class="ds-row">
+              <button class="btn btn--primary" type="button">Simpan</button>
+              <button class="btn btn--primary" type="button"><span class="spinner" aria-hidden="true"></span>Memuat...</button>
+              <button class="btn btn--primary" type="button" disabled>Nonaktif</button>
+              <button class="btn btn--gold" type="button">Ikuti kajian</button>
+              <button class="btn btn--danger" type="button">Hapus</button>
+            </div>
+
+            <h3 style="margin-top:22px">Semantic Status Badges</h3>
+            <div class="ds-row">
+              <span class="badge-status badge-status--success">Tersimpan offline</span>
+              <span class="badge-status badge-status--warning">Koneksi lambat</span>
+              <span class="badge-status badge-status--danger">Gagal memuat</span>
+              <span class="badge-status badge-status--info">Edisi terbaru</span>
+            </div>
+
+            <h3 style="margin-top:22px">Toast</h3>
+            <div class="ds-toastbox">
+              <div class="toast" style="left:12px;right:12px;bottom:14px">
+                <svg class="i"><use href="#i-check" /></svg>
+                <span>Artikel disimpan ke daftar bacaan offline</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-panel">
+            <h3>Loading State (Skeleton)</h3>
+            <div class="skel-card" style="margin-top:8px">
+              <div class="skel" style="width:28%;height:12px"></div>
+              <div class="skel" style="width:85%;height:18px;margin-top:10px"></div>
+              <div class="skel" style="width:95%;height:12px;margin-top:10px"></div>
+              <div class="skel" style="width:65%;height:12px;margin-top:6px"></div>
+            </div>
+
+            <h3 style="margin-top:20px">Empty State</h3>
+            <div class="empty-state" style="margin-top:8px">
+              <span class="empty-state__ico"><svg class="i"><use href="#i-bookmark" /></svg></span>
+              <b style="font-size:13.5px">Belum ada artikel tersimpan</b>
+              <p style="font-size:12px;color:var(--muted);max-width:280px">Ketuk ikon bookmark pada artikel untuk membacanya kembali tanpa internet.</p>
+              <button class="btn btn--light" type="button" style="margin-top:4px">Jelajahi artikel</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="konten">
+        <h2>Pola konten Markaz Sunnah</h2>
+        <p class="sub">Komponen inti yang membedakan aplikasi ilmu syar’i: blok dalil Arab–Indonesia, kartu artikel/fatwa, dan mini-player audio kajian.</p>
+
+        <div class="ds-cols">
+          <div class="ds-panel">
+            <h3>Blok Dalil Al-Qur’an / Hadits</h3>
+            <blockquote class="dalil-box" style="margin-top:8px">
+              <p class="dalil-box__arab">مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ</p>
+              <p class="dalil-box__trans">“Barangsiapa menempuh suatu jalan untuk mencari ilmu, maka Allah akan mudahkan baginya jalan menuju surga.”</p>
+              <footer class="dalil-box__src">HR. Muslim no. 2699 · Bab Keutamaan Ilmu</footer>
+            </blockquote>
+
+            <h3 style="margin-top:20px">Audio Kajian Mini-Player</h3>
+            <div class="mini-player" style="margin-top:8px">
+              <button class="mini-player__play" type="button" aria-label="Putar"><svg class="i"><use href="#i-play" /></svg></button>
+              <div class="mini-player__body">
+                <span class="mini-player__title">Syarah Kitab Riyadhus Shalihin · Bab Ikhlas</span>
+                <span class="mini-player__sub">Ustadz Pemateri · 18:24 / 44:10</span>
+                <div class="mini-player__bar"><span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-panel">
+            <h3>Kartu Artikel / Fatwa</h3>
+            <article class="article-card" style="margin-top:8px">
+              <div class="ds-row" style="margin-top:0;gap:6px">
+                <span class="chip chip--soft">Fiqih Ibadah</span>
+                <span class="chip chip--gold">Pilihan Editor</span>
+              </div>
+              <h4 class="article-card__title">Keutamaan Menjaga Shalat Sunnah Rawatib Dua Belas Rakaat</h4>
+              <p class="article-card__excerpt">Penjelasan dalil-dalil sahih mengenai pembagian rakaat rawatib muakkadah sebelum dan sesudah shalat fardhu.</p>
+              <div class="article-card__foot">
+                <span>Tim Ilmiah Markaz Sunnah · 5 mnt baca</span>
+                <svg class="i" style="width:16px;height:16px;color:var(--brand-ui)"><use href="#i-bookmark" /></svg>
+              </div>
+            </article>
+
+            <h3 style="margin-top:20px">Kartu Agenda Kajian</h3>
+            <div style="max-width:270px;margin-top:8px">
+              <div class="event">
+                <div class="event__art art-navy">
+                  <svg viewBox="0 0 240 120" aria-hidden="true"><use href="#art-skyline" /></svg>
+                  <span class="event__date"><b>12</b><span>Des</span></span>
+                </div>
+                <div class="event__body">
+                  <span class="event__tag">Kajian Rutin</span>
+                  <span class="event__title">Kajian Kitab Tauhid</span>
+                  <span class="event__meta"><svg class="i"><use href="#i-pin" /></svg>Masjid Markaz Sunnah</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="widget">
+        <h2>Home Screen Widget</h2>
+        <p class="sub">
+          Spesifikasi widget layar utama untuk <strong>Android (Jetpack Glance)</strong>,
+          <strong>Flutter (<code>home_widget</code>)</strong>, dan <strong>iOS (WidgetKit)</strong>.
+          Menggunakan radius konsentris (<code>24 dp</code> luar · <code>12 dp</code> pill dalam) dan
+          batas <code>maxLines = 3–4</code> agar rapi di berbagai launcher.
+        </p>
+
+        <div class="ds-cols">
+          <div class="ds-panel">
+            <h3>Varian Signature Navy (4×2 · Rekomendasi Utama)</h3>
+            <div class="hs-widget hs-widget--navy" style="margin-top:10px">
+              <div class="hs-widget__top">
+                <span class="hs-widget__pill hs-widget__pill--label"><svg class="i" style="width:14px;height:14px"><use href="#i-heart" /></svg>Hadis Hari Ini</span>
+                <span class="hs-widget__pill hs-widget__pill--cta">Baca<svg class="i" style="width:14px;height:14px"><use href="#i-chevron-right" /></svg></span>
+              </div>
+              <p class="hs-widget__quote">“Barangsiapa menempuh suatu jalan untuk mencari ilmu, maka Allah akan mudahkan baginya jalan menuju surga.”</p>
+              <div class="hs-widget__foot">
+                <span>HR. Muslim: 2699</span>
+                <span class="hs-widget__share" aria-label="Bagikan"><svg class="i" style="width:16px;height:16px"><use href="#i-share" /></svg></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-panel">
+            <h3>Varian Terang (4×2 · Adaptif Tema Terang)</h3>
+            <div class="hs-widget hs-widget--light" style="margin-top:10px">
+              <div class="hs-widget__top">
+                <span class="hs-widget__pill hs-widget__pill--label"><svg class="i" style="width:14px;height:14px"><use href="#i-heart" /></svg>Hadis Hari Ini</span>
+                <span class="hs-widget__pill hs-widget__pill--cta">Baca<svg class="i" style="width:14px;height:14px"><use href="#i-chevron-right" /></svg></span>
+              </div>
+              <p class="hs-widget__quote">“Barangsiapa menempuh suatu jalan untuk mencari ilmu, maka Allah akan mudahkan baginya jalan menuju surga.”</p>
+              <div class="hs-widget__foot">
+                <span>HR. Muslim: 2699</span>
+                <span class="hs-widget__share" aria-label="Bagikan"><svg class="i" style="width:16px;height:16px"><use href="#i-share" /></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>Catatan Lintas Platform:</b> Di Android 12+ pakai <code>@android:dimen/system_app_widget_background_radius</code>
+          (fallback <code>24 dp</code>). Karena <code>RemoteViews</code>/Glance tidak mendukung <code>FontFamily</code> kustom
+          sepenuhnya, gunakan font sistem bawaan untuk teks Latin di widget; seluruh aksi ketuk (<code>Baca ›</code>,
+          <code>Share</code>, dan badan kartu) wajib membuka <em>deep link</em> langsung ke detail hadits/artikel terkait.
+        </div>
+      </section>
+
+      <section class="ds-section" id="layout">
+        <h2>Layout mobile, ikonografi &amp; aksesibilitas</h2>
+        <p class="sub">Metrik baku untuk Flutter (<code>dp/sp</code>) dan Jetpack Compose (<code>dp/sp</code>).</p>
+
+        <div class="ds-cols">
+          <div class="ds-panel">
+            <h3>Metrik Layar Mobile</h3>
+            <table class="ds-table">
+              <thead><tr><th>Elemen</th><th>Nilai Baku</th></tr></thead>
+              <tbody>
+                <tr><td>Margin tepi layar (gutter)</td><td><code>16 dp</code></td></tr>
+                <tr><td>Jarak antar kartu / bagian</td><td><code>12 dp</code> / <code>16 dp</code></td></tr>
+                <tr><td>Padding internal kartu</td><td><code>14–16 dp</code></td></tr>
+                <tr><td>Top App Bar / Bottom Nav</td><td><code>56 dp</code> / <code>64 dp</code> + safe area</td></tr>
+                <tr><td>Target sentuh minimum</td><td><code>44–48 dp</code></td></tr>
+                <tr><td>Ukuran ikon baku</td><td><code>16 / 20 / 24 dp</code> · stroke <code>1.8</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="ds-panel">
+            <h3>Pustaka Ikon (Stroke 1.8, Rounded)</h3>
+            <p style="font-size:11.5px;color:var(--muted)">Gunakan <strong>Lucide</strong> atau <strong>Material Symbols Rounded</strong> (weight 400–500) secara seragam.</p>
+            <div class="icon-grid">
+              <div class="icon-cell"><svg class="i"><use href="#i-home" /></svg>home</div>
+              <div class="icon-cell"><svg class="i"><use href="#i-book" /></svg>book</div>
+              <div class="icon-cell"><svg class="i"><use href="#i-headphones" /></svg>audio</div>
+              <div class="icon-cell"><svg class="i"><use href="#i-bookmark" /></svg>save</div>
+              <div class="icon-cell"><svg class="i"><use href="#i-search" /></svg>search</div>
+              <div class="icon-cell"><svg class="i"><use href="#i-bell" /></svg>alert</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="ds-foot">
+        <span>Markaz Sunnah · Design System v2.0 · Menebar Sunnah Menuai Hikmah</span>
+        <span>Kontrak Mobile (Flutter &amp; Jetpack Compose) · Sumber: <code>logo/</code> &amp; <code>markazsunnah.com</code></span>
+      </footer>
+    </main>
+
+    <script>
+      const btn = document.getElementById("dsTheme");
+      const brandLogo = document.getElementById("dsBrandLogo");
+      btn.addEventListener("click", () => {
+        const dark = document.documentElement.dataset.theme !== "dark";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.getElementById("dsThemeLabel").textContent = dark ? "Mode terang" : "Mode gelap";
+        btn.setAttribute("aria-pressed", String(dark));
+        btn.querySelector("use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
+        if (brandLogo) {
+          brandLogo.src = dark ? "assets/img/cropped-Logo1-dark.png" : "assets/img/cropped-Logo1.png";
+          brandLogo.style.background = dark ? "#060d18" : "#fff";
+        }
+      });
+    </script>
+  </body>
+</html>

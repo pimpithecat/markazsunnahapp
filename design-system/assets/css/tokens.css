@@ -1,0 +1,187 @@
+/* ==========================================================================
+   Markaz Sunnah App — Design Tokens  (KANONIK · v2.0 — Mobile Production)
+   Diekstrak langsung dari logo resmi Markaz Sunnah & situs markazsunnah.com:
+   1. Primary — Kitab Navy       : #E8EEF6 -> #1E4D8C (AAA) -> #041E42 (Logo · AAA) -> #021229
+   2. Secondary — Sunnah Gold    : #FBF5E6 -> #DABC7E (Logo) -> #CC9D39 (Logo) -> #825D12 (AA)
+   3. Accent — Slate Steel       : #E6F2F5 -> #3B82A6 -> #1B5E7A (AAA) -> #0E3B50 (AAA)
+   4. Neutrals — Canvas & Ink    : #FFFFFF -> #F7F9FC -> #4E5D70 (AA) -> #0B1726 (AAA)
+   5. Semantic Status            : Success #146C43 · Warning #9A5B00 · Danger #B42318 · Info #175CD3
+   Tipografi (markazsunnah.com)  : Lusitana (Display/Editorial) · Open Sans (UI/Body) · Amiri (Arab)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Type — selaras dengan markazsunnah.com + 4 varian font Arab lokal */
+  --font-display: "Lusitana", Georgia, "Times New Roman", serif;
+  --font-body: "Open Sans", "Roboto", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Arial, sans-serif;
+  --font-arabic-mushaf-id: "LPMQ Isep Misbah", "Noto Naskh Arabic", serif;
+  --font-arabic-ui: "Noto Naskh Arabic", "Amiri", serif;
+  --font-arabic-classic: "Amiri", "Traditional Arabic", serif;
+  --font-arabic-madinah: "Uthman Taha Naskh", "Amiri", serif;
+  --font-arabic: var(--font-arabic-ui);
+
+  /* 4. Neutrals — Canvas & Ink (Terang -> Gelap) */
+  --ivory: #ffffff;
+  --bg: #ffffff;
+  --bg-elev: #f7f9fc;
+  --surface: #ffffff;
+  --surface-2: #eff3f8;
+  --muted: #4e5d70;
+  --ink-2: #334459;
+  --ink: #0b1726;
+  --line: rgba(4, 30, 66, 0.09);
+  --line-strong: rgba(4, 30, 66, 0.16);
+
+  /* 1. Primary — Kitab Navy (Terang -> Gelap) */
+  --brand-softer: #f3f6fb;
+  --brand-soft: #e8eef6;
+  --brand-ui: #1e4d8c;        /* Navy UI interaktif / tautan / hover (AAA 8.4:1) */
+  --brand-primary: #041e42;   /* Warna utama logo & tema web (AAA 16.5:1) */
+  --brand-strong: #031733;    /* Pressed state */
+  --brand-deep: #021229;      /* Hero gelap, kartu identitas (AAA 18.7:1) */
+  --brand: var(--brand-primary);
+
+  /* 2. Secondary — Sunnah & Hikmah Gold (Terang -> Gelap) */
+  --gold-soft: #fbf5e6;
+  --gold-brand: #dabc7e;      /* Warna asli lembaran kitab & .com (AAA 9.0:1 di atas navy) */
+  --gold-bright: #dabc7e;
+  --gold-tagline: #cc9d39;    /* Warna asli tagline "Menebar Sunnah Menuai Hikmah" */
+  --gold: #cc9d39;
+  --gold-ink: #825d12;        /* Turunan teks emas kontras AA (6.0:1 di atas putih) */
+
+  /* 3. Accent — Slate Steel (Terang -> Gelap) */
+  --accent-soft: #e6f2f5;
+  --accent-mid: #3b82a6;      /* Aksen grafis / indikator */
+  --accent-ui: #1b5e7a;       /* Aksen sekunder kontras AAA (7.2:1 di atas putih) */
+  --accent-deep: #0e3b50;     /* Kartu/gradien aksen gelap (AAA 11.9:1) */
+  --secondary-soft: var(--accent-soft);
+  --secondary-ui: var(--accent-ui);
+  --brand-teal: var(--accent-ui);
+
+  /* 5. Semantic Status — Feedback & Validasi (WCAG AA >= 5.0:1) */
+  --success: #146c43;         /* 6.5:1 di putih, 5.7:1 di soft */
+  --success-soft: #e7f5ee;
+  --warning: #9a5b00;         /* 5.4:1 di putih, 5.0:1 di soft */
+  --warning-soft: #fef5e6;
+  --danger: #b42318;          /* 6.6:1 di putih, 5.8:1 di soft */
+  --danger-soft: #fdecec;
+  --info: #175cd3;            /* 6.0:1 di putih, 5.3:1 di soft */
+  --info-soft: #eaf2fd;
+  --clay: var(--danger);
+  --clay-soft: var(--danger-soft);
+
+  /* States (Disabled & Skeleton) */
+  --disabled-bg: #eef2f7;
+  --disabled-ink: #8b99ab;
+  --skeleton-base: #e9eff6;
+  --skeleton-shine: #f6f9fc;
+
+  --white: #ffffff;
+  --on-brand: #f4f7fb;
+
+  /* Spacing & Mobile Layout Metrics (4dp/px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --gutter: 16px;
+  --touch-min: 44px;
+  --appbar-h: 56px;
+  --nav-h: 64px;
+
+  /* Radii */
+  --r-xs: 10px;
+  --r-sm: 14px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 30px;
+  --r-2xl: 36px;
+  --r-full: 999px;
+
+  /* Elevation */
+  --sh-sm: 0 1px 2px rgba(4, 30, 66, 0.05), 0 1px 1px rgba(4, 30, 66, 0.03);
+  --sh-md: 0 10px 30px -16px rgba(4, 30, 66, 0.24);
+  --sh-lg: 0 40px 80px -40px rgba(4, 30, 66, 0.45);
+  --sh-gold: 0 14px 30px -18px rgba(204, 157, 57, 0.48);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 0.34s;
+
+  /* Signature gradients */
+  --grad-hero: radial-gradient(120% 140% at 100% 0%, #143a6e 0%, #041e42 52%, #021229 100%);
+  --grad-gold: linear-gradient(135deg, #e6cf9b 0%, #dabc7e 45%, #cc9d39 100%);
+  --grad-paper: linear-gradient(180deg, #fcf7ea 0%, #f6ecd2 100%);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ivory: #060d18;
+  --bg: #060d18;
+  --bg-elev: #0b1526;
+  --surface: #0e1b2e;
+  --surface-2: #0c1728;
+  --ink: #edf2f8;
+  --ink-2: #b9c7da;
+  --muted: #899bb3;
+  --line: rgba(237, 242, 248, 0.09);
+  --line-strong: rgba(237, 242, 248, 0.16);
+
+  --brand-softer: rgba(123, 167, 224, 0.08);
+  --brand-soft: rgba(123, 167, 224, 0.16);
+  --brand-ui: #7ba7e0;        /* Kontras AA 7.0:1 di atas surface gelap */
+  --brand-primary: #041e42;
+  --brand-strong: #9cc0ec;
+  --brand-deep: #030811;
+  --brand: var(--brand-ui);
+
+  /* Di mode gelap, Sunnah Gold asli logo (#DABC7E) mencapai AAA 9.5:1 */
+  --gold-soft: rgba(218, 188, 126, 0.16);
+  --gold-brand: #dabc7e;
+  --gold-bright: #e8d2a0;
+  --gold-tagline: #dabc7e;
+  --gold: #dabc7e;
+  --gold-ink: #e8d2a0;
+
+  --accent-soft: rgba(99, 179, 209, 0.15);
+  --accent-mid: #63b3d1;
+  --accent-ui: #63b3d1;       /* Kontras AAA 7.3:1 di atas surface gelap */
+  --accent-deep: #0a2534;
+  --secondary-soft: var(--accent-soft);
+  --secondary-ui: var(--accent-ui);
+  --brand-teal: var(--accent-ui);
+
+  /* Semantic Status Dark Mode (AA/AAA di atas #0E1B2E) */
+  --success: #4fd196;         /* 9.0:1 */
+  --success-soft: rgba(79, 209, 150, 0.15);
+  --warning: #f5b841;         /* 9.7:1 */
+  --warning-soft: rgba(245, 184, 65, 0.15);
+  --danger: #f97066;          /* 6.2:1 */
+  --danger-soft: rgba(249, 112, 102, 0.16);
+  --info: #6da8f8;            /* 7.1:1 */
+  --info-soft: rgba(109, 168, 248, 0.16);
+  --clay: var(--danger);
+  --clay-soft: var(--danger-soft);
+
+  --disabled-bg: rgba(237, 242, 248, 0.06);
+  --disabled-ink: #5a6c82;
+  --skeleton-base: #13233b;
+  --skeleton-shine: #1c3152;
+
+  --on-brand: #041e42;
+
+  --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --sh-md: 0 14px 34px -20px rgba(0, 0, 0, 0.8);
+  --sh-lg: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
+  --sh-gold: 0 16px 34px -20px rgba(218, 188, 126, 0.3);
+
+  --grad-hero: radial-gradient(120% 140% at 100% 0%, #123361 0%, #041e42 52%, #030811 100%);
+  --grad-paper: linear-gradient(180deg, rgba(218, 188, 126, 0.14) 0%, rgba(218, 188, 126, 0.06) 100%);
+}

@@ -31,18 +31,14 @@ fun SectionEmptyMessage(
     message: String,
     horizontalPadding: Dp = 16.dp,
 ) {
-    Box(
+    com.alfaazplus.sunnah.ui.components.common.MarkazEmptyState(
+        title = message,
+        message = "",
+        iconRes = R.drawable.ic_bookmark,
         modifier = Modifier
             .padding(horizontal = horizontalPadding)
-            .border(1.dp, colorScheme.outlineVariant.alpha(0.6f), shapes.medium)
-            .padding(20.dp)
             .fillMaxWidth(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            message, style = MaterialTheme.typography.bodyMedium, color = colorScheme.onSurfaceVariant, textAlign = TextAlign.Center
-        )
-    }
+    )
 }
 
 @Composable

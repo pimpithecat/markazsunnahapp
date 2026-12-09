@@ -90,7 +90,7 @@ object NotificationUtils {
             channelId, channelName, NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = desc
-            lightColor = Color.GREEN
+            lightColor = 0xFFDABC7E.toInt()
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             vibrationPattern = longArrayOf(500, 500)
 
@@ -115,7 +115,8 @@ object NotificationUtils {
             .Builder(ctx, channelId)
             .apply {
                 setContentTitle("")
-                setSmallIcon(R.drawable.logo_icon)
+                setSmallIcon(R.drawable.ic_stat_markazsunnah)
+                setColor(0xFF041E42.toInt())
                 setContentText("")
             }
             .build()
@@ -139,7 +140,8 @@ object NotificationUtils {
             .Builder(ctx, CHANNEL_ID_DEFAULT)
             .apply {
                 setContentTitle(ctx.getString(R.string.last_crash_log))
-                setSmallIcon(R.drawable.logo_icon)
+                setSmallIcon(R.drawable.ic_stat_markazsunnah)
+                setColor(0xFF041E42.toInt())
                 setContentText(stackTraceString)
                 setStyle(
                     NotificationCompat

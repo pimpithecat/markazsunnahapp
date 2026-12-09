@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,7 @@ fun NoQuranAppAlert(isOpen: Boolean, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(15.dp),
         ) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Image(
                     painter = painterResource(R.drawable.logo_wahdahapp),
@@ -59,8 +60,7 @@ fun NoQuranAppAlert(isOpen: Boolean, onClose: () -> Unit) {
 
             Text(
                 text = stringResource(R.string.install_quranapp),
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
 

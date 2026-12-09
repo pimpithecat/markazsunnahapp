@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Markaz Sunnah — Local Bundled Static Fonts (Offline & Cross-Platform Ready)
+   Memakai file TTF statis per bobot agar 100% kompatibel di Web, Flutter,
+   dan Android/Compose (termasuk Android API < 26).
+   ========================================================================== */
+
+/* Latin — Display / Editorial (markazsunnah.com) */
+@font-face {
+  font-family: "Lusitana";
+  src: url("../fonts/Lusitana-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lusitana";
+  src: url("../fonts/Lusitana-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Latin — UI & Body (Static weights: 400, 600, 700, 800) */
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arab 1 — LPMQ Isep Misbah (Naskh Standar Indonesia · Kemenag) */
+@font-face {
+  font-family: "LPMQ Isep Misbah";
+  src: url("../fonts/LPMQ-IsepMisbah.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arab 2 — Noto Naskh Arabic (Static weights: 400, 600, 700) */
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("../fonts/NotoNaskhArabic-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("../fonts/NotoNaskhArabic-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("../fonts/NotoNaskhArabic-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arab 3 — Amiri (Naskh Klasik Bulaq) */
+@font-face {
+  font-family: "Amiri";
+  src: url("../fonts/Amiri-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Amiri";
+  src: url("../fonts/Amiri-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arab 4 — Uthman Taha Naskh (Naskh Mushaf Madinah · KFGQPC) */
+@font-face {
+  font-family: "Uthman Taha Naskh";
+  src: url("../fonts/UthmanTahaNaskh-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Uthman Taha Naskh";
+  src: url("../fonts/UthmanTahaNaskh-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

@@ -93,12 +93,13 @@ fun SingleUserCollectionScreen(
         .observeUserCollectionById(userCollectionId)
         .collectAsState(null)
 
-    val bgColor = remember(uCollection?.color) {
-        uCollection?.color?.let { Color(it.toColorInt()) } ?: Color.DarkGray
+    val fallbackHeaderColor = MaterialTheme.colorScheme.surfaceVariant
+    val bgColor = remember(uCollection?.color, fallbackHeaderColor) {
+        uCollection?.color?.let { Color(it.toColorInt()) } ?: fallbackHeaderColor
     }
 
     val isDarkHeader = bgColor.luminance() < 0.5f
-    val textColor = if (isDarkHeader) Color.White else Color.Black
+    val textColor = if (isDarkHeader) com.alfaazplus.sunnah.ui.theme.MarkazPalette.Canvas else com.alfaazplus.sunnah.ui.theme.MarkazPalette.BrandPrimary
     val isDarkTheme = ThemeUtils.observeDarkTheme()
 
     val view = LocalView.current
