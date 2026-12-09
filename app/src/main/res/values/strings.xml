@@ -384,4 +384,19 @@
     <string name="noResults">No results found</string>
     <string name="searchTips">Search for hadiths, books, or scholars</string>
     <string name="searchIndexingInProgress">Preparing hadith search. Results may be incomplete until indexing finishes.</string>
+    <string name="widget_description">Today’s selected hadith from MarkazSunnah, right on your home screen.</string>
+    <string name="widget_read">Read ></string>
+    <string name="widget_preview_excerpt">“Actions are but by intention, and every person will have what he intended.”</string>
+    <string name="widget_source_example">Sahih al-Bukhari : 1</string>
+    <string name="widget_home_screen">Home Screen Widget</string>
+    <string name="widget_promo_title">New: Hadith of the Day Widget</string>
+    <string name="widget_promo_desc">A daily hadith on your home screen. One tap to read.</string>
+    <string name="widget_install">Install Widget</string>
+    <string name="widget_later">Later</string>
+    <string name="widget_guide_title">Install Widget Manually</string>
+    <string name="widget_guide_desc">Your launcher does not support automatic pinning yet. Long-press an empty area on the home screen, choose Widgets, then select MarkazSunnah and Hadith of the Day.</string>
+    <string name="widget_guide_ok">Got it</string>
+    <string name="widget_pin_success">Hadith of the Day widget is ready to pin.</string>
+    <string name="widget_share">Share hadith</string>
+    <string name="widget_open">Read hadith</string>
 </resources>

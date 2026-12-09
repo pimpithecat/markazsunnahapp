@@ -61,6 +61,7 @@ import com.alfaazplus.sunnah.ui.helpers.NavigationHelper
 import com.alfaazplus.sunnah.ui.theme.alpha
 import com.alfaazplus.sunnah.ui.utils.extension.verticalFadingEdge
 import com.alfaazplus.sunnah.ui.utils.keys.Routes
+import com.alfaazplus.sunnah.widget.WidgetPinHelper
 
 private data class IndexMenuItemGroup(
     val items: List<IndexMenuItem>,
@@ -86,6 +87,15 @@ private fun getItems(extraItems: List<IndexMenuItem> = emptyList()): List<IndexM
     if (extraItems.isNotEmpty()) {
         groups += IndexMenuItemGroup(extraItems)
     }
+
+    groups += IndexMenuItemGroup(
+        listOf(
+            IndexMenuItem(
+                R.drawable.ic_widget, R.string.widget_home_screen,
+                onClick = { WidgetPinHelper.pinOrGuide(it) },
+            ),
+        )
+    )
 
     groups += listOf(
         IndexMenuItemGroup(

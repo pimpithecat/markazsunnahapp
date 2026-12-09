@@ -50,6 +50,26 @@
         </activity>
 
         <activity android:name=".ui.activities.OnboardingActivity" />
+
+        <activity
+                android:name=".widget.WidgetGuideActivity"
+                android:exported="false"
+                android:theme="@style/Theme.MarkazSunnah" />
+
+        <receiver
+                android:name=".widget.WidgetShareReceiver"
+                android:exported="false" />
+
+        <receiver
+                android:name=".widget.HadithOfTheDayWidgetReceiver"
+                android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                    android:name="android.appwidget.provider"
+                    android:resource="@xml/hadith_of_the_day_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

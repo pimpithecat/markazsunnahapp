@@ -7,7 +7,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +26,8 @@ import com.alfaazplus.sunnah.ui.components.reader.SettingUpOverlay
 import com.alfaazplus.sunnah.ui.safeNavigate
 import com.alfaazplus.sunnah.ui.utils.keys.Routes
 import com.alfaazplus.sunnah.ui.viewModels.HadithSetupViewModel
+import com.alfaazplus.sunnah.widget.WidgetPinHelper
+import com.alfaazplus.sunnah.widget.WidgetPromoSheet
 import kotlinx.coroutines.launch
 
 @Composable
@@ -35,6 +40,16 @@ private fun Content() {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
+
+    var showWidgetPromo by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences("widget_promo", android.content.Context.MODE_PRIVATE)
+        val alreadyShown = prefs.getBoolean("shown", false)
+        if (!alreadyShown && !WidgetPinHelper.hasWidgets(context)) {
+            showWidgetPromo = true
+        }
+        prefs.edit().putBoolean("shown", true).apply()
+    }
 
     // The hadith database import is only required for the hadith tab. Triggering it from here
     // (instead of from the tab content) keeps the import running while the user swipes away,
@@ -107,6 +122,15 @@ private fun Content() {
 
         MainBottomNavigationBar(pagerState = pagerState)
     }
+
+    WidgetPromoSheet(
+        isOpen = showWidgetPromo,
+        onDismiss = { showWidgetPromo = false },
+        onInstall = {
+            WidgetPinHelper.pinOrGuide(context)
+            showWidgetPromo = false
+        },
+    )
 }
 
 @Composable

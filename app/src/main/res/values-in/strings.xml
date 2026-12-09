@@ -354,4 +354,19 @@
     <string name="noResults">Tidak ada hasil yang ditemukan</string>
     <string name="searchTips">Cari hadis, kitab, atau ulama</string>
     <string name="searchIndexingInProgress">Menyiapkan pencarian hadis. Hasil mungkin belum lengkap hingga indeksasi selesai.</string>
+    <string name="widget_description">Hadis pilihan hari ini dari MarkazSunnah, langsung di layar utama Anda.</string>
+    <string name="widget_read">Baca ></string>
+    <string name="widget_preview_excerpt">“Sesungguhnya amal itu tergantung niatnya, dan setiap orang mendapat sesuai apa yang diniatkan.”</string>
+    <string name="widget_source_example">Sahih al-Bukhari : 1</string>
+    <string name="widget_home_screen">Widget Layar Utama</string>
+    <string name="widget_promo_title">Baru: Widget Hadis Hari Ini</string>
+    <string name="widget_promo_desc">Hadis pilihan setiap hari, langsung di layar utama. Satu ketuk untuk membaca.</string>
+    <string name="widget_install">Pasang Widget</string>
+    <string name="widget_later">Nanti saja</string>
+    <string name="widget_guide_title">Pasang Widget Manual</string>
+    <string name="widget_guide_desc">Launcher Anda belum mendukung pemasangan otomatis. Tekan lama area kosong di layar utama, pilih Widget, lalu pilih MarkazSunnah dan Hadis Hari Ini.</string>
+    <string name="widget_guide_ok">Mengerti</string>
+    <string name="widget_pin_success">Widget Hadis Hari Ini siap dipasang.</string>
+    <string name="widget_share">Bagikan hadis</string>
+    <string name="widget_open">Baca hadis</string>
 </resources>

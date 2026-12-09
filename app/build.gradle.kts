@@ -192,6 +192,7 @@ dependencies {
     implementation(libs.kotlinxRetrofit)
     implementation(libs.guava)
     implementation(libs.coil.compose)
+    implementation(libs.glance.appwidget)
     implementation(libs.paging)
     implementation(libs.pagingCompose)
     implementation(libs.androidx.room3.paging)

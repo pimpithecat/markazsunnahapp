@@ -26,6 +26,8 @@ import com.alfaazplus.sunnah.ui.utils.keys.Routes
 import com.alfaazplus.sunnah.ui.utils.notification.NotificationUtils.CHANNEL_ID_HOTD
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferences
 import com.alfaazplus.sunnah.ui.utils.shared_preference.DataStoreManager
+import com.alfaazplus.sunnah.widget.HadithOfTheDayWidget
+import androidx.glance.appwidget.updateAll
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +68,7 @@ class HadithOfTheDayWorker @AssistedInject constructor(
         }
 
         val hotd = HadithHelper.getHadithOfTheDay(repo) ?: return@withContext Result.failure()
+        HadithOfTheDayWidget().updateAll(applicationContext)
         val translationLangCode = ReaderPreferences.getHadithTranslation()
 
         if (sendNotification(hotd, translationLangCode)) {

@@ -18,6 +18,8 @@ import com.alfaazplus.sunnah.ui.utils.reader.LocaleTranslationDefaults
 import com.alfaazplus.sunnah.ui.utils.shared_preference.DataStoreManager
 import com.alfaazplus.sunnah.ui.utils.syarah.SyarahLinkStore
 import com.alfaazplus.sunnah.ui.utils.workers.HadithOfTheDayScheduler
+import com.alfaazplus.sunnah.widget.HadithOfTheDayWidget
+import androidx.glance.appwidget.updateAll
 import com.alfaazplus.sunnah.ui.utils.workers.NewArticleNotificationScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -74,6 +76,10 @@ class SunnahApp : Application(), Configuration.Provider {
 
         appScope.launch {
             SyarahLinkStore.refresh(this@SunnahApp)
+        }
+
+        appScope.launch {
+            HadithOfTheDayWidget().updateAll(this@SunnahApp)
         }
 
         appScope.launch {
