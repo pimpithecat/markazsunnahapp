@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.ui.screens.main
 
+import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import com.alfaazplus.sunnah.ui.utils.keys.Routes
 @Composable
 fun HomeScreen() {
     val navController = LocalNavHostController.current
+    val isDarkTheme = ThemeUtils.observeDarkTheme()
 
     Scaffold(
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(
@@ -51,7 +53,9 @@ fun HomeScreen() {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Image(
-                            painter = painterResource(R.drawable.logo_markaz),
+                            painter = painterResource(
+                                if (isDarkTheme) R.drawable.cropped_logo1_dark else R.drawable.cropped_logo1
+                            ),
                             contentDescription = stringResource(R.string.app_name),
                             modifier = Modifier.size(32.dp),
                         )

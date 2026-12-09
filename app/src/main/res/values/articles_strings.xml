@@ -12,7 +12,7 @@
     <string name="articles_open_categories">Article categories</string>
     <string name="articles_saved_title">Saved Articles</string>
     <string name="articles_open_saved">Saved articles</string>
-    <string name="articles_saved_empty">No saved articles yet. Open an article and tap the bookmark icon to save it for offline reading.</string>
+    <string name="articles_saved_empty">No saved articles yet</string>
     <string name="articles_save">Save article</string>
     <string name="articles_saved_remove">Remove from saved</string>
     <string name="articles_offline_notice">You are viewing a saved offline copy.</string>
@@ -31,5 +31,6 @@
         <item quantity="other">%d articles</item>
     </plurals>
     <string name="articles_category_empty_desc">Try again later or refresh the page.</string>
-    <string name="articles_saved_empty_desc">Saved articles will appear here.</string>
+    <string name="articles_saved_empty_desc">Tap the bookmark icon on an article to read it again offline.</string>
+    <string name="articles_saved_explore">Explore articles</string>
 </resources>

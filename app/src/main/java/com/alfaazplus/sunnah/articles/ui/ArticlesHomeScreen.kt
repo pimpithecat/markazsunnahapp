@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import com.alfaazplus.sunnah.ui.theme.MarkazShapes
 
 import androidx.compose.foundation.background
@@ -68,6 +69,7 @@ fun ArticlesHomeScreen(
     val viewModel: ArticlesViewModel = viewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    val isDarkTheme = ThemeUtils.observeDarkTheme()
 
     LaunchedEffect(Unit) {
         viewModel.start(context)
@@ -100,7 +102,9 @@ fun ArticlesHomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         androidx.compose.foundation.Image(
-                            painter = painterResource(R.drawable.logo_markaz),
+                            painter = painterResource(
+                                if (isDarkTheme) R.drawable.cropped_logo1_dark else R.drawable.cropped_logo1
+                            ),
                             contentDescription = stringResource(R.string.app_name),
                             modifier = Modifier.size(32.dp),
                         )
@@ -197,6 +201,7 @@ fun ArticlesHomeScreen(
                                     end = 16.dp,
                                     bottom = 24.dp,
                                 ),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 items(state.articles, key = { it.id }) { article ->
                                     ArticleCard(

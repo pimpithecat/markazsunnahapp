@@ -84,6 +84,11 @@ fun SavedArticlesScreen() {
                 bookmarks.isEmpty() -> {
                     SavedArticlesEmptyState(
                         modifier = Modifier.align(Alignment.Center),
+                        onExplore = {
+                            if (!navController.popBackStack(Routes.MAIN, false)) {
+                                navController.safeNavigate(Routes.MAIN)
+                            }
+                        },
                     )
                 }
 
@@ -211,11 +216,16 @@ private fun SavedArticleCard(
 }
 
 @Composable
-private fun SavedArticlesEmptyState(modifier: Modifier = Modifier) {
+private fun SavedArticlesEmptyState(
+    modifier: Modifier = Modifier,
+    onExplore: () -> Unit,
+) {
     MarkazEmptyState(
         title = stringResource(R.string.articles_saved_empty),
         message = stringResource(R.string.articles_saved_empty_desc),
         iconRes = R.drawable.ic_bookmark,
+        actionLabel = stringResource(R.string.articles_saved_explore),
+        onAction = onExplore,
         modifier = modifier,
     )
 }

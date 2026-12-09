@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.alfaazplus.sunnah.R
 import com.alfaazplus.sunnah.ui.theme.LocalMarkazColors
 import com.alfaazplus.sunnah.ui.theme.MarkazMetrics
@@ -105,19 +109,28 @@ fun MarkazChip(
     modifier: Modifier = Modifier,
     containerColor: Color? = null,
     contentColor: Color? = null,
+    compact: Boolean = false,
 ) {
     val colors = LocalMarkazColors.current
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = contentColor ?: colors.brandUi,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+    Box(
         modifier = modifier
+            .height(if (compact) 24.dp else 28.dp)
             .clip(MarkazPillShape)
             .background(containerColor ?: colors.brandSoft)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-    )
+            .padding(horizontal = if (compact) 8.dp else 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = if (compact) 10.sp else 11.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = contentColor ?: colors.brandUi,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable
@@ -133,6 +146,8 @@ fun MarkazEmptyState(
     val colors = LocalMarkazColors.current
     Column(
         modifier = modifier
+            .padding(horizontal = 24.dp)
+            .widthIn(max = 340.dp)
             .fillMaxWidth()
             .clip(MarkazShapes.medium)
             .background(MaterialTheme.colorScheme.surface)
@@ -166,20 +181,35 @@ fun MarkazEmptyState(
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+            ),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         if (message.isNotBlank()) {
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                ),
                 color = colors.ink2,
                 textAlign = TextAlign.Center,
             )
         }
         if (actionLabel != null && onAction != null) {
-            TextButton(onClick = onAction) {
+            FilledTonalButton(
+                onClick = onAction,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = colors.brandSoft,
+                    contentColor = colors.brandUi,
+                ),
+            ) {
                 Text(actionLabel)
             }
         }

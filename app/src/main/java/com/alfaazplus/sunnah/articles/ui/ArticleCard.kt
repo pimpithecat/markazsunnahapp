@@ -59,57 +59,61 @@ fun ArticleCard(article: ArticleSummary, onClick: () -> Unit) {
             .background(colorScheme.surface)
             .border(1.dp, colors.line, MarkazShapes.medium)
             .clickable(onClick = onClick)
-            .padding(16.dp),
+            .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             article.categories.firstOrNull()?.let { category ->
                 MarkazChip(
                     text = category.uppercase(),
                     containerColor = colors.brandSoft,
                     contentColor = colors.brandUi,
+                    compact = true,
                 )
             }
 
             Text(
                 text = article.title,
-                style = MaterialTheme.typography.titleMedium.copy(
+                style = MaterialTheme.typography.titleSmall.copy(
                     fontFamily = Lusitana,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    lineHeight = 23.sp,
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
                 ),
                 color = colorScheme.onSurface,
-                maxLines = 3,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
             )
 
             if (article.excerpt.isNotBlank()) {
                 Text(
                     text = article.excerpt,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontSize = 12.5.sp,
+                        lineHeight = 18.sp,
+                    ),
                     color = colors.ink2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 6.dp),
                 )
             }
 
             Text(
                 text = formatArticleDate(article.date),
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.ink2.copy(alpha = 0.8f),
-                modifier = Modifier.padding(top = 10.dp),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                color = colors.ink2,
             )
         }
 
         article.imageUrl?.let { imageUrl ->
             Box(
                 modifier = Modifier
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(MarkazRadius.sm))
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(colorScheme.surfaceVariant),
             ) {
                 AsyncImage(
@@ -167,7 +171,7 @@ fun ArticleCardSkeleton(modifier: Modifier = Modifier) {
             .clip(MarkazShapes.medium)
             .background(colorScheme.surface)
             .border(1.dp, colors.line, MarkazShapes.medium)
-            .padding(16.dp),
+            .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
