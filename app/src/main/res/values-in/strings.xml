@@ -369,4 +369,5 @@
     <string name="widget_pin_success">Widget Hadis Hari Ini siap dipasang.</string>
     <string name="widget_share">Bagikan hadis</string>
     <string name="widget_open">Baca hadis</string>
+    <string name="read">Baca</string>
 </resources>

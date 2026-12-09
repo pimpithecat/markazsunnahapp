@@ -58,6 +58,7 @@ object ArticleRepository {
         val articles = posts.map { post ->
             val image = media[post.featuredMedia]
                 ?: post.embedded?.featuredMedia?.firstOrNull()?.preferredCardImageUrl()
+                ?: post.yoastHeadJson?.ogImage?.firstOrNull()?.url?.takeIf { it.isNotBlank() }
 
             ArticleSummary(
                 id = post.id,
@@ -95,6 +96,7 @@ object ArticleRepository {
         val embeddedMedia = post.embedded?.featuredMedia?.firstOrNull()
         val image = embeddedMedia?.preferredHeroImageUrl()
             ?: fetchMediaById(post.featuredMedia)?.preferredHeroImageUrl()
+            ?: post.yoastHeadJson?.ogImage?.firstOrNull()?.url?.takeIf { it.isNotBlank() }
 
         // Video posts have no readable REST content; the YouTube iframe only
         // exists in the rendered page. Cache the extracted id per article.

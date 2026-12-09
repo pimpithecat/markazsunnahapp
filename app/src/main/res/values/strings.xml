@@ -399,4 +399,5 @@
     <string name="widget_pin_success">Hadith of the Day widget is ready to pin.</string>
     <string name="widget_share">Share hadith</string>
     <string name="widget_open">Read hadith</string>
+    <string name="read">Read</string>
 </resources>

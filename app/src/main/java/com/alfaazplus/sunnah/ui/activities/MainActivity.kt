@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import com.alfaazplus.sunnah.ui.MainApp
 import com.alfaazplus.sunnah.ui.activities.base.BaseActivity
 import com.alfaazplus.sunnah.ui.theme.SunnahAppTheme
+import com.alfaazplus.sunnah.ui.utils.keys.Keys
 import com.alfaazplus.sunnah.ui.utils.shared_preference.SPAppActions
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +24,9 @@ class MainActivity : BaseActivity() {
             return
         }
 
-        intentFlow.value = intent
+        val navIntent = intent?.let { Intent(it) }
+        intentFlow.value = navIntent
+        clearDeepLink(intent)
 
         setContent {
             SunnahAppTheme { MainApp(intentFlow) }
@@ -33,6 +36,13 @@ class MainActivity : BaseActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         this.intent = intent
-        intentFlow.value = intent
+        val navIntent = Intent(intent)
+        intentFlow.value = navIntent
+        clearDeepLink(intent)
+    }
+
+    private fun clearDeepLink(intent: Intent?) {
+        intent?.removeExtra(Keys.NAV_DESTINATION)
+        intent?.data = null
     }
 }

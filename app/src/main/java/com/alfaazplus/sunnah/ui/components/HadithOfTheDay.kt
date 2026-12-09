@@ -319,7 +319,7 @@ private fun ReadButton(
             ),
         ) {
             Text(
-                text = "Read",
+                text = stringResource(R.string.read),
                 style = MaterialTheme.typography.labelMedium,
             )
             Icon(

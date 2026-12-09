@@ -6,6 +6,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 object HadithOfTheDayScheduler {
@@ -13,14 +14,28 @@ object HadithOfTheDayScheduler {
     private const val UNIQUE_IMMEDIATE_WORK = "hotd_reminder_immediate"
 
     /**
-     * Runs four times a day so Android gets several chances to wake the app
-     * outside Doze. The worker itself only posts once per calendar day.
+     * Runs once per day around 07:00 local time. WorkManager may use the
+     * one-hour flex window, but the worker itself also guards once per day.
      */
     fun scheduleDailyNotification(context: Context) {
+        val now = Calendar.getInstance()
+        val next = (now.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 7)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (!after(now)) add(Calendar.DAY_OF_YEAR, 1)
+        }
+        val initialDelay = (next.timeInMillis - now.timeInMillis).coerceAtLeast(0L)
+
         val workRequest = PeriodicWorkRequestBuilder<HadithOfTheDayWorker>(
-            repeatInterval = 6,
+            repeatInterval = 24,
             repeatIntervalTimeUnit = TimeUnit.HOURS,
-        ).build()
+            flexTimeInterval = 1,
+            flexTimeIntervalUnit = TimeUnit.HOURS,
+        )
+            .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+            .build()
 
         WorkManager
             .getInstance(context.applicationContext)

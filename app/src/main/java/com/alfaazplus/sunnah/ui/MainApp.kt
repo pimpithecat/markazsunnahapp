@@ -1,6 +1,7 @@
 package com.alfaazplus.sunnah.ui
 
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
@@ -44,7 +45,7 @@ import com.alfaazplus.sunnah.ui.screens.settings.SettingsThemeScreen
 import com.alfaazplus.sunnah.ui.screens.settings.SettingsTranslationsScreen
 import com.alfaazplus.sunnah.ui.utils.keys.Keys
 import com.alfaazplus.sunnah.ui.utils.keys.Routes
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 val enterTransition = slideInHorizontally(
     initialOffsetX = { fullWidth -> fullWidth }, animationSpec = tween(durationMillis = 100)
@@ -85,18 +86,35 @@ private fun NavGraphBuilder.route(
 }
 
 @Composable
-fun MainApp(intentFlow: StateFlow<Intent?>) {
+fun MainApp(intentFlow: MutableStateFlow<Intent?>) {
     val navController = rememberNavController()
     val intentState = intentFlow.collectAsState(initial = null)
 
     LaunchedEffect(intentState.value) {
         val startDestination = intentState.value?.getStringExtra(Keys.NAV_DESTINATION)
 
-        if (startDestination != null) {
-            navController.navigate(startDestination) {
-                launchSingleTop = true
-                restoreState = true
+        if (!startDestination.isNullOrBlank()) {
+            val base = startDestination.substringBefore('?')
+            val entry = navController.currentBackStackEntry
+            val currentBase = entry?.destination?.route?.substringBefore('?')
+            val alreadyThere = if (base == Routes.READER().substringBefore('?')) {
+                val uri = Uri.parse("app://$startDestination")
+                currentBase == base &&
+                    entry?.arguments?.getString(Keys.BOOK_ID) == uri.getQueryParameter(Keys.BOOK_ID) &&
+                    entry?.arguments?.getString(Keys.HADITH_ID) == uri.getQueryParameter(Keys.HADITH_ID)
+            } else {
+                currentBase == base
             }
+
+            if (!alreadyThere) {
+                navController.navigate(startDestination) {
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+            // Consume the deep link so an Activity recreation (e.g. theme
+            // change) cannot replay the same navigation.
+            intentFlow.value = null
         }
     }
 

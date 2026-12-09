@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import com.alfaazplus.sunnah.ui.components.common.MarkazSkeleton
 import com.alfaazplus.sunnah.ui.theme.LocalMarkazColors
 import com.alfaazplus.sunnah.ui.theme.MarkazShapes
 import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
@@ -321,12 +322,11 @@ private fun ArticleDetailSkeleton(modifier: Modifier = Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
+        MarkazSkeleton(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .clip(MarkazShapes.small)
-                .background(colorScheme.surfaceVariant.copy(alpha = 0.7f)),
+                .aspectRatio(16f / 9f),
+            shape = MarkazShapes.small,
         )
 
         Spacer(modifier = Modifier.height(2.dp))
@@ -348,12 +348,11 @@ private fun ArticleDetailSkeleton(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SkeletonLine(fraction: Float, height: Dp) {
-    Box(
+    MarkazSkeleton(
         modifier = Modifier
             .fillMaxWidth(fraction)
-            .height(height)
-            .clip(MarkazPillShape)
-            .background(colorScheme.outlineVariant.copy(alpha = 0.35f)),
+            .height(height),
+        shape = MarkazPillShape,
     )
 }
 

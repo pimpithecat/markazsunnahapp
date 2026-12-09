@@ -62,10 +62,13 @@ fun ArticleCategoriesScreen() {
         ) {
             when {
                 state.isLoading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = colorScheme.primary,
-                    )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(6) { ArticleCardSkeleton() }
+                    }
                 }
 
                 state.error != null && state.categories.isEmpty() -> {

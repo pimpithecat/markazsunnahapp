@@ -119,7 +119,12 @@ fun ArticleSearchScreen() {
                     }
 
                     !state.hasLoaded || isDebouncing -> {
-                        CircularProgressIndicator(color = colorScheme.primary)
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            repeat(3) { ArticleCardSkeleton() }
+                        }
                     }
 
                     else -> {

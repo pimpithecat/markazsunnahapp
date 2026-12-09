@@ -84,8 +84,10 @@ class NewArticleNotificationWorker @AssistedInject constructor(
             }
 
             if (latestPost.id > lastPostId) {
-                sendNotification(latestPost.id, latestPost.title.rendered)
-                storeBaseline(prefs, latestPost.id, latestPost.date)
+                val notified = sendNotification(latestPost.id, latestPost.title.rendered)
+                if (notified) {
+                    storeBaseline(prefs, latestPost.id, latestPost.date)
+                }
             }
 
             Result.success()
@@ -109,7 +111,7 @@ class NewArticleNotificationWorker @AssistedInject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    private fun sendNotification(postId: Int, rawTitle: String) {
+    private fun sendNotification(postId: Int, rawTitle: String): Boolean {
         val context = applicationContext
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -118,12 +120,12 @@ class NewArticleNotificationWorker @AssistedInject constructor(
                 Manifest.permission.POST_NOTIFICATIONS,
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            return
+            return false
         }
 
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) {
-            return
+            return false
         }
 
         val title = rawTitle.parseAsHtml().toString().trim()
@@ -145,15 +147,18 @@ class NewArticleNotificationWorker @AssistedInject constructor(
             .Builder(context, CHANNEL_ID_NEW_ARTICLES)
             .setContentTitle(title)
             .setContentText(context.getString(R.string.new_article_published))
-            .setSmallIcon(R.drawable.logo_icon)
+            .setSmallIcon(R.drawable.ic_stat_markazsunnah)
+            .setColor(0xFF041E42.toInt())
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
 
-        try {
+        return try {
             manager.notify(NOTIFICATION_ID, notification)
+            true
         } catch (e: SecurityException) {
             // Permission could have been revoked between the check and notify.
+            false
         }
     }
 }

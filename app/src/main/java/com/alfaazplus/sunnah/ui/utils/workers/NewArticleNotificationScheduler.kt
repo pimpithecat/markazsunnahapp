@@ -32,8 +32,8 @@ object NewArticleNotificationScheduler {
             .getInstance(context.applicationContext)
             .enqueueUniquePeriodicWork(
                 UNIQUE_PERIODIC_WORK,
-                // UPDATE so existing installs move from the old 1-hour schedule.
-                ExistingPeriodicWorkPolicy.UPDATE,
+                // Keep the existing periodic timer across app launches.
+                ExistingPeriodicWorkPolicy.KEEP,
                 workRequest,
             )
     }

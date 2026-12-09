@@ -20,6 +20,17 @@ data class WpPostDto(
     @SerialName("featured_media") val featuredMedia: Int = 0,
     val categories: List<Int> = emptyList(),
     @SerialName("_embedded") val embedded: WpEmbeddedDto? = null,
+    @SerialName("yoast_head_json") val yoastHeadJson: WpYoastHeadJsonDto? = null,
+)
+
+@Serializable
+data class WpYoastHeadJsonDto(
+    @SerialName("og_image") val ogImage: List<WpOgImageDto> = emptyList(),
+)
+
+@Serializable
+data class WpOgImageDto(
+    val url: String = "",
 )
 
 @Serializable
