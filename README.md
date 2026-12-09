@@ -1,7 +1,8 @@
 # MarkazSunnah — Android
 
-Aplikasi Android resmi **Markazsunnah.com**: beranda artikel kajian, pencarian hadis,
-pembaca hadis, dan penanda bacaan.
+Aplikasi Android resmi **Markazsunnah.com**: beranda artikel kajian, widget
+**Hadis Hari Ini** di layar utama, pencarian hadis, pembaca hadis, dan penanda
+bacaan.
 
 Aplikasi ini merupakan fork dari [SunnahApp](https://github.com/AlfaazPlus/SunnahApp)
 oleh Faisal Khan, yang dirilis di bawah lisensi **GPL-3.0**. Seluruh kode pada
@@ -9,21 +10,38 @@ repositori ini juga dilisensikan dengan GPL-3.0; lihat [`LICENSE`](LICENSE).
 
 ## Status fitur
 
-- **Beranda artikel** — feed artikel terbaru dari WordPress `markazsunnah.com`,
-  lengkap dengan gambar utama, kategori, ringkasan, dan tanggal.
-- **Detail artikel** — dirender lewat WebView dengan tipografi yang nyaman,
-  dukungan teks Arab RTL yang konsisten, tautan keluar, dan tombol bagikan.
+- **Design System v2.0** — tema resmi MarkazSunnah (Kitab Navy + Sunnah Gold),
+  Lusitana/Open Sans, empat font Arab (LPMQ, Noto Naskh, Amiri, Uthman Taha),
+  mode terang/gelap, kartu, segmented tab, bottom sheet, skeleton/empty/error
+  state, dan adaptive app icon putih bersih.
+- **Beranda artikel** — feed artikel terbaru dari WordPress `markazsunnah.com`
+  dengan kartu bergaya editorial, kategori Gold Soft, penulis + tanggal, dan
+  gambar utama.
+- **Detail artikel** — WebView dengan token warna Design System, teks Arab RTL,
+  blok dalil bergaya kertas, gambar ber-aspect-ratio stabil, dan tombol bagikan.
 - **Kategori artikel** — daftar kategori beserta jumlah artikel; memilih kategori
   otomatis menyertakan seluruh subkategorinya.
 - **Pencarian artikel** — `orderby=relevance` plus title boost, sehingga judul
   yang cocok tampil lebih dulu.
 - **Bookmark offline artikel** — simpan HTML artikel ke perangkat, buka kembali
   tanpa jaringan, dan kelola dari layar “Artikel Tersimpan”.
+- **Widget Hadis Hari Ini** — widget Jetpack Glance responsif 4x2/4x3 (minimum
+  4x2, bisa diperbesar vertikal) dengan latar navy–gold, matan tanpa sanad,
+  ikon kitab MarkazSunnah, tombol Share di kanan atas, dan ketuk badan widget
+  untuk membuka detail hadits. Tersedia 1-tap pin, menu “Widget Layar Utama”,
+  serta promo sekali tampil.
 - **Video** — postingan video TagDiv/YouTube otomatis dimuat lewat halaman asli
   di WebView dengan dukungan fullscreen.
 - **Navigasi** — empat tab dengan ikon saja, dapat digeser (swipe) kiri/kanan.
-- **Hadis** — seluruh fitur SunnahApp: koleksi kitab, pembaca hadis, pencarian,
-  riwayat baca, penanda, dan koleksi pribadi.
+- **Hadis** — koleksi kitab, pembaca hadis, pencarian, riwayat baca, penanda,
+  dan koleksi pribadi.
+- **Pencarian Arab** — akurat dengan atau tanpa harakat; multi-kata memakai
+  semua kata secara default.
+- **Syarah MarkazSunnah** — tautan artikel syarah di reader, termasuk seluruh
+  42 hadis Arbain Nawawi. Mapping diperbarui otomatis dari resource host
+  (`syarah/links.json`) tanpa update APK.
+- **Notifikasi** — artikel baru dicek setiap 15 menit; pengingat hadis harian
+  dicek setiap 6 jam dengan pengaman sekali per hari.
 - **Terjemahan hadis Indonesia** — 30.153 hadis dalam Bahasa Indonesia dibundel
   di `assets/translations/in.pb.gz`, diimpor offline saat pengguna memilih
   Bahasa Indonesia.
@@ -31,11 +49,41 @@ repositori ini juga dilisensikan dengan GPL-3.0; lihat [`LICENSE`](LICENSE).
   Settings serta onboarding.
 - **Terjemahan hadis mengikuti bahasa** — terjemahan default mengikuti bahasa
   aplikasi/sistem sampai pengguna memilih sendiri.
-- **Tema** — mode terang/gelap, warna brand MarkazSunnah (navy & emas).
-- **Deep link internal** — artikel dibuka di layar native, bukan browser.
+- **Deep link internal** — artikel dan hadis dibuka di layar native, bukan
+  browser.
 
-Fitur berikutnya: notifikasi artikel baru, pencarian hadis lanjutan, dan
-integrasi tautan syarah hadis yang lebih terkurasi.
+## Design System
+
+Sumber kebenaran ada di [`design-system/`](design-system/):
+
+- `DESIGN.md` — spesifikasi lengkap dan contoh `MarkazTheme.kt`.
+- `tokens.json` — warna, tipografi, spasi, radius, dan metrik.
+- `design-system.html` — referensi visual komponen terang/gelap.
+- `assets/fonts/` dan `assets/img/` — font serta logo resmi.
+
+Implementasi Compose:
+
+- `ui/theme/Color.kt` — `MarkazLightColorScheme`, `MarkazDarkColorScheme`,
+  `MarkazExtendedColors`, dan `LocalMarkazColors`.
+- `ui/theme/Type.kt` — Lusitana, Open Sans, dan empat font Arab.
+- `ui/theme/Shape.kt` / `Dimens.kt` — radius dan metrik 4dp.
+- `ui/components/common/MarkazComponents.kt` — segmented tabs, chip, skeleton,
+  empty/error state.
+- `ui/components/content/MarkazContentComponents.kt` — blok dalil, audio
+  mini-player, dan brand lockup.
+
+## Widget Hadis Hari Ini
+
+- Implementasi: `widget/HadithOfTheDayWidget.kt` (Glance), receiver, dan
+  `WidgetShareReceiver`.
+- Data memakai sumber yang sama dengan kartu Hadis Hari Ini di aplikasi.
+- Teks widget memakai matan (tanpa sanad/narrator) dengan fallback aman.
+- Pembaruan: saat aplikasi dibuka, dari `HadithOfTheDayWorker`, dan
+  `updatePeriodMillis` harian.
+- Pin: menu “Widget Layar Utama” + promo satu kali; fallback panduan manual
+  lewat `WidgetGuideActivity`.
+- Provider: `res/xml/hadith_of_the_day_widget_info.xml` (minimum 4x2,
+  `resizeMode="vertical"`).
 
 ## Build
 
@@ -47,7 +95,15 @@ Prasyarat: JDK 17 dan Android SDK 36.
 
 APK debug dihasilkan di `app/build/outputs/apk/debug/`.
 
-Untuk build release, siapkan keystore dan konfigurasi signing terlebih dahulu.
+Untuk build release, siapkan keystore dan konfigurasi signing terlebih dahulu:
+
+```bash
+./gradlew :app:testDebugUnitTest
+./scripts/release.sh
+```
+
+Alur upload ke Google Play (internal lalu closed testing/alpha) dijelaskan di
+[`docs/RELEASE-AUTOMATION.md`](docs/RELEASE-AUTOMATION.md).
 
 ## Coba di PC (emulator)
 
@@ -95,6 +151,9 @@ app/src/main/java/com/alfaazplus/sunnah/articles/
 │   └── ArticleRepository.kt  # pengambilan artikel, media, kategori
 └── ui/
     ├── ArticlesHomeScreen.kt # feed artikel
+    ├── ArticleCard.kt        # kartu artikel + spacing list bersama
+    ├── ArticleListContent.kt # feed kategori/pencarian + state
+    ├── SavedArticlesScreen.kt# artikel tersimpan/offline
     ├── ArticleDetailScreen.kt# detail artikel (WebView)
     ├── ArticlesViewModel.kt  # state feed + pagination
     └── ArticleFormatting.kt  # format tanggal
@@ -102,8 +161,8 @@ app/src/main/java/com/alfaazplus/sunnah/articles/
 
 Catatan teknis:
 
-- Feed memakai `_fields` agar payload kecil, lalu gambar utama diambil sekaligus
-  lewat endpoint `media?include=...` (menghindari `_embed` yang berat).
+- Feed memakai `_embed=1` agar nama penulis tersedia untuk footer kartu; gambar
+  utama tetap diambil lewat endpoint `media?include=...`.
 - Detail artikel memakai `_embed` untuk mendapatkan nama penulis dan gambar utama.
 - `applicationId` adalah `id.markazsunnah.app`; namespace Kotlin masih
   `com.alfaazplus.sunnah` agar sinkronisasi dengan upstream tetap mudah.

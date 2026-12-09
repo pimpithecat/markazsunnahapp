@@ -1,0 +1,21 @@
+<id>
+MarkazSunnah 1.0.11.
+
+• Widget Hadis Hari Ini: matan tanpa sanad, ikon kitab emas, dan tombol bagikan
+• Widget bisa dipasang dengan satu ketuk dan tersedia promo sekali tampil
+• Ikon aplikasi baru putih bersih, aman di semua bentuk launcher
+• Design System v2.0: warna navy–gold, tipografi, kartu, dan state yang konsisten
+• Link syarah Arbain lengkap dan pencarian Arab lebih akurat
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.11.
+
+• Hadith of the Day widget: matn without sanad, gold book icon, and share button
+• One-tap widget pinning plus a one-time promo
+• Clean white adaptive app icon that fits every launcher shape
+• Design System v2.0: consistent navy–gold colors, typography, cards, and states
+• Complete Arba'in commentary links and more accurate Arabic search
+• Bug fixes and stability improvements
+</en>
