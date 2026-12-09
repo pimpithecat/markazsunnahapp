@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
@@ -45,6 +46,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.alfaazplus.sunnah.R
+import com.alfaazplus.sunnah.db.entities.v2.HadithBlock
 import com.alfaazplus.sunnah.db.entities.v2.HadithBlockType
 import com.alfaazplus.sunnah.helpers.HadithHelper
 import com.alfaazplus.sunnah.repository.hadith.HadithRepository
@@ -127,20 +129,12 @@ private suspend fun HadithOfTheDay.toWidgetData(context: Context): HadithWidgetD
 
     val translation = translationContent
         ?.blocks
-        ?.filter { it.type == HadithBlockType.NARRATOR || it.type == HadithBlockType.MATN }
-        ?.mapNotNull { it.text }
-        ?.joinToString(" ")
-        ?.cleanWidgetText()
-        ?.takeIf { it.isNotBlank() }
+        ?.widgetMatnText(translationContent.lang)
         ?: context.getString(R.string.widget_preview_excerpt)
 
     val arabic = arabicContent
         ?.blocks
-        ?.filter { it.type == HadithBlockType.NARRATOR || it.type == HadithBlockType.MATN }
-        ?.mapNotNull { it.text }
-        ?.joinToString(" ")
-        ?.cleanWidgetText()
-        ?.takeIf { it.isNotBlank() }
+        ?.widgetMatnText("ar")
 
     val source = "${collectionName} : ${hwc.hadith.number.orEmpty()}".trim()
     val shareText = buildString {
@@ -158,6 +152,54 @@ private suspend fun HadithOfTheDay.toWidgetData(context: Context): HadithWidgetD
         route = Routes.READER.args(hwc.hadith.bookId, hwc.hadithId),
         shareText = shareText,
     )
+}
+
+/** Prefer the matn only so the widget never spends space on the sanad/narrator. */
+private fun List<HadithBlock>.widgetMatnText(lang: String): String? {
+    val matn = filter { it.type == HadithBlockType.MATN }
+        .mapNotNull { it.text }
+        .joinToString(" ")
+        .cleanWidgetText()
+        .stripNarratorPrefix(lang)
+        .takeIf { it.isNotBlank() }
+    if (matn != null) return matn
+
+    // Some collections have no explicit matn block; keep the full text minus sanad.
+    return filter { it.type != HadithBlockType.SANAD }
+        .mapNotNull { it.text }
+        .joinToString(" ")
+        .cleanWidgetText()
+        .stripNarratorPrefix(lang)
+        .takeIf { it.isNotBlank() }
+}
+
+/**
+ * Some collections put the isnad inside the matn block. Cut at the last
+ * "said/bersabda" marker so the widget starts with the actual matn. If no
+ * safe marker exists, keep the full text.
+ */
+private fun String.stripNarratorPrefix(lang: String): String {
+    val markers = if (lang.startsWith("ar")) {
+        listOf("قَالَ:", "يَقُولُ:", "قَالَتْ:")
+    } else {
+        listOf("bersabda:", "bersabda;", "berkata:", "berkata;", "katanya:", "sabda:")
+    }
+
+    var cut = -1
+    var markerLength = 0
+    markers.forEach { marker ->
+        val index = lastIndexOf(marker, ignoreCase = true)
+        if (index > cut) {
+            cut = index
+            markerLength = marker.length
+        }
+    }
+    if (cut < 0) return this
+
+    val candidate = substring(cut + markerLength)
+        .trim()
+        .trim('"', '“', '”', ':', ';', ' ')
+    return candidate.takeIf { it.length >= 20 } ?: this
 }
 
 private fun String.cleanWidgetText(): String {
@@ -179,6 +221,12 @@ private fun WidgetContent(data: HadithWidgetData) {
             actionParametersOf(OpenRouteKey to route),
         )
     } ?: actionStartActivity<MainActivity>()
+    val context = LocalContext.current
+    val shareIntent = Intent(context, WidgetShareReceiver::class.java).apply {
+        action = WidgetShareReceiver.ACTION_SHARE
+        putExtra(WidgetShareReceiver.EXTRA_TEXT, data.shareText)
+    }
+    val shareAction = actionSendBroadcast(shareIntent)
 
     Column(
         modifier = GlanceModifier
@@ -187,7 +235,7 @@ private fun WidgetContent(data: HadithWidgetData) {
             .padding(if (compact) 12.dp else 16.dp)
             .clickable(openAction),
     ) {
-        Header(data = data, compact = compact, openAction = openAction)
+        Header(data = data, compact = compact, shareAction = shareAction)
 
         if (compact) {
             Spacer(GlanceModifier.height(8.dp))
@@ -201,15 +249,8 @@ private fun WidgetContent(data: HadithWidgetData) {
             Source(data.source)
         } else {
             Spacer(GlanceModifier.defaultWeight())
-            Quote(
-                text = data.translation,
-                maxLines = if (expanded) 6 else 3,
-                centered = true,
-                fontSize = if (expanded) 16 else 15,
-            )
 
             if (expanded && !data.arabic.isNullOrBlank()) {
-                Spacer(GlanceModifier.height(8.dp))
                 Text(
                     text = data.arabic,
                     maxLines = 5,
@@ -220,7 +261,15 @@ private fun WidgetContent(data: HadithWidgetData) {
                         textAlign = TextAlign.End,
                     ),
                 )
+                Spacer(GlanceModifier.height(8.dp))
             }
+
+            Quote(
+                text = data.translation,
+                maxLines = if (expanded) 6 else 4,
+                centered = true,
+                fontSize = if (expanded) 16 else 15,
+            )
 
             Spacer(GlanceModifier.defaultWeight())
             Spacer(
@@ -229,8 +278,8 @@ private fun WidgetContent(data: HadithWidgetData) {
                     .height(1.dp)
                     .background(ColorProvider(WidgetLine)),
             )
-            Spacer(GlanceModifier.height(8.dp))
-            Footer(data)
+            Spacer(GlanceModifier.height(6.dp))
+            Footer(data.source)
         }
     }
 }
@@ -239,7 +288,7 @@ private fun WidgetContent(data: HadithWidgetData) {
 private fun Header(
     data: HadithWidgetData,
     compact: Boolean,
-    openAction: androidx.glance.action.Action,
+    shareAction: androidx.glance.action.Action,
 ) {
     Row(
         modifier = GlanceModifier.fillMaxWidth(),
@@ -252,9 +301,10 @@ private fun Header(
             verticalAlignment = Alignment.Vertical.CenterVertically,
         ) {
             Image(
-                provider = ImageProvider(R.drawable.widget_ic_heart),
+                provider = ImageProvider(R.drawable.ic_stat_markazsunnah),
                 contentDescription = null,
-                modifier = GlanceModifier.size(if (compact) 12.dp else 13.dp),
+                modifier = GlanceModifier.size(if (compact) 13.dp else 14.dp),
+                colorFilter = ColorFilter.tint(ColorProvider(WidgetGold)),
             )
             Spacer(GlanceModifier.width(4.dp))
             Text(
@@ -267,24 +317,19 @@ private fun Header(
             )
         }
 
-        if (!compact) {
-            Spacer(GlanceModifier.defaultWeight())
-            Row(
-                modifier = GlanceModifier
-                    .background(ImageProvider(R.drawable.widget_pill_light))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-                    .clickable(openAction),
-                verticalAlignment = Alignment.Vertical.CenterVertically,
-            ) {
-                Text(
-                    text = LocalContext.current.getString(R.string.widget_read),
-                    style = TextStyle(
-                        color = ColorProvider(WidgetPaper),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                )
-            }
+        Spacer(GlanceModifier.defaultWeight())
+        Box(
+            modifier = GlanceModifier
+                .size(34.dp)
+                .background(ImageProvider(R.drawable.widget_pill_light))
+                .clickable(shareAction),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                provider = ImageProvider(R.drawable.widget_ic_share),
+                contentDescription = LocalContext.current.getString(R.string.widget_share),
+                modifier = GlanceModifier.size(17.dp),
+            )
         }
     }
 }
@@ -322,42 +367,16 @@ private fun Source(source: String) {
 }
 
 @Composable
-private fun Footer(data: HadithWidgetData) {
-    Row(
-        modifier = GlanceModifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Vertical.CenterVertically,
-    ) {
-        Text(
-            text = data.source,
-            maxLines = 1,
-            modifier = GlanceModifier.defaultWeight(),
-            style = TextStyle(
-                color = ColorProvider(WidgetGold),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-        )
-
-        val context = LocalContext.current
-        val shareIntent = Intent(context, WidgetShareReceiver::class.java).apply {
-            action = WidgetShareReceiver.ACTION_SHARE
-            putExtra(WidgetShareReceiver.EXTRA_TEXT, data.shareText)
-        }
-        val shareAction = actionSendBroadcast(shareIntent)
-
-        Box(
-            modifier = GlanceModifier
-                .size(44.dp)
-                .clickable(shareAction),
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                provider = ImageProvider(R.drawable.widget_ic_share),
-                contentDescription = LocalContext.current.getString(R.string.widget_share),
-                modifier = GlanceModifier.size(20.dp),
-            )
-        }
-    }
+private fun Footer(source: String) {
+    Text(
+        text = source,
+        maxLines = 1,
+        style = TextStyle(
+            color = ColorProvider(WidgetGold),
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+    )
 }
 
 /** Pin helper used by the menu and the one-time promo sheet. */

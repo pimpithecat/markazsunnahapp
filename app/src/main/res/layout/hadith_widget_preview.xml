@@ -12,55 +12,69 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/widget_pill_gold"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingHorizontal="10dp"
-            android:paddingVertical="5dp"
-            android:text="@string/hadith_of_the_day"
-            android:textColor="#DABC7E"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:paddingVertical="5dp">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_stat_markazsunnah"
+                android:tint="#DABC7E" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/hadith_of_the_day"
+                android:textColor="#DABC7E"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:background="@drawable/widget_pill_light"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="5dp"
-            android:text="@string/widget_read"
-            android:textColor="#EDF2F8"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:padding="8dp"
+            android:src="@drawable/widget_ic_share" />
     </LinearLayout>
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="16dp"
         android:gravity="center"
-        android:maxLines="3"
+        android:maxLines="4"
         android:ellipsize="end"
         android:text="@string/widget_preview_excerpt"
         android:textColor="#EDF2F8"
         android:textSize="15sp" />
 
+    <Space
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="12dp"
         android:background="#1FEDF2F8" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="6dp"
         android:text="@string/widget_source_example"
         android:textColor="#DABC7E"
         android:textSize="11sp"

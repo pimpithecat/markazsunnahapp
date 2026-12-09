@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +52,7 @@ fun WidgetPreviewCard(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .height(160.dp)
             .background(
                 brush = Brush.linearGradient(
                     listOf(
@@ -67,36 +72,49 @@ fun WidgetPreviewCard(modifier: Modifier = Modifier) {
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
-            Text(
-                text = stringResource(R.string.hadith_of_the_day),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                ),
-                color = MarkazPalette.GoldBrand,
+            Row(
                 modifier = Modifier
                     .background(
                         color = Color(0x24DABC7E),
                         shape = RoundedCornerShape(MarkazRadius.sm),
                     )
                     .padding(horizontal = 10.dp, vertical = 5.dp),
-            )
-            Text(
-                text = stringResource(R.string.widget_read),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                ),
-                color = MarkazPalette.InkDark,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_stat_markazsunnah),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(MarkazPalette.GoldBrand),
+                    modifier = Modifier.size(14.dp),
+                )
+                androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
+                Text(
+                    text = stringResource(R.string.hadith_of_the_day),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                    ),
+                    color = MarkazPalette.GoldBrand,
+                )
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            androidx.compose.foundation.layout.Box(
                 modifier = Modifier
+                    .size(34.dp)
                     .background(
                         color = Color(0x1AFFFFFF),
                         shape = RoundedCornerShape(MarkazRadius.sm),
-                    )
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-            )
+                    ),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.widget_ic_share),
+                    contentDescription = stringResource(R.string.widget_share),
+                    modifier = Modifier.size(17.dp),
+                )
+            }
         }
         Text(
             text = stringResource(R.string.widget_preview_excerpt),
@@ -107,20 +125,28 @@ fun WidgetPreviewCard(modifier: Modifier = Modifier) {
             ),
             color = Color(0xFFEDF2F8),
             textAlign = TextAlign.Center,
-            maxLines = 3,
+            maxLines = 4,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 14.dp),
+                .padding(top = 16.dp),
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+        androidx.compose.foundation.layout.Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp)
+                .height(1.dp)
+                .background(Color(0x1FEDF2F8)),
         )
         Text(
             text = stringResource(R.string.widget_source_example),
             style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
             ),
             color = MarkazPalette.GoldBrand,
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(top = 6.dp),
         )
     }
 }
