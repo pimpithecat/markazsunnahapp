@@ -1,0 +1,23 @@
+<id>
+MarkazSunnah 1.0.12.
+
+• Widget Hadis Hari Ini: matan tanpa sanad, ikon kitab emas, dan Share di kanan atas
+• Widget minimum 4x2 dan bisa diperlebar vertikal/horizontal
+• Thumbnail artikel kini tampil walau media WordPress dibatasi
+• Skeleton kategori, pencarian, dan detail artikel lebih halus
+• Deep link widget tidak lagi memantul setelah ganti tema
+• Notifikasi hadis harian dijadwalkan sekitar pukul 07.00
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.12.
+
+• Hadith of the Day widget: matn without sanad, gold book icon, Share at top right
+• Widget minimum 4x2 with vertical/horizontal resize
+• Article thumbnails now load even when WordPress media is restricted
+• Smoother category, search, and article-detail skeletons
+• Widget deep link no longer bounces after a theme change
+• Daily hadith notification is scheduled around 07:00
+• Bug fixes and stability improvements
+</en>
