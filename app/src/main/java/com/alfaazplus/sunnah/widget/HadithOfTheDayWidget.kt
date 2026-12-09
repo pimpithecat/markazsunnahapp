@@ -109,7 +109,7 @@ private suspend fun loadWidgetData(context: Context): HadithWidgetData {
         route = null,
         shareText = context.getString(R.string.widget_preview_excerpt) +
             "\n\n" + context.getString(R.string.widget_source_example) +
-            "\nhttps://markazsunnah.com/",
+            "\n\n" + context.getString(R.string.share_app_promo),
     )
 
     return runCatching {
@@ -141,8 +141,9 @@ private suspend fun HadithOfTheDay.toWidgetData(context: Context): HadithWidgetD
         append(translation)
         append("\n\n")
         append(source)
-        append("\nhttps://markazsunnah.com/")
         arabic?.let { append("\n\n").append(it) }
+        append("\n\n")
+        append(context.getString(R.string.share_app_promo))
     }
 
     return HadithWidgetData(

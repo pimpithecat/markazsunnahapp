@@ -402,4 +402,8 @@
     <string name="interest_reformer">Mujaddid</string>
     <string name="interest_thinker">Pemikir</string>
     <string name="interest_linguistic">Bahasa Arab</string>
+    <string name="share_reference">Sumber:</string>
+    <string name="share_hadith_number">Nomor Hadis: %1$s</string>
+    <string name="share_book">Kitab: %1$s</string>
+    <string name="share_app_promo">Baca hadis &amp; kajian sunnah lainnya di aplikasi MarkazSunnah:\nhttps://play.google.com/store/apps/details?id=id.markazsunnah.app</string>
 </resources>

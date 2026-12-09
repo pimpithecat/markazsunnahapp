@@ -432,4 +432,8 @@
     <string name="interest_reformer">Reformer</string>
     <string name="interest_thinker">Thinker</string>
     <string name="interest_linguistic">Linguistic</string>
+    <string name="share_reference">Reference:</string>
+    <string name="share_hadith_number">Hadith Number: %1$s</string>
+    <string name="share_book">Book: %1$s</string>
+    <string name="share_app_promo">Read more hadiths &amp; Islamic articles on the MarkazSunnah app:\nhttps://play.google.com/store/apps/details?id=id.markazsunnah.app</string>
 </resources>

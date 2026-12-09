@@ -1,0 +1,23 @@
+<id>
+MarkazSunnah 1.0.13.
+
+• Perbaikan top bar saat membagikan hadis: status bar tidak lagi hilang atau melompat
+• Teks bagikan hadis kini berbahasa Indonesia dengan sumber, nomor, dan kitab
+• Ajakan memasang aplikasi + tautan Play Store di setiap teks bagikan
+• Informasi ulama dan rantai perawi kini terisi pada instalasi baru
+• Ikon kitab emas pada kartu Hadis Hari Ini
+• Pengantar kitab berbahasa Indonesia pada instalasi baru
+• Perbaikan bug dan stabilitas
+</id>
+
+<en>
+MarkazSunnah 1.0.13.
+
+• Fixed the top bar jumping when sharing a hadith; the status bar stays in place
+• Localized share text with source, number, and book labels
+• Install prompt and Play Store link in every share text
+• Scholar information and narrator chains now load on fresh installs
+• Gold book icon on the Hadith of the Day card
+• Indonesian collection introductions on fresh installs
+• Bug fixes and stability improvements
+</en>

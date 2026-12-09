@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,7 +18,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -76,10 +77,11 @@ internal data class ReaderAppBarDimensions(
         get() = barHeight + headerHeight + (dividerHeight * dividerCount)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun rememberAppBarDimensions(isWideScreen: Boolean): ReaderAppBarDimensions {
     val density = LocalDensity.current
-    val statusBarHeight = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
+    val statusBarHeight = with(density) { WindowInsets.statusBarsIgnoringVisibility.getTop(this).toDp() }
     return remember(isWideScreen, statusBarHeight) {
         if (isWideScreen) {
             ReaderAppBarDimensions(

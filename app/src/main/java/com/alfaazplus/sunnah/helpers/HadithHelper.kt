@@ -185,16 +185,19 @@ object HadithHelper {
                 appendLine()
             }
 
-            appendLine("Reference:")
-            appendLine("Hadith Number: ${hwc.hadith.number ?: ""}")
+            appendLine(context.getString(R.string.share_reference))
+            appendLine(context.getString(R.string.share_hadith_number, hwc.hadith.number ?: ""))
 
             if (!collectionName.isNullOrEmpty()) {
                 appendLine(collectionName)
             }
 
             if (!bookName.isNullOrEmpty()) {
-                appendLine("Book: $bookName")
+                appendLine(context.getString(R.string.share_book, bookName))
             }
+
+            appendLine()
+            append(context.getString(R.string.share_app_promo))
         }
 
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -203,7 +206,7 @@ object HadithHelper {
         }
 
         context.startActivity(
-            Intent.createChooser(intent, "Share via")
+            Intent.createChooser(intent, null)
         )
     }
 }

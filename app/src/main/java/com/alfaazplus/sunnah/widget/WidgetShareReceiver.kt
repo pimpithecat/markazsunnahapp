@@ -3,7 +3,6 @@ package com.alfaazplus.sunnah.widget
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.alfaazplus.sunnah.R
 
 /** Receives the widget share tap and opens the system share sheet from an app context. */
 class WidgetShareReceiver : BroadcastReceiver() {
@@ -21,7 +20,7 @@ class WidgetShareReceiver : BroadcastReceiver() {
             putExtra(Intent.EXTRA_TEXT, text)
         }
         context.startActivity(
-            Intent.createChooser(share, context.getString(R.string.widget_share))
+            Intent.createChooser(share, null)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }

@@ -753,6 +753,8 @@ private fun shareArticle(context: Context, article: ArticleDetail) {
             append("\n\n")
             append(article.link)
         }
+        append("\n\n")
+        append(context.getString(R.string.share_app_promo))
     }
 
     val intent = Intent(Intent.ACTION_SEND).apply {
