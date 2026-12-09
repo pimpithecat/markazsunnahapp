@@ -385,8 +385,8 @@
     <string name="scholar_students">Murid-murid</string>
     <string name="interest_tafsir">Tafsir / Al-Qur’an</string>
     <string name="interest_qiraat">Qira’at / Al-Qur’an</string>
-    <string name="interest_hadith">Hadits</string>
-    <string name="interest_narrator">Perawi Hadits</string>
+    <string name="interest_hadith">Hadis</string>
+    <string name="interest_narrator">Perawi Hadis</string>
     <string name="interest_fiqh">Fiqih</string>
     <string name="interest_aqeedah">Aqidah</string>
     <string name="interest_history">Sejarah</string>

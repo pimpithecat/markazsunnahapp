@@ -280,7 +280,7 @@ private fun HotdTitle(palette: HotdPalette) {
         ) {
             Icon(
                 modifier = Modifier.size(16.dp),
-                painter = painterResource(id = R.drawable.ic_heart),
+                painter = painterResource(id = R.drawable.ic_stat_markazsunnah),
                 contentDescription = null,
                 tint = MarkazPalette.GoldBrand,
             )

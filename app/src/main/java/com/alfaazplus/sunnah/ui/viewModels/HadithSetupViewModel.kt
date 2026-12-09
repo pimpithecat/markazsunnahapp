@@ -20,6 +20,7 @@ import com.alfaazplus.sunnah.ui.utils.network.NetworkStateMonitor
 import com.alfaazplus.sunnah.ui.utils.preferences.AppPreferences
 import com.alfaazplus.sunnah.ui.utils.preferences.ReaderPreferences
 import com.alfaazplus.sunnah.ui.utils.reader.TranslationUtils
+import com.alfaazplus.sunnah.ui.utils.reader.TranslationVersionStore
 import com.alfaazplus.sunnah.ui.utils.shared_preference.SPAppActions
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -119,22 +120,28 @@ class HadithSetupViewModel @Inject constructor(
             return
         }
 
-        // Our own corpus bundles already carry Indonesian content. If the
-        // language is already present in the database, just select it instead
-        // of downloading the separate translation bundle again.
-        if (database.hadithDao.getSearchIndexLangCodes().contains(pendingId)) {
+        // Our own corpus bundles already carry Indonesian content, but the
+        // separate in.pb.gz bundle also carries the localized collection
+        // introductions. Import it once on a fresh install even when the
+        // corpus already has Indonesian search data.
+        val needsBundledImport = TranslationUtils.isBuiltInTranslation(pendingId) &&
+            TranslationVersionStore(context).getItemVersion(pendingId) == 0
+
+        if (!needsBundledImport && database.hadithDao.getSearchIndexLangCodes().contains(pendingId)) {
             ReaderPreferences.setHadithTranslation(pendingId)
             SPAppActions.clearPendingHadithTranslation(context)
             return
         }
 
-        if (TranslationUtils.isBuiltInTranslation(pendingId)) {
+        if (!needsBundledImport && TranslationUtils.isBuiltInTranslation(pendingId)) {
             ReaderPreferences.setHadithTranslation(pendingId)
             SPAppActions.clearPendingHadithTranslation(context)
             return
         }
 
-        if (!NetworkStateMonitor.isNetworkConnected(context)) {
+        if (!TranslationUtils.isBuiltInTranslation(pendingId) &&
+            !NetworkStateMonitor.isNetworkConnected(context)
+        ) {
             ReaderPreferences.setHadithTranslation(TranslationUtils.DEFAULT_TRANSLATION.langCode)
             MessageUtils.showToast(context, R.string.noInternetConnection, Toast.LENGTH_LONG)
             return

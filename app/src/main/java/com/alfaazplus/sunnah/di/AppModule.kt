@@ -42,12 +42,42 @@ object AppModule {
     @Provides
     @Singleton
     fun provideScholarsDatabase(app: Application): ScholarsDatabase {
+        ensureScholarsDatabaseFile(app)
+
         return Room
-            .databaseBuilder(app, ScholarsDatabase::class.java, "scholars_db")
-            .createFromAsset("scholars_info.db")
+            .databaseBuilder(app, ScholarsDatabase::class.java, SCHOLARS_DB_NAME)
             .fallbackToDestructiveMigration(true)
             .build()
     }
+
+    /**
+     * Room 3's pre-packaged copy driver can leave an empty database behind when
+     * the asset stream is not ready yet (fresh install after `pm clear`). Copy
+     * the pre-built scholars database ourselves so the 25k+ narrators are
+     * always available before Room opens the file.
+     */
+    private fun ensureScholarsDatabaseFile(app: Application) {
+        val databaseFile = app.getDatabasePath(SCHOLARS_DB_NAME)
+        if (databaseFile.exists() && databaseFile.length() >= MIN_SCHOLARS_DB_SIZE) {
+            return
+        }
+
+        databaseFile.parentFile?.mkdirs()
+        listOf("", "-wal", "-shm", "-journal").forEach { suffix ->
+            val stale = java.io.File(databaseFile.path + suffix)
+            if (stale.exists()) stale.delete()
+        }
+
+        app.assets.open(SCHOLARS_ASSET_NAME).use { input ->
+            databaseFile.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        }
+    }
+
+    private const val SCHOLARS_DB_NAME = "scholars_db"
+    private const val SCHOLARS_ASSET_NAME = "scholars_info.db"
+    private const val MIN_SCHOLARS_DB_SIZE = 1_000_000L
 
     @Provides
     @Singleton

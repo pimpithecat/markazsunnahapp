@@ -1,0 +1,53 @@
+{
+  "collections": {
+    "bukhari": {
+      "4": "Sahih al-Bukhari adalah kitab kumpulan hadis yang disusun oleh Imam Muhammad bin Isma’il al-Bukhari (w. 256 H / 870 M) rahimahullah.<br><br>Kitab ini diakui oleh mayoritas ulama dan kaum muslimin sebagai kitab kumpulan hadis paling sahih yang memuat <i>Sunnah</i> Nabi Muhammad ﷺ. Di dalamnya terhimpun lebih dari 7.500 hadis (termasuk pengulangan) yang tersusun dalam 97 kitab/bab."
+    },
+    "muslim": {
+      "4": "Sahih Muslim adalah kitab kumpulan hadis yang disusun oleh Imam Muslim bin al-Hajjaj an-Naisaburi (w. 261 H) rahimahullah.<br><br>Kitab ini merupakan salah satu kitab hadis paling sahih setelah Al-Qur’an, dan bersama Sahih al-Bukhari dikenal dengan sebutan \"ash-Shahihain\" (Dua Kitab Sahih). Di dalamnya memuat sekitar 7.500 hadis (termasuk pengulangan) dalam 57 kitab/bab."
+    },
+    "abudawud": {
+      "4": "Sunan Abi Dawud adalah kitab kumpulan hadis yang disusun oleh Imam Abu Dawud Sulaiman bin al-Asy’ats as-Sijistani (w. 275 H) rahimahullah.<br><br>Kitab ini termasuk dalam enam kitab induk hadis (Kutubus Sittah) yang menjadi rujukan utama hadis-hadis hukum dan Sunnah Nabi ﷺ. Di dalamnya memuat 5.274 hadis dalam 43 kitab/bab."
+    },
+    "tirmidhi": {
+      "4": "Jami’ at-Tirmidzi adalah kitab kumpulan hadis yang disusun oleh Imam Abu ‘Isa Muhammad bin ‘Isa at-Tirmidzi (w. 279 H) rahimahullah.<br><br>Kitab ini termasuk dalam enam kitab induk hadis (Kutubus Sittah) yang masyhur karena menyertakan keterangan derajat hadis serta pendapat fikih para ulama. Di dalamnya memuat sekitar 4.400 hadis (termasuk pengulangan) dalam 46 kitab/bab.",
+      "5": "Penomoran di bawah ini mengikuti skema penomoran yang dimulai oleh Syaikh Ahmad Syakir, dilanjutkan oleh Syaikh Muhammad Fu’ad ‘Abdul Baqi, dan disempurnakan oleh Syaikh Ibrahim ‘Athwah ‘Iwadh (rahimahumullah)."
+    },
+    "nasai": {
+      "4": "Sunan an-Nasa’i (al-Mujtaba) adalah kitab kumpulan hadis yang disusun oleh Imam Ahmad bin Syu’aib an-Nasa’i (w. 303 H) rahimahullah.<br><br>Kitab ini termasuk dalam enam kitab induk hadis (Kutubus Sittah) yang dikenal dengan ketelitian syarat perawinya. Di dalamnya memuat sekitar 5.700 hadis (termasuk pengulangan) dalam 52 kitab/bab."
+    },
+    "ibnmajah": {
+      "4": "Sunan Ibnu Majah adalah kitab kumpulan hadis yang disusun oleh Imam Muhammad bin Yazid Ibnu Majah al-Qazwini (w. 273 H) rahimahullah.<br><br>Kitab ini dikenal sebagai kitab keenam dari enam kitab induk hadis (Kutubus Sittah). Di dalamnya memuat 4.341 hadis yang tersusun rapi dalam 37 kitab/bab."
+    },
+    "malik": {
+      "4": "Al-Muwaththa’ adalah kitab hadis dan fikih klasik yang disusun oleh Imam Malik bin Anas (w. 179 H) rahimahullah, Imam Darul Hijrah di Madinah.<br><br>Kitab ini menghimpun hadis-hadis Nabi ﷺ, atsar para sahabat, serta fatwa dan amalan ahli Madinah yang menjadi rujukan utama dalam fikih Islam."
+    },
+    "forty": {
+      "4": "Kumpulan Hadis Arba’in memuat hadis-hadis pilihan yang ringkas namun sarat makna pokok ajaran Islam, di antaranya Arba’in an-Nawawiyyah karya Imam Yahya bin Syaraf an-Nawawi (w. 676 H) rahimahullah yang menjadi fondasi penting dalam mempelajari agama."
+    },
+    "riyadussalihin": {
+      "4": "Riyadhus Shalihin adalah kitab kumpulan hadis pilihan yang disusun oleh Imam Yahya bin Syaraf an-Nawawi (w. 676 H) rahimahullah.<br><br>Kitab ini merupakan salah satu kitab hadis paling populer dan luas dibaca di seluruh dunia Islam, memuat sekitar 1.900 hadis pilihan seputar akhlak, adab, ibadah, ilmu, dan penyucian jiwa yang dihimpun dari kitab-kitab induk hadis."
+    }
+  },
+  "books": {
+    "muslim_b28": "Kitab Qasamah, Muharibin, Qishash, dan Diyat",
+    "muslim_b32": "Kitab Jihad dan Ekspedisi (Siyar)",
+    "muslim_b34": "Kitab Berburu, Sembelihan, dan Hewan yang Halal Dimakan",
+    "muslim_b49": "Kitab Riqaq (Pelembut Hati)",
+    "muslim_b51": "Kitab Sifat Orang-Orang Munafik dan Hukumnya",
+    "muslim_b52": "Kitab Sifat Hari Kiamat, Surga, dan Neraka",
+    "muslim_b55": "Kitab Zuhud dan Pelembut Hati",
+    "abudawud_b6": "Kitab Shalat: Penjelasan Rinci tentang Bulan Ramadhan",
+    "abudawud_b31": "Kitab Pembebasan Budak",
+    "tirmidhi_b15": "Bab-Bab tentang Hukum dan Peradilan dari Rasulullah ﷺ",
+    "tirmidhi_b30": "Bab-Bab tentang Wasiat",
+    "tirmidhi_b31": "Bab-Bab tentang Wala’ dan Hibah",
+    "tirmidhi_b38": "Bab-Bab tentang Sifat Surga",
+    "tirmidhi_b39": "Kitab Sifat Neraka",
+    "tirmidhi_b40": "Kitab Iman",
+    "tirmidhi_b45": "Bab-Bab tentang Keutamaan Al-Qur’an",
+    "ibnmajah_b25": "Kitab Manasik Haji",
+    "malik_b11": "Kitab Shalat Khauf",
+    "malik_b61": "Kitab Nama-Nama Nabi ﷺ"
+  }
+}
