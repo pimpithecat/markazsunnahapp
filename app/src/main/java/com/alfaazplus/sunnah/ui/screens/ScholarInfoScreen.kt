@@ -176,29 +176,30 @@ private fun ScholarInfo(scholar: Scholar) {
         Header(scholar)
         if (!scholar.bio.isNullOrBlank()) {
             BiographySection(
-                title = "Biography",
+                title = stringResource(R.string.scholar_biography),
                 content = scholar.bio,
             )
         }
         InformationTable(
             mapOf(
-                "Full Name" to (scholar.fullName ?: "—"),
-            "Kunya" to (scholar.kunya.takeIf { !it.isNullOrBlank() } ?: "—"),
-            "Birth" to (scholar.birthDate
-                .takeIf { !it.isNullOrBlank() }
-                ?.apply { "$this (${scholar.birthPlace.takeIf { !it.isNullOrBlank() } ?: "—"})" } ?: "—"),
-            "Death" to (scholar.deathDate
-                .takeIf { !it.isNullOrBlank() }
-                ?.apply { "$this (${scholar.deathPlace.takeIf { !it.isNullOrBlank() } ?: "—"})" } ?: "—"),
-            "Parents" to "${scholar.fatherName.takeIf { !it.isNullOrBlank() } ?: "—"} / ${scholar.motherName.takeIf { !it.isNullOrBlank() } ?: "—"}",
-            "Siblings" to (scholar.siblings.takeIf { !it.isNullOrBlank() } ?: "—"),
-            "Spouses" to (scholar.spouses.takeIf { !it.isNullOrBlank() } ?: "—"),
-            "Children" to (scholar.children.takeIf { !it.isNullOrBlank() } ?: "—"),
-            "Places of stay" to (scholar.city.takeIf { !it.isNullOrBlank() } ?: "—"),
-            "Interests" to ScholarsHelper.getInterestNames(scholar.interests),
-            "Teachers" to (scholar.teachers.takeIf { !it.isNullOrBlank() } ?: "—"),
-            "Students" to (scholar.students.takeIf { !it.isNullOrBlank() } ?: "—"),
-        ))
+                stringResource(R.string.scholar_full_name) to (scholar.fullName ?: "—"),
+                stringResource(R.string.scholar_kunya) to (scholar.kunya.takeIf { !it.isNullOrBlank() } ?: "—"),
+                stringResource(R.string.scholar_birth) to (scholar.birthDate
+                    .takeIf { !it.isNullOrBlank() }
+                    ?.apply { "$this (${scholar.birthPlace.takeIf { !it.isNullOrBlank() } ?: "—"})" } ?: "—"),
+                stringResource(R.string.scholar_death) to (scholar.deathDate
+                    .takeIf { !it.isNullOrBlank() }
+                    ?.apply { "$this (${scholar.deathPlace.takeIf { !it.isNullOrBlank() } ?: "—"})" } ?: "—"),
+                stringResource(R.string.scholar_parents) to "${scholar.fatherName.takeIf { !it.isNullOrBlank() } ?: "—"} / ${scholar.motherName.takeIf { !it.isNullOrBlank() } ?: "—"}",
+                stringResource(R.string.scholar_siblings) to (scholar.siblings.takeIf { !it.isNullOrBlank() } ?: "—"),
+                stringResource(R.string.scholar_spouses) to (scholar.spouses.takeIf { !it.isNullOrBlank() } ?: "—"),
+                stringResource(R.string.scholar_children) to (scholar.children.takeIf { !it.isNullOrBlank() } ?: "—"),
+                stringResource(R.string.scholar_places_of_stay) to (scholar.city.takeIf { !it.isNullOrBlank() } ?: "—"),
+                stringResource(R.string.scholar_interests) to ScholarsHelper.getInterestNames(scholar.interests),
+                stringResource(R.string.scholar_teachers) to (scholar.teachers.takeIf { !it.isNullOrBlank() } ?: "—"),
+                stringResource(R.string.scholar_students) to (scholar.students.takeIf { !it.isNullOrBlank() } ?: "—"),
+            ),
+        )
     }
 }
 
