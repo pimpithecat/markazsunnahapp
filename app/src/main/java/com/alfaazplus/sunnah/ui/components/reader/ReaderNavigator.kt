@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.ui.components.reader
 
+import androidx.compose.ui.text.input.KeyboardType
 import com.alfaazplus.sunnah.ui.theme.MarkazShapes
 
 import androidx.compose.foundation.BorderStroke
@@ -261,7 +262,8 @@ private fun HadithList(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = stringResource(R.string.search_hadith),
+            placeholder = stringResource(R.string.search_hadith_number),
+            keyboardType = KeyboardType.Number,
         )
 
         BoxWithConstraints(

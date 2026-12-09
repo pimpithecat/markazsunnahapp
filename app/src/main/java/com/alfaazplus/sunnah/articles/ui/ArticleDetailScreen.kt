@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import com.alfaazplus.sunnah.ui.theme.LocalMarkazColors
 import com.alfaazplus.sunnah.ui.theme.MarkazShapes
 import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
 
@@ -499,7 +500,7 @@ private fun ArticleVideoContent(
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
                 .clip(MarkazShapes.medium)
-                .background(colorScheme.surfaceVariant)
+                .background(LocalMarkazColors.current.skeletonBase)
                 .clickable(onClick = openVideo),
             contentAlignment = Alignment.Center,
         ) {
@@ -774,6 +775,7 @@ private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
     val goldInk = if (isDark) "#E8D2A0" else "#825D12"
     val paper = if (isDark) "rgba(218,188,126,.14)" else "#FCF7EA"
     val paperEnd = if (isDark) "rgba(218,188,126,.06)" else "#F6ECD2"
+    val skeleton = if (isDark) "#13233B" else "#E9EFF6"
 
     val title = TextUtils.htmlEncode(article.title)
     val author = article.authorName?.let { TextUtils.htmlEncode(it) }
@@ -857,6 +859,9 @@ private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
                     display: block;
                     width: 100%;
                     height: auto;
+                    aspect-ratio: 16 / 9;
+                    object-fit: cover;
+                    background: $skeleton;
                     border-radius: 14px;
                     margin: 4px 0 20px;
                 }
@@ -874,11 +879,17 @@ private fun buildArticleHtml(article: ArticleDetail, isDark: Boolean): String {
                 .content .takhrij, .content .source { color: $goldInk; font-weight: 700; font-size: 12px; }
                 .content img, .content video {
                     max-width: 100%;
+                    width: 100%;
                     height: auto;
+                    aspect-ratio: 16 / 9;
+                    object-fit: cover;
+                    background: $skeleton;
                     border-radius: 10px;
                 }
                 .content iframe {
                     max-width: 100%;
+                    width: 100%;
+                    aspect-ratio: 16 / 9;
                     border: 0;
                     border-radius: 10px;
                 }

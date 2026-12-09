@@ -43,7 +43,6 @@ class NewArticleNotificationWorker @AssistedInject constructor(
         private const val KEY_LAST_POST_ID = "last_post_id"
         private const val KEY_LAST_POST_DATE = "last_post_date"
         private const val NOTIFICATION_ID = 11
-        private const val FIELDS = "id,date,title"
     }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -59,7 +58,6 @@ class NewArticleNotificationWorker @AssistedInject constructor(
             val response = WordPressApiClient.api.getPosts(
                 page = 1,
                 perPage = 1,
-                fields = FIELDS,
             )
 
             if (!response.isSuccessful) {

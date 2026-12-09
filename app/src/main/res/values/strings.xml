@@ -73,6 +73,7 @@
     <string name="search_placeholder">Enter search term…</string>
     <string name="search_book">Search book…</string>
     <string name="search_hadith">Search hadith…</string>
+    <string name="search_hadith_number">Search hadith number…</string>
     <string name="search_filter">Search filter</string>
     <string name="search_in">Search in…</string>
     <string name="search_for">Search for…</string>

@@ -43,6 +43,7 @@
     <string name="search_placeholder">Masukkan kata pencarian…</string>
     <string name="search_book">Cari kitab…</string>
     <string name="search_hadith">Cari hadis…</string>
+    <string name="search_hadith_number">Cari nomor hadis…</string>
     <string name="search_filter">Filter pencarian</string>
     <string name="search_in">Cari di…</string>
     <string name="search_for">Cari…</string>

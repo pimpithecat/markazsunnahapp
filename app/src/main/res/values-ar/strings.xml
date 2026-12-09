@@ -42,6 +42,7 @@
     <string name="search_placeholder">أدخل كلمة البحث…</string>
     <string name="search_book">البحث في الكتاب…</string>
     <string name="search_hadith">البحث في الحديث…</string>
+    <string name="search_hadith_number">ابحث عن رقم الحديث…</string>
     <string name="search_filter">تصفية البحث</string>
     <string name="search_in">البحث في…</string>
     <string name="search_for">البحث عن…</string>

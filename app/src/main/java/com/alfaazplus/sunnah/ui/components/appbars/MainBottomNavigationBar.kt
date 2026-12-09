@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.alfaazplus.sunnah.ui.theme.LocalMarkazColors
 import com.alfaazplus.sunnah.ui.theme.MarkazMetrics
+import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import com.alfaazplus.sunnah.ui.screens.main.mainScreens
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -45,6 +46,7 @@ fun MainBottomNavigationBar(
 ) {
     val scope = rememberCoroutineScope()
     val colors = LocalMarkazColors.current
+    val isDarkTheme = ThemeUtils.observeDarkTheme()
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
@@ -73,9 +75,9 @@ fun MainBottomNavigationBar(
                 NavigationBarItem(
                     modifier = Modifier.weight(1f),
                     colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = colors.brandSoft,
-                        selectedIconColor = colors.brandUi,
-                        selectedTextColor = colors.brandUi,
+                        indicatorColor = if (isDarkTheme) colors.goldSoft else colors.brandSoft,
+                        selectedIconColor = if (isDarkTheme) colors.goldBrand else colors.brandUi,
+                        selectedTextColor = if (isDarkTheme) colors.goldBrand else colors.brandUi,
                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),

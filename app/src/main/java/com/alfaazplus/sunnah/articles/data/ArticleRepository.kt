@@ -66,6 +66,7 @@ object ArticleRepository {
                 date = post.date,
                 imageUrl = image,
                 categories = post.categories.mapNotNull { categories[it] }.distinct().take(2),
+                authorName = post.embedded?.author?.firstOrNull()?.name, 
             )
         }
 

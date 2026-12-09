@@ -119,13 +119,13 @@ private fun getItems(extraItems: List<IndexMenuItem> = emptyList()): List<IndexM
                     },
                 ),
                 IndexMenuItem(
-                    R.drawable.logo_wahdahapp, R.string.install_quranapp, iconTint = colorScheme.primary,
+                    R.drawable.logo_wahdahapp, R.string.install_quranapp, iconTint = colorScheme.onSurface,
                     onClick = {
                         NavigationHelper.openWahdahAppPlayStoreListing(it)
                     },
                 ),
                 IndexMenuItem(
-                    R.drawable.ic_donate, R.string.donate, iconTint = colorScheme.primary,
+                    R.drawable.ic_donate, R.string.donate, iconTint = colorScheme.onSurface,
                     onClick = {
                         NavigationHelper.openDonationPage(it)
                     },
@@ -160,7 +160,7 @@ fun IndexMenuButton(extraItems: List<IndexMenuItem> = emptyList()) {
                     R.drawable.ic_hamburger
                 ),
                 contentDescription = stringResource(R.string.menu),
-                tint = colorScheme.onSurface,
+                tint = androidx.compose.material3.LocalContentColor.current,
             )
         }
     }

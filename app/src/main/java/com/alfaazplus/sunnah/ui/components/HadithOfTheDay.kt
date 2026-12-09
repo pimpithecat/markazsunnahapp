@@ -209,7 +209,7 @@ private fun HotdFooter(
         value = repo.getCollectionName(hadithUi.collectionId, translationLangCode)
     }
 
-    val iconTint = LocalMarkazColors.current.onBrand.copy(alpha = 0.78f)
+    val iconTint = MarkazPalette.GoldBrand
 
     HorizontalDivider(
         color = palette.mutedSurface,
@@ -266,8 +266,8 @@ private fun HotdFooter(
 private fun HotdTitle(palette: HotdPalette) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = palette.titleContainer,
-            contentColor = LocalMarkazColors.current.onBrand,
+            containerColor = MarkazPalette.GoldSoftDark,
+            contentColor = MarkazPalette.GoldBrand,
         ),
         shape = MaterialTheme.shapes.small,
     ) {
@@ -282,11 +282,12 @@ private fun HotdTitle(palette: HotdPalette) {
                 modifier = Modifier.size(16.dp),
                 painter = painterResource(id = R.drawable.ic_heart),
                 contentDescription = null,
-                tint = LocalMarkazColors.current.onBrand,
+                tint = MarkazPalette.GoldBrand,
             )
             Text(
                 text = stringResource(R.string.hadith_of_the_day),
                 style = MaterialTheme.typography.labelMedium,
+                color = MarkazPalette.GoldBrand,
             )
         }
     }

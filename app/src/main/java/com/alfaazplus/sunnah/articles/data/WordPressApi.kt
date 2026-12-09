@@ -22,7 +22,7 @@ interface WordPressApi {
         @Query("search") search: String? = null,
         @Query("categories") categories: String? = null,
         @Query("orderby") orderBy: String? = null,
-        @Query("_fields") fields: String = LIST_FIELDS,
+        @Query("_embed") embed: Int = 1,
     ): Response<List<WpPostDto>>
 
     @GET("posts/{id}")
@@ -48,7 +48,7 @@ interface WordPressApi {
     ): Response<List<WpCategoryDto>>
 
     companion object {
-        const val LIST_FIELDS = "id,date,link,title,excerpt,author,featured_media,categories"
+        const val LIST_FIELDS = "id,date,link,title,excerpt,author,featured_media,categories,_embedded"
     }
 }
 

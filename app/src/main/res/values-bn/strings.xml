@@ -42,6 +42,7 @@
     <string name="search_placeholder">খুঁজতে লিখুন…</string>
     <string name="search_book">কিতাবে খুঁজুন…</string>
     <string name="search_hadith">হাদীসে খুঁজুন…</string>
+    <string name="search_hadith_number">হাদিস নম্বর খুঁজুন…</string>
     <string name="search_filter">খোঁজার ফিল্টার</string>
     <string name="search_in">যেখানে খুঁজবেন…</string>
     <string name="search_for">এটি খুঁজুন…</string>

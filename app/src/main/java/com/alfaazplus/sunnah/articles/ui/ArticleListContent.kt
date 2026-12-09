@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -65,8 +66,8 @@ fun ArticleListContent(
             state.isInitialLoading -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                    contentPadding = ArticleListDefaults.contentPadding,
+                    verticalArrangement = Arrangement.spacedBy(ArticleListDefaults.spacing),
                 ) {
                     items(5) { ArticleCardSkeleton() }
                 }
@@ -106,12 +107,8 @@ fun ArticleListContent(
                 ) {
                     LazyColumn(
                         state = listState,
-                        contentPadding = PaddingValues(
-                            start = 16.dp,
-                            top = 12.dp,
-                            end = 16.dp,
-                            bottom = 24.dp,
-                        ),
+                        contentPadding = ArticleListDefaults.contentPadding,
+                        verticalArrangement = Arrangement.spacedBy(ArticleListDefaults.spacing),
                     ) {
                         if (header != null) {
                             item { header() }

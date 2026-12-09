@@ -29,7 +29,7 @@ object MarkazPalette {
     val GoldTagline = Color(0xFFCC9D39)
     val GoldInk = Color(0xFF825D12)
     val GoldInkDark = Color(0xFFE8D2A0)
-    val GoldSoftDark = Color(0x29DABC7E)
+    val GoldSoftDark = Color(0x24DABC7E)
 
     // Accent — Slate Steel
     val AccentSoft = Color(0xFFE6F2F5)

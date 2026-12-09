@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +44,13 @@ import com.alfaazplus.sunnah.ui.theme.MarkazPillShape
 import com.alfaazplus.sunnah.ui.theme.MarkazRadius
 import com.alfaazplus.sunnah.ui.theme.MarkazShapes
 import com.alfaazplus.sunnah.ui.theme.MarkazTheme
+import com.alfaazplus.sunnah.ui.utils.ThemeUtils
+
+/** Shared spacing for every ArticleCard list (home, category, search, saved). */
+object ArticleListDefaults {
+    val contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+    val spacing = 12.dp
+}
 
 /**
  * Article / fatwa card per DESIGN.md §6: 18 dp radius, brand-soft category
@@ -51,6 +59,7 @@ import com.alfaazplus.sunnah.ui.theme.MarkazTheme
 @Composable
 fun ArticleCard(article: ArticleSummary, onClick: () -> Unit) {
     val colors = LocalMarkazColors.current
+    val isDarkTheme = ThemeUtils.observeDarkTheme()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -70,8 +79,8 @@ fun ArticleCard(article: ArticleSummary, onClick: () -> Unit) {
             article.categories.firstOrNull()?.let { category ->
                 MarkazChip(
                     text = category.uppercase(),
-                    containerColor = colors.brandSoft,
-                    contentColor = colors.brandUi,
+                    containerColor = colors.goldSoft,
+                    contentColor = if (isDarkTheme) colors.goldBrand else colors.goldInk,
                     compact = true,
                 )
             }
@@ -102,10 +111,17 @@ fun ArticleCard(article: ArticleSummary, onClick: () -> Unit) {
                 )
             }
 
+            val author = article.authorName?.trim()?.takeIf { it.isNotEmpty() }
+            val footer = listOfNotNull(
+                author,
+                formatArticleDate(article.date).takeIf { it.isNotBlank() },
+            ).joinToString(" · ")
             Text(
-                text = formatArticleDate(article.date),
+                text = footer,
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                 color = colors.ink2,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
 

@@ -42,6 +42,7 @@
     <string name="search_placeholder">تلاش کا لفظ درج کریں…</string>
     <string name="search_book">کتاب میں تلاش کریں…</string>
     <string name="search_hadith">حدیث میں تلاش کریں…</string>
+    <string name="search_hadith_number">حدیث نمبر تلاش کریں…</string>
     <string name="search_filter">تلاش فلٹر</string>
     <string name="search_in">میں تلاش کریں…</string>
     <string name="search_for">تلاش کریں…</string>

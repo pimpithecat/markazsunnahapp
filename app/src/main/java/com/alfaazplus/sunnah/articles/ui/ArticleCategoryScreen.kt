@@ -66,16 +66,7 @@ fun ArticleCategoryScreen(
 
     Scaffold(
         topBar = {
-            AppBar(
-                titleContent = {
-                    Text(
-                        text = title,
-                        style = typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-            )
+            AppBar(title = title)
         },
     ) { padding ->
         Box(

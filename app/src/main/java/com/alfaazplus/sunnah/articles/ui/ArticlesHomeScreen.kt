@@ -1,5 +1,6 @@
 package com.alfaazplus.sunnah.articles.ui
 
+import com.alfaazplus.sunnah.ui.theme.MarkazPalette
 import com.alfaazplus.sunnah.ui.utils.ThemeUtils
 import com.alfaazplus.sunnah.ui.theme.MarkazShapes
 
@@ -96,6 +97,13 @@ fun ArticlesHomeScreen(
         topBar = {
             AppBar(
                 showNavigationIcon = false,
+                containerColor = colorScheme.surface,
+                contentColor = colorScheme.onSurface,
+                bottomAccentColor = if (isDarkTheme) {
+                    MarkazPalette.GoldBrand.copy(alpha = 0.35f)
+                } else {
+                    MarkazPalette.GoldTagline.copy(alpha = 0.5f)
+                },
                 titleContent = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -195,13 +203,8 @@ fun ArticlesHomeScreen(
                         ) {
                             LazyColumn(
                                 state = listState,
-                                contentPadding = PaddingValues(
-                                    start = 16.dp,
-                                    top = 12.dp,
-                                    end = 16.dp,
-                                    bottom = 24.dp,
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                contentPadding = ArticleListDefaults.contentPadding,
+                                verticalArrangement = Arrangement.spacedBy(ArticleListDefaults.spacing),
                             ) {
                                 items(state.articles, key = { it.id }) { article ->
                                     ArticleCard(

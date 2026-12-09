@@ -76,6 +76,7 @@ data class ArticleSummary(
     val date: String,
     val imageUrl: String?,
     val categories: List<String>,
+    val authorName: String? = null,
 )
 
 data class ArticleDetail(

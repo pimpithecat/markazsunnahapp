@@ -74,8 +74,8 @@ fun SavedArticlesScreen() {
                 !isLoaded -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = ArticleListDefaults.contentPadding,
+                        verticalArrangement = Arrangement.spacedBy(ArticleListDefaults.spacing),
                     ) {
                         items(4) { ArticleCardSkeleton() }
                     }
@@ -94,13 +94,8 @@ fun SavedArticlesScreen() {
 
                 else -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 12.dp,
-                            bottom = 24.dp,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        contentPadding = ArticleListDefaults.contentPadding,
+                        verticalArrangement = Arrangement.spacedBy(ArticleListDefaults.spacing),
                     ) {
                         items(bookmarks, key = { it.id }) { bookmark ->
                             SavedArticleCard(
@@ -194,12 +189,18 @@ private fun SavedArticleCard(
                     overflow = TextOverflow.Ellipsis,
                 )
 
-                val date = formatArticleDate(bookmark.date)
-                if (date.isNotBlank()) {
+                val author = bookmark.authorName?.trim()?.takeIf { it.isNotEmpty() }
+                val footer = listOfNotNull(
+                    author,
+                    formatArticleDate(bookmark.date).takeIf { it.isNotBlank() },
+                ).joinToString(" · ")
+                if (footer.isNotBlank()) {
                     Text(
-                        text = date,
-                        style = typography.labelMedium,
-                        color = colorScheme.outline,
+                        text = footer,
+                        style = typography.labelSmall.copy(fontSize = 11.sp),
+                        color = colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
