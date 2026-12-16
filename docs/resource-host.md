@@ -63,7 +63,7 @@ diregenerasi dari script yang sama.
 Domain `https://resources.markazsunnah.com/` sudah aktif. Alur update:
 
 1. `./scripts/publish-resources.sh` → push branch `resources`.
-2. Di server: `cd /home/wp/resources-host && git pull`.
+2. Di server: `cd /home/wp/sites/resources.markazsunnah.com && git pull`.
 3. Naikkan versi di `inventory/versions/resources_versions.json` (script sudah
    melakukannya untuk `in`).
 4. Purge cache Cloudflare untuk file yang berubah.
